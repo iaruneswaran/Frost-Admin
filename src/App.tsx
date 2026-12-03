@@ -208,7 +208,10 @@ export function App() {
         <main className="main-area">
           <div className="main-container">
             {dashboardMode === 'coach' ? (
-              <CoachRequestsView messages={INITIAL_COACH_MESSAGES} />
+              <CoachRequestsView
+                messages={INITIAL_COACH_MESSAGES}
+                coachName={activeSession.name}
+              />
             ) : (
               <>
                 {activeMenu === 'members-request' && (
