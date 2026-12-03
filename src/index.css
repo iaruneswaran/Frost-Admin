@@ -649,8 +649,9 @@ select {
 
 .request-meta-grid {
   display: grid;
-  grid-template-columns: repeat(3, max-content);
-  gap: 12px 150px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px 48px;
+  max-width: 1020px;
 }
 
 .meta-item {
@@ -1413,10 +1414,10 @@ select {
 }
 
 .coach-message-footer {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr) minmax(0, 1fr);
   align-items: flex-start;
-  gap: 14px 100px;
+  gap: 14px 48px;
   padding: 12px 22px 12px 68px;
   background-color: var(--bg-sidebar);
   border-top: 1px solid var(--border-subtle);
@@ -1482,10 +1483,10 @@ select {
 }
 
 .org-meta-grid {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
-  gap: 12px 150px;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 12px 32px;
+  max-width: 1120px;
 }
 
 .row-chevron-action {
@@ -1553,8 +1554,9 @@ select {
 
 .user-details-grid {
   display: grid;
-  grid-template-columns: repeat(3, max-content);
-  gap: 16px 150px;
+  grid-template-columns: repeat(6, minmax(0, max-content));
+  justify-content: space-between;
+  gap: 16px 24px;
 }
 
 .pack-row {
@@ -1602,10 +1604,9 @@ select {
 
 /* Responsive Breakpoints */
 @media (max-width: 1240px) {
-  .request-meta-grid,
-  .user-details-grid {
-    grid-template-columns: repeat(2, max-content);
-    gap: 14px 150px;
+  .request-meta-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px 32px;
   }
 
   .coach-row {
@@ -1618,14 +1619,9 @@ select {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .request-meta-grid,
-  .user-details-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 12px 32px;
-  }
-
   .org-meta-grid {
-    gap: 12px 48px;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px 24px;
   }
 
   .coach-row {
@@ -1633,7 +1629,14 @@ select {
   }
 
   .coach-message-footer {
-    gap: 14px 48px;
+    gap: 14px 32px;
+  }
+}
+
+@media (max-width: 960px) {
+  .user-details-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px 32px;
   }
 }
 
