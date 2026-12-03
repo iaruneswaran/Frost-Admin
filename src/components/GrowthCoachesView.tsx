@@ -29,7 +29,6 @@ export function GrowthCoachesView({
 
   const [avatarUrl, setAvatarUrl] = useState<string | undefined>(undefined);
   const [name, setName] = useState('');
-  const [title, setTitle] = useState('Growth coach');
   const [yearsOfExperience, setYearsOfExperience] = useState('');
   const [affiliation, setAffiliation] = useState('');
   const [about, setAbout] = useState('');
@@ -42,7 +41,6 @@ export function GrowthCoachesView({
   const resetForm = () => {
     setAvatarUrl(undefined);
     setName('');
-    setTitle('Growth coach');
     setYearsOfExperience('');
     setAffiliation('');
     setAbout('');
@@ -94,7 +92,6 @@ export function GrowthCoachesView({
     event.preventDefault();
 
     const trimmedName = name.trim();
-    const trimmedTitle = title.trim() || 'Growth coach';
     const parsedYears = Number(yearsOfExperience);
     const trimmedAffiliation = affiliation.trim();
     const trimmedAbout = about.trim();
@@ -121,7 +118,7 @@ export function GrowthCoachesView({
 
     onCreateCoach({
       name: trimmedName,
-      title: trimmedTitle,
+      title: trimmedAffiliation,
       yearsOfExperience: parsedYears,
       affiliation: trimmedAffiliation,
       about: trimmedAbout,
@@ -199,9 +196,8 @@ export function GrowthCoachesView({
                 <div className="coach-identity-text">
                   <h2 className="coach-name">{coach.name}</h2>
                   <p className="coach-meta">
-                    {coach.title} | {coach.yearsOfExperience} years of experience
+                    {coach.affiliation} | {coach.yearsOfExperience} yrs exp
                   </p>
-                  <p className="coach-affiliation">{coach.affiliation}</p>
                 </div>
               </div>
 
@@ -307,16 +303,16 @@ export function GrowthCoachesView({
 
           <div className="form-row-2">
             <div className="form-field">
-              <label className="form-label" htmlFor="coach-role">
-                Role
+              <label className="form-label" htmlFor="coach-affiliation">
+                Headline / Affiliation
               </label>
               <input
-                id="coach-role"
+                id="coach-affiliation"
                 type="text"
                 className="form-input"
-                value={title}
-                onChange={(e) => setTitle(e.target.value)}
-                placeholder="Growth coach"
+                value={affiliation}
+                onChange={(e) => setAffiliation(e.target.value)}
+                placeholder="Partner, South Asia growth"
               />
             </div>
 
@@ -334,20 +330,6 @@ export function GrowthCoachesView({
                 placeholder="14"
               />
             </div>
-          </div>
-
-          <div className="form-field">
-            <label className="form-label" htmlFor="coach-affiliation">
-              Headline / Affiliation
-            </label>
-            <input
-              id="coach-affiliation"
-              type="text"
-              className="form-input"
-              value={affiliation}
-              onChange={(e) => setAffiliation(e.target.value)}
-              placeholder="Partner, South Asia growth"
-            />
           </div>
 
           <div className="form-field">

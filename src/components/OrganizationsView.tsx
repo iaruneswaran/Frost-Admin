@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { Bookmark, ChevronLeft, ChevronRight } from 'lucide-react';
 import type { Organization } from '../types';
 import { FilterSelect } from './FilterSelect';
 import { SearchInput } from './SearchInput';
@@ -55,6 +55,9 @@ export function OrganizationsView({
   const [planFilter, setPlanFilter] = useState('all');
 
   const [userSearch, setUserSearch] = useState('');
+  const [activeUserTab, setActiveUserTab] = useState<
+    'knowledge-packs' | 'library' | 'saved-items'
+  >('knowledge-packs');
 
   const selectedOrg =
     organizations.find((org) => org.id === selectedOrgId) ?? null;
@@ -106,10 +109,10 @@ export function OrganizationsView({
                   <span className="meta-label">Plan</span>
                   <span className="meta-value">{selectedOrg.planName}</span>
                 </div>
-                <div className="meta-item">
-                  <span className="meta-label">Account created</span>
-                  <span className="meta-value">
-                    {selectedUser.accountCreated}
+                <div className="meta-item user-tokens-box">
+                  <span className="meta-label">Used tokens</span>
+                  <span className="meta-value user-tokens-value">
+                    {selectedUser.usedTokens}
                   </span>
                 </div>
               </div>
@@ -117,29 +120,134 @@ export function OrganizationsView({
           </div>
 
           <div className="detail-section">
-            <h2 className="detail-section-title">Knowledge packs</h2>
-            <div className="list-card">
-              {selectedUser.purchasedPacks.length === 0 ? (
-                <div className="empty-state">
-                  No knowledge packs purchased by this user yet.
-                </div>
-              ) : (
-                selectedUser.purchasedPacks.map((pack) => (
-                  <div key={pack.id} className="list-row pack-row">
-                    <div className="pack-left">
-                      <PdfFileIcon />
-                      <div className="pack-info">
-                        <span className="pack-title">{pack.title}</span>
-                        <span className="pack-description">
-                          {pack.description}
-                        </span>
+            <div className="user-section-tabs-row">
+              <div
+                className="segmented-tabs"
+                role="tablist"
+                aria-label="User documents"
+              >
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={activeUserTab === 'knowledge-packs'}
+                  className={`segmented-tab ${
+                    activeUserTab === 'knowledge-packs' ? 'active' : ''
+                  }`}
+                  onClick={() => setActiveUserTab('knowledge-packs')}
+                >
+                  Knowledge packs
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={activeUserTab === 'library'}
+                  className={`segmented-tab ${
+                    activeUserTab === 'library' ? 'active' : ''
+                  }`}
+                  onClick={() => setActiveUserTab('library')}
+                >
+                  Library
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={activeUserTab === 'saved-items'}
+                  className={`segmented-tab ${
+                    activeUserTab === 'saved-items' ? 'active' : ''
+                  }`}
+                  onClick={() => setActiveUserTab('saved-items')}
+                >
+                  Saved items
+                </button>
+              </div>
+            </div>
+
+            {activeUserTab === 'knowledge-packs' && (
+              <div className="list-card">
+                {selectedUser.purchasedPacks.length === 0 ? (
+                  <div className="empty-state">
+                    No knowledge packs purchased by this user yet.
+                  </div>
+                ) : (
+                  selectedUser.purchasedPacks.map((pack) => (
+                    <div key={pack.id} className="list-row pack-row">
+                      <div className="pack-left">
+                        <PdfFileIcon />
+                        <div className="pack-info">
+                          <span className="pack-title">{pack.title}</span>
+                          <span className="pack-description">
+                            {pack.description}
+                          </span>
+                        </div>
+                      </div>
+                      <span className="pack-pages">{pack.pages} pages</span>
+                    </div>
+                  ))
+                )}
+              </div>
+            )}
+
+            {activeUserTab === 'library' && (
+              <div className="list-card">
+                {selectedUser.libraryItems.length === 0 ? (
+                  <div className="empty-state">
+                    No library PDFs generated by this user yet.
+                  </div>
+                ) : (
+                  selectedUser.libraryItems.map((item) => (
+                    <div key={item.id} className="list-row pack-row">
+                      <div className="pack-left">
+                        <PdfFileIcon />
+                        <div className="pack-info">
+                          <span className="pack-title">{item.title}</span>
+                          <span className="pack-description">
+                            {item.category} | {item.pages} pages
+                          </span>
+                        </div>
+                      </div>
+                      <div className="meta-item library-generated">
+                        <span className="meta-label">Generated</span>
+                        <span className="meta-value">{item.generatedAt}</span>
                       </div>
                     </div>
-                    <span className="pack-pages">{pack.pages} pages</span>
+                  ))
+                )}
+              </div>
+            )}
+
+            {activeUserTab === 'saved-items' && (
+              <div className="list-card">
+                {selectedUser.savedItems.length === 0 ? (
+                  <div className="empty-state">
+                    No saved items for this user yet.
                   </div>
-                ))
-              )}
-            </div>
+                ) : (
+                  selectedUser.savedItems.map((item) => (
+                    <div key={item.id} className="list-row pack-row">
+                      <div className="pack-left">
+                        <span
+                          className="saved-bookmark-icon"
+                          aria-hidden="true"
+                        >
+                          <Bookmark
+                            size={16}
+                            strokeWidth={1.75}
+                            fill="currentColor"
+                          />
+                        </span>
+                        <div className="pack-info">
+                          <span className="pack-title">{item.title}</span>
+                          <span className="pack-description">
+                            {item.description}
+                          </span>
+                        </div>
+                      </div>
+                      <span className="pack-pages">{item.savedAt}</span>
+                    </div>
+                  ))
+                )}
+              </div>
+            )}
           </div>
         </div>
       </section>
@@ -197,7 +305,10 @@ export function OrganizationsView({
                 key={user.id}
                 type="button"
                 className="list-row clickable-row"
-                onClick={() => setSelectedUserId(user.id)}
+                onClick={() => {
+                  setSelectedUserId(user.id);
+                  setActiveUserTab('knowledge-packs');
+                }}
               >
                 <div className="request-info">
                   <div className="request-top">
@@ -328,6 +439,22 @@ export function OrganizationsView({
                     <span className="meta-label">Created</span>
                     <span className="meta-value">{org.createdAt}</span>
                   </div>
+                </div>
+              </div>
+
+              <div className="org-credits-box">
+                <div className="meta-item">
+                  <span className="meta-label">Available Credits</span>
+                  <span className="meta-value org-credits-value">
+                    {org.availableCredits}
+                  </span>
+                </div>
+                <div className="org-credits-divider" aria-hidden="true" />
+                <div className="meta-item">
+                  <span className="meta-label">Credits Used</span>
+                  <span className="meta-value org-credits-value">
+                    {org.creditsUsed}
+                  </span>
                 </div>
               </div>
 

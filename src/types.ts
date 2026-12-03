@@ -57,10 +57,20 @@ export interface Plan {
   agentIds: string[];
 }
 
+export interface ProjectConversationTurn {
+  id: string;
+  senderType: 'user' | 'agent';
+  senderName: string;
+  roleLabel: string;
+  timestamp: string;
+  content: string;
+}
+
 export interface CoachRequestMessage {
   id: string;
   senderName: string;
   senderRole: string;
+  senderEmail: string;
   organization: string;
   hub: string;
   projectTitle: string;
@@ -68,6 +78,9 @@ export interface CoachRequestMessage {
   message: string;
   sentAt: string;
   redirectUrl: string;
+  projectSummary: string;
+  agentsInvolved: string[];
+  conversation: ProjectConversationTurn[];
 }
 
 export interface PurchasedKnowledgePack {
@@ -77,6 +90,21 @@ export interface PurchasedKnowledgePack {
   pages: number;
 }
 
+export interface LibraryItem {
+  id: string;
+  title: string;
+  category: string;
+  pages: number;
+  generatedAt: string;
+}
+
+export interface SavedItem {
+  id: string;
+  title: string;
+  description: string;
+  savedAt: string;
+}
+
 export interface OrganizationUser {
   id: string;
   name: string;
@@ -84,9 +112,12 @@ export interface OrganizationUser {
   email: string;
   status: 'Active' | 'Invited';
   accountCreated: string;
+  usedTokens: string;
   lastActive: string;
   location: string;
   purchasedPacks: PurchasedKnowledgePack[];
+  libraryItems: LibraryItem[];
+  savedItems: SavedItem[];
 }
 
 export interface Organization {
@@ -97,5 +128,7 @@ export interface Organization {
   employeesCount: string;
   country: string;
   createdAt: string;
+  availableCredits: string;
+  creditsUsed: string;
   users: OrganizationUser[];
 }

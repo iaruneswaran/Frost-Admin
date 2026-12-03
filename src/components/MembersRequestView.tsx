@@ -1,7 +1,12 @@
-import { useState } from 'react';
-import { Check, X } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { X } from 'lucide-react';
 import type { MemberRequest, RequestStatus } from '../types';
 import { SearchInput } from './SearchInput';
+
+interface PendingAction {
+  request: MemberRequest;
+  action: 'approved' | 'rejected';
+}
 
 interface MembersRequestViewProps {
   requests: MemberRequest[];
@@ -20,6 +25,28 @@ export function MembersRequestView({
 }: MembersRequestViewProps) {
   const [filter, setFilter] = useState<RequestStatus>('pending');
   const [searchQuery, setSearchQuery] = useState('');
+  const [pendingAction, setPendingAction] = useState<PendingAction | null>(
+    null,
+  );
+
+  useEffect(() => {
+    if (!pendingAction) return;
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setPendingAction(null);
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [pendingAction]);
+
+  const handleConfirmAction = () => {
+    if (!pendingAction) return;
+    onUpdateStatus(pendingAction.request.id, pendingAction.action);
+    setPendingAction(null);
+  };
 
   const normalizedQuery = searchQuery.trim().toLowerCase();
 
@@ -88,7 +115,7 @@ export function MembersRequestView({
                   <span className="request-name">{request.userName}</span>
                 </div>
 
-                <div className="request-meta-grid">
+                <div className="member-request-meta-grid">
                   <div className="meta-item">
                     <span className="meta-label">Organization</span>
                     <span className="meta-value">{request.organization}</span>
@@ -111,10 +138,6 @@ export function MembersRequestView({
                     <span className="meta-label">Country</span>
                     <span className="meta-value">{request.country}</span>
                   </div>
-                  <div className="meta-item">
-                    <span className="meta-label">Requested</span>
-                    <span className="meta-value">{request.requestedAt}</span>
-                  </div>
                 </div>
               </div>
 
@@ -124,17 +147,19 @@ export function MembersRequestView({
                     <button
                       type="button"
                       className="btn btn-primary btn-sm"
-                      onClick={() => onUpdateStatus(request.id, 'approved')}
+                      onClick={() =>
+                        setPendingAction({ request, action: 'approved' })
+                      }
                     >
-                      <Check size={14} strokeWidth={2} />
                       Approve
                     </button>
                     <button
                       type="button"
                       className="btn btn-secondary btn-sm"
-                      onClick={() => onUpdateStatus(request.id, 'rejected')}
+                      onClick={() =>
+                        setPendingAction({ request, action: 'rejected' })
+                      }
                     >
-                      <X size={14} strokeWidth={2} />
                       Reject
                     </button>
                   </>
@@ -146,7 +171,6 @@ export function MembersRequestView({
                     className="btn btn-disabled btn-sm"
                     disabled
                   >
-                    <Check size={14} strokeWidth={2} />
                     Approved
                   </button>
                 )}
@@ -157,7 +181,6 @@ export function MembersRequestView({
                     className="btn btn-disabled btn-sm"
                     disabled
                   >
-                    <X size={14} strokeWidth={2} />
                     Rejected
                   </button>
                 )}
@@ -166,6 +189,83 @@ export function MembersRequestView({
           ))
         )}
       </div>
+
+      {pendingAction && (
+        <div
+          className="confirm-backdrop"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="confirm-action-title"
+          onClick={() => setPendingAction(null)}
+        >
+          <div
+            className="confirm-card"
+            onClick={(event) => event.stopPropagation()}
+          >
+            <div className="confirm-header">
+              <h2 id="confirm-action-title" className="confirm-title">
+                {pendingAction.action === 'approved'
+                  ? 'Approve membership request'
+                  : 'Reject membership request'}
+              </h2>
+              <button
+                type="button"
+                className="icon-btn"
+                onClick={() => setPendingAction(null)}
+                aria-label="Close confirmation dialog"
+              >
+                <X size={16} strokeWidth={1.75} />
+              </button>
+            </div>
+
+            <div className="confirm-body">
+              <p className="confirm-message">
+                {pendingAction.action === 'approved'
+                  ? `Are you sure you want to approve ${pendingAction.request.userName}'s membership request?`
+                  : `Are you sure you want to reject ${pendingAction.request.userName}'s membership request?`}
+              </p>
+
+              <div className="confirm-summary">
+                <div className="meta-item">
+                  <span className="meta-label">Organization</span>
+                  <span className="meta-value">
+                    {pendingAction.request.organization}
+                  </span>
+                </div>
+                <div className="meta-item">
+                  <span className="meta-label">Email</span>
+                  <span className="meta-value">
+                    {pendingAction.request.email}
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            <div className="confirm-footer">
+              <button
+                type="button"
+                className="btn btn-secondary"
+                onClick={() => setPendingAction(null)}
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                className={
+                  pendingAction.action === 'approved'
+                    ? 'btn btn-primary'
+                    : 'btn btn-danger'
+                }
+                onClick={handleConfirmAction}
+              >
+                {pendingAction.action === 'approved'
+                  ? 'Confirm Approve'
+                  : 'Confirm Reject'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </section>
   );
 }

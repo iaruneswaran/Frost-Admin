@@ -71,7 +71,7 @@ export const INITIAL_GROWTH_COACHES: GrowthCoach[] = [
   {
     id: 'coach-1',
     name: 'Priya Raman',
-    title: 'Growth coach',
+    title: 'Partner, South Asia growth',
     yearsOfExperience: 14,
     affiliation: 'Partner, South Asia growth',
     about:
@@ -90,7 +90,7 @@ export const INITIAL_GROWTH_COACHES: GrowthCoach[] = [
   {
     id: 'coach-2',
     name: 'Marcus Lindqvist',
-    title: 'Growth coach',
+    title: 'Principal, European B2B expansion',
     yearsOfExperience: 11,
     affiliation: 'Principal, European B2B expansion',
     about:
@@ -105,7 +105,7 @@ export const INITIAL_GROWTH_COACHES: GrowthCoach[] = [
   {
     id: 'coach-3',
     name: 'Ananya Sen',
-    title: 'Growth coach',
+    title: 'Lead Advisor, Commercial partnerships',
     yearsOfExperience: 9,
     affiliation: 'Lead Advisor, Commercial partnerships',
     about:
@@ -206,7 +206,8 @@ export const INITIAL_COACH_MESSAGES: CoachRequestMessage[] = [
   {
     id: 'msg-1',
     senderName: 'Elsita John',
-    senderRole: 'Member',
+    senderRole: 'VP Market Expansion',
+    senderEmail: 'elsita.john@voltgrid.in',
     organization: 'VoltGrid Mobility',
     hub: 'Automotive & Mobility Hub',
     projectTitle: 'EV Market Expansion 2027',
@@ -215,11 +216,53 @@ export const INITIAL_COACH_MESSAGES: CoachRequestMessage[] = [
       'We are shortlisting EV charging partners in Germany and France for 2027. Shared our project context and Competitor Benchmark findings — could we review the market entry plan?',
     sentAt: 'Today, 11:42 AM',
     redirectUrl: ATLAS_V2_URL,
+    projectSummary:
+      'Evaluate regional EV charging network partners across Germany and France, compare operator rollout economics, and prepare a phased 2027 entry shortlist.',
+    agentsInvolved: ['Market Entry Analyst', 'Channel & Partner Strategist'],
+    conversation: [
+      {
+        id: 'conv-1-1',
+        senderType: 'user',
+        senderName: 'Elsita John',
+        roleLabel: 'VP Market Expansion',
+        timestamp: 'Today, 11:20 AM',
+        content:
+          'Compare public fast-charging operators in Germany and France with active fleet depot coverage and open roaming APIs.',
+      },
+      {
+        id: 'conv-1-2',
+        senderType: 'agent',
+        senderName: 'Market Entry Analyst',
+        roleLabel: 'Market Research Agent',
+        timestamp: 'Today, 11:21 AM',
+        content:
+          'Reviewed the Germany and France EV charging outlook packs. Shortlisted 6 operators with high corridor density in North Rhine-Westphalia and Île-de-France, noting Germany shows faster depot co-investment uptake.',
+      },
+      {
+        id: 'conv-1-3',
+        senderType: 'user',
+        senderName: 'Elsita John',
+        roleLabel: 'VP Market Expansion',
+        timestamp: 'Today, 11:34 AM',
+        content:
+          'Which partner tier fits a 2027 entry without committing heavy upfront capex in year one?',
+      },
+      {
+        id: 'conv-1-4',
+        senderType: 'agent',
+        senderName: 'Channel & Partner Strategist',
+        roleLabel: 'Partnership Strategy Agent',
+        timestamp: 'Today, 11:35 AM',
+        content:
+          'A mid-tier regional operator partnership keeps year-one capex low via revenue-share roaming agreements while testing fleet utilization before direct site leases.',
+      },
+    ],
   },
   {
     id: 'msg-2',
     senderName: 'Arjun Mehta',
-    senderRole: 'Member',
+    senderRole: 'Head of Strategy',
+    senderEmail: 'arjun.mehta@voltgrid.in',
     organization: 'VoltGrid Mobility',
     hub: 'Automotive & Mobility Hub',
     projectTitle: 'South Asia EV Market Outlook 2030',
@@ -228,11 +271,44 @@ export const INITIAL_COACH_MESSAGES: CoachRequestMessage[] = [
       'Planning electric two- and three-wheeler launch and dealer distribution across India, Bangladesh, and Sri Lanka. Looking for guidance on phased rollout and state incentive comparison.',
     sentAt: 'Today, 10:15 AM',
     redirectUrl: ATLAS_V2_URL,
+    projectSummary:
+      'Compare EV subsidy structures and dealer readiness across South Asian markets to sequence two- and three-wheeler launches through 2030.',
+    agentsInvolved: ['Market Entry Analyst', 'Financial Modeler'],
+    conversation: [
+      {
+        id: 'conv-2-1',
+        senderType: 'user',
+        senderName: 'Arjun Mehta',
+        roleLabel: 'Head of Strategy',
+        timestamp: 'Today, 9:58 AM',
+        content:
+          'Summarize state-level EV two-wheeler subsidies in India versus import duty exemptions in Bangladesh and Sri Lanka.',
+      },
+      {
+        id: 'conv-2-2',
+        senderType: 'agent',
+        senderName: 'Market Entry Analyst',
+        roleLabel: 'Market Research Agent',
+        timestamp: 'Today, 9:59 AM',
+        content:
+          'Maharashtra, Tamil Nadu, and Gujarat offer the strongest demand incentives paired with local assembly rebates, while Bangladesh currently favors CKD assembly over CBU imports.',
+      },
+      {
+        id: 'conv-2-3',
+        senderType: 'agent',
+        senderName: 'Financial Modeler',
+        roleLabel: 'Unit Economics Agent',
+        timestamp: 'Today, 10:06 AM',
+        content:
+          'Modeled dealer payback periods across Tier-1 and Tier-2 Indian cities; breakeven improves by 4 months when battery swapping partners are co-located.',
+      },
+    ],
   },
   {
     id: 'msg-3',
     senderName: 'Elsita John',
-    senderRole: 'Member',
+    senderRole: 'VP Market Expansion',
+    senderEmail: 'elsita.john@voltgrid.in',
     organization: 'VoltGrid Mobility',
     hub: 'Energy & Decarbonisation',
     projectTitle: 'Hydrogen Fleet Decarbonisation',
@@ -241,11 +317,44 @@ export const INITIAL_COACH_MESSAGES: CoachRequestMessage[] = [
       'Reviewing the 2030 cost gap between fuel cell and diesel heavy-duty freight trucks. Need help structuring clean-tech financing and partnership incentives.',
     sentAt: 'Yesterday, 4:30 PM',
     redirectUrl: ATLAS_V2_URL,
+    projectSummary:
+      'Benchmark total cost of ownership for heavy-duty fuel cell trucks against diesel fleets and identify co-financing structures for pilot corridors.',
+    agentsInvolved: ['Financial Modeler', 'Executive Brief Writer'],
+    conversation: [
+      {
+        id: 'conv-3-1',
+        senderType: 'user',
+        senderName: 'Elsita John',
+        roleLabel: 'VP Market Expansion',
+        timestamp: 'Yesterday, 4:10 PM',
+        content:
+          'At what green hydrogen price per kg does a 40-ton fuel cell truck reach parity with diesel on 600 km daily routes?',
+      },
+      {
+        id: 'conv-3-2',
+        senderType: 'agent',
+        senderName: 'Financial Modeler',
+        roleLabel: 'Unit Economics Agent',
+        timestamp: 'Yesterday, 4:11 PM',
+        content:
+          'Based on the Hydrogen TCO pack, parity is reached near $4.20/kg H2 when factoring in carbon toll exemptions and 35% capex grant coverage.',
+      },
+      {
+        id: 'conv-3-3',
+        senderType: 'agent',
+        senderName: 'Executive Brief Writer',
+        roleLabel: 'Briefing Agent',
+        timestamp: 'Yesterday, 4:22 PM',
+        content:
+          'Compiled a two-page financing comparison covering green corridor leasing, offtake guarantees, and OEM maintenance bundles.',
+      },
+    ],
   },
   {
     id: 'msg-4',
     senderName: 'Nadia Chowdhury',
-    senderRole: 'Member',
+    senderRole: 'Operations Director',
+    senderEmail: 'nadia@dhakacargo.com',
     organization: 'Dhaka Cargo Link',
     hub: 'Automotive & Mobility Hub',
     projectTitle: 'Solid-State Battery R&D',
@@ -254,11 +363,44 @@ export const INITIAL_COACH_MESSAGES: CoachRequestMessage[] = [
       'Evaluating pilot line timelines for the top five cell makers and comparing manufacturing localisation incentives. Would like a session on plant set-up readiness.',
     sentAt: 'Yesterday, 1:20 PM',
     redirectUrl: ATLAS_V2_URL,
+    projectSummary:
+      'Track commercial readiness of leading solid-state battery suppliers and assess regional localisation incentives for assembly partnerships.',
+    agentsInvolved: ['Market Entry Analyst', 'Channel & Partner Strategist'],
+    conversation: [
+      {
+        id: 'conv-4-1',
+        senderType: 'user',
+        senderName: 'Nadia Chowdhury',
+        roleLabel: 'Operations Director',
+        timestamp: 'Yesterday, 1:05 PM',
+        content:
+          'Which solid-state cell suppliers have confirmed pilot production capacity for commercial fleet packs before 2028?',
+      },
+      {
+        id: 'conv-4-2',
+        senderType: 'agent',
+        senderName: 'Market Entry Analyst',
+        roleLabel: 'Market Research Agent',
+        timestamp: 'Yesterday, 1:06 PM',
+        content:
+          'Three tier-one suppliers have scheduled 1–2 GWh pilot lines between late 2026 and 2027, primarily targeting premium passenger and light commercial packs first.',
+      },
+      {
+        id: 'conv-4-3',
+        senderType: 'agent',
+        senderName: 'Channel & Partner Strategist',
+        roleLabel: 'Partnership Strategy Agent',
+        timestamp: 'Yesterday, 1:14 PM',
+        content:
+          'Outlined joint pack-assembly criteria including minimum annual volume commitments and regional warranty servicing obligations.',
+      },
+    ],
   },
   {
     id: 'msg-5',
     senderName: 'Kiran Deshmukh',
-    senderRole: 'Member',
+    senderRole: 'Chief of Staff',
+    senderEmail: 'kiran@finbridge.co',
     organization: 'FinBridge Systems',
     hub: 'Automotive & Mobility Hub',
     projectTitle: 'Autonomous Delivery Platforms',
@@ -267,11 +409,44 @@ export const INITIAL_COACH_MESSAGES: CoachRequestMessage[] = [
       'Checking L4 last-mile autonomous logistics regulatory milestones across target corridors before finalising our commercial roadmap.',
     sentAt: 'Nov 30, 2026',
     redirectUrl: ATLAS_V2_URL,
+    projectSummary:
+      'Review municipal permitting requirements, liability frameworks, and pilot zone approvals for L4 last-mile autonomous delivery deployments.',
+    agentsInvolved: ['Market Entry Analyst', 'Executive Brief Writer'],
+    conversation: [
+      {
+        id: 'conv-5-1',
+        senderType: 'user',
+        senderName: 'Kiran Deshmukh',
+        roleLabel: 'Chief of Staff',
+        timestamp: 'Nov 30, 2026',
+        content:
+          'List the municipal permit conditions required for supervised L4 sidewalk and low-speed road delivery trials.',
+      },
+      {
+        id: 'conv-5-2',
+        senderType: 'agent',
+        senderName: 'Market Entry Analyst',
+        roleLabel: 'Market Research Agent',
+        timestamp: 'Nov 30, 2026',
+        content:
+          'Identified speed-cap limits (20 km/h), remote teleoperation failover standards, and mandatory third-party liability insurance thresholds across benchmark cities.',
+      },
+      {
+        id: 'conv-5-3',
+        senderType: 'agent',
+        senderName: 'Executive Brief Writer',
+        roleLabel: 'Briefing Agent',
+        timestamp: 'Nov 30, 2026',
+        content:
+          'Prepared a roadmap checklist mapping regulatory approval lead times against Q2–Q4 commercial partner milestones.',
+      },
+    ],
   },
   {
     id: 'msg-6',
     senderName: 'Sora Takahashi',
-    senderRole: 'Member',
+    senderRole: 'VP of Partnerships',
+    senderEmail: 's.takahashi@kurobiotech.jp',
     organization: 'Kuro BioTech',
     hub: 'Energy & Decarbonisation',
     projectTitle: 'Supply Chain Risk Assessment',
@@ -280,6 +455,38 @@ export const INITIAL_COACH_MESSAGES: CoachRequestMessage[] = [
       'Mapped lithium supplier exposure by country and critical mineral sourcing risks. Requesting a review of supplier resilience options for next quarter.',
     sentAt: 'Nov 28, 2026',
     redirectUrl: ATLAS_V2_URL,
+    projectSummary:
+      'Assess tier-1 critical mineral concentration risks and evaluate dual-sourcing alternatives for next-quarter procurement.',
+    agentsInvolved: ['Channel & Partner Strategist', 'Financial Modeler'],
+    conversation: [
+      {
+        id: 'conv-6-1',
+        senderType: 'user',
+        senderName: 'Sora Takahashi',
+        roleLabel: 'VP of Partnerships',
+        timestamp: 'Nov 28, 2026',
+        content:
+          'Highlight single-country refining bottlenecks in our current lithium and precursor supply chain.',
+      },
+      {
+        id: 'conv-6-2',
+        senderType: 'agent',
+        senderName: 'Channel & Partner Strategist',
+        roleLabel: 'Partnership Strategy Agent',
+        timestamp: 'Nov 28, 2026',
+        content:
+          '72% of refining capacity in the current baseline sits within one jurisdiction; qualifying two Australian/ASEAN converters reduces concentration risk below 40%.',
+      },
+      {
+        id: 'conv-6-3',
+        senderType: 'agent',
+        senderName: 'Financial Modeler',
+        roleLabel: 'Unit Economics Agent',
+        timestamp: 'Nov 28, 2026',
+        content:
+          'Dual-sourcing adds an estimated 2.4% landed unit cost in Q1, offset by tariff eligibility on diversified origin batches.',
+      },
+    ],
   },
 ];
 
@@ -292,6 +499,8 @@ export const INITIAL_ORGANIZATIONS: Organization[] = [
     employeesCount: '240',
     country: 'India',
     createdAt: 'Oct 14, 2026',
+    availableCredits: '7,631+',
+    creditsUsed: '845',
     users: [
       {
         id: 'user-arjun',
@@ -300,6 +509,7 @@ export const INITIAL_ORGANIZATIONS: Organization[] = [
         email: 'arjun.mehta@voltgrid.in',
         status: 'Active',
         accountCreated: 'Oct 14, 2026',
+        usedTokens: '480',
         lastActive: 'Today, 11:40 AM',
         location: 'Bengaluru, India',
         purchasedPacks: [
@@ -339,6 +549,69 @@ export const INITIAL_ORGANIZATIONS: Organization[] = [
             pages: 7,
           },
         ],
+        libraryItems: [
+          {
+            id: 'lib-1',
+            title: 'EV Charging Market Outlook: Germany',
+            category: 'Market Insights',
+            pages: 24,
+            generatedAt: '26 Nov 2026',
+          },
+          {
+            id: 'lib-2',
+            title: 'Competitor Benchmark: European Charging Networks',
+            category: 'Competitor Analysis',
+            pages: 18,
+            generatedAt: '22 Nov 2026',
+          },
+          {
+            id: 'lib-3',
+            title: 'Hydrogen Truck Total Cost of Ownership',
+            category: 'Business Valuation',
+            pages: 12,
+            generatedAt: '18 Nov 2026',
+          },
+          {
+            id: 'lib-4',
+            title: 'Solid-State Battery Partner Map',
+            category: 'Corporate 360',
+            pages: 16,
+            generatedAt: '11 Nov 2026',
+          },
+          {
+            id: 'lib-5',
+            title: 'Critical Minerals Supply Risk Review',
+            category: 'Risk Intelligence',
+            pages: 20,
+            generatedAt: '4 Nov 2026',
+          },
+        ],
+        savedItems: [
+          {
+            id: 'saved-1',
+            title: 'EV Market Expansion 2027',
+            description: 'Charging partners shortlist for Germany and France',
+            savedAt: '26 Nov 2026',
+          },
+          {
+            id: 'saved-2',
+            title: 'Hydrogen Fleet Decarbonisation',
+            description: 'Cost gap between fuel cell and diesel trucks by 2030',
+            savedAt: '24 Nov 2026',
+          },
+          {
+            id: 'saved-3',
+            title: 'Solid-State Battery R&D',
+            description: 'Pilot line timelines for the top five cell makers',
+            savedAt: '19 Nov 2026',
+          },
+          {
+            id: 'saved-4',
+            title: 'Supply Chain Risk Assessment',
+            description: 'Lithium supplier exposure by country',
+            savedAt: '12 Nov 2026',
+          },
+        ],
       },
       {
         id: 'user-elsita',
@@ -347,6 +620,7 @@ export const INITIAL_ORGANIZATIONS: Organization[] = [
         email: 'elsita.john@voltgrid.in',
         status: 'Active',
         accountCreated: 'Oct 18, 2026',
+        usedTokens: '365',
         lastActive: 'Today, 11:42 AM',
         location: 'Bengaluru, India',
         purchasedPacks: [
@@ -372,6 +646,30 @@ export const INITIAL_ORGANIZATIONS: Organization[] = [
             pages: 26,
           },
         ],
+        libraryItems: [
+          {
+            id: 'lib-elsita-1',
+            title: 'EV Charging Market Outlook: Germany',
+            category: 'Market Insights',
+            pages: 24,
+            generatedAt: '26 Nov 2026',
+          },
+          {
+            id: 'lib-elsita-2',
+            title: 'Competitor Benchmark: European Charging Networks',
+            category: 'Competitor Analysis',
+            pages: 18,
+            generatedAt: '22 Nov 2026',
+          },
+        ],
+        savedItems: [
+          {
+            id: 'saved-elsita-1',
+            title: 'EV Market Expansion 2027',
+            description: 'Charging partners shortlist for Germany and France',
+            savedAt: '26 Nov 2026',
+          },
+        ],
       },
       {
         id: 'user-rohan',
@@ -380,9 +678,12 @@ export const INITIAL_ORGANIZATIONS: Organization[] = [
         email: 'rohan.k@voltgrid.in',
         status: 'Invited',
         accountCreated: 'Nov 29, 2026',
+        usedTokens: '0',
         lastActive: 'Pending activation',
         location: 'Pune, India',
         purchasedPacks: [],
+        libraryItems: [],
+        savedItems: [],
       },
     ],
   },
@@ -394,6 +695,8 @@ export const INITIAL_ORGANIZATIONS: Organization[] = [
     employeesCount: '140',
     country: 'Japan',
     createdAt: 'Sep 22, 2026',
+    availableCredits: '18,420+',
+    creditsUsed: '2,190',
     users: [
       {
         id: 'user-sora',
@@ -402,6 +705,7 @@ export const INITIAL_ORGANIZATIONS: Organization[] = [
         email: 's.takahashi@kurobiotech.jp',
         status: 'Active',
         accountCreated: 'Sep 22, 2026',
+        usedTokens: '1,420',
         lastActive: 'Nov 28, 2026',
         location: 'Osaka, Japan',
         purchasedPacks: [
@@ -420,6 +724,23 @@ export const INITIAL_ORGANIZATIONS: Organization[] = [
             pages: 12,
           },
         ],
+        libraryItems: [
+          {
+            id: 'lib-sora-1',
+            title: 'Critical Minerals Supply Risk Review',
+            category: 'Risk Intelligence',
+            pages: 20,
+            generatedAt: '28 Nov 2026',
+          },
+        ],
+        savedItems: [
+          {
+            id: 'saved-sora-1',
+            title: 'Supply Chain Risk Assessment',
+            description: 'Lithium supplier exposure by country',
+            savedAt: '28 Nov 2026',
+          },
+        ],
       },
       {
         id: 'user-kenji',
@@ -428,6 +749,7 @@ export const INITIAL_ORGANIZATIONS: Organization[] = [
         email: 'kenji.sato@kurobiotech.jp',
         status: 'Active',
         accountCreated: 'Oct 03, 2026',
+        usedTokens: '770',
         lastActive: 'Nov 27, 2026',
         location: 'Tokyo, Japan',
         purchasedPacks: [
@@ -439,6 +761,16 @@ export const INITIAL_ORGANIZATIONS: Organization[] = [
             pages: 48,
           },
         ],
+        libraryItems: [
+          {
+            id: 'lib-kenji-1',
+            title: 'Bio-Based Supply Readiness Benchmark',
+            category: 'Market Insights',
+            pages: 14,
+            generatedAt: '24 Nov 2026',
+          },
+        ],
+        savedItems: [],
       },
     ],
   },
@@ -450,6 +782,8 @@ export const INITIAL_ORGANIZATIONS: Organization[] = [
     employeesCount: '520',
     country: 'India',
     createdAt: 'Aug 11, 2026',
+    availableCredits: '24,150+',
+    creditsUsed: '3,410',
     users: [
       {
         id: 'user-kiran',
@@ -458,6 +792,7 @@ export const INITIAL_ORGANIZATIONS: Organization[] = [
         email: 'kiran@finbridge.co',
         status: 'Active',
         accountCreated: 'Aug 11, 2026',
+        usedTokens: '3,410',
         lastActive: 'Nov 30, 2026',
         location: 'Mumbai, India',
         purchasedPacks: [
@@ -476,6 +811,23 @@ export const INITIAL_ORGANIZATIONS: Organization[] = [
             pages: 8,
           },
         ],
+        libraryItems: [
+          {
+            id: 'lib-kiran-1',
+            title: 'Autonomous Delivery Corridor Compliance Brief',
+            category: 'Compliance Monitor',
+            pages: 16,
+            generatedAt: '29 Nov 2026',
+          },
+        ],
+        savedItems: [
+          {
+            id: 'saved-kiran-1',
+            title: 'Autonomous Delivery Platforms',
+            description: 'L4 last-mile regulatory milestones across corridors',
+            savedAt: '30 Nov 2026',
+          },
+        ],
       },
     ],
   },
@@ -487,6 +839,8 @@ export const INITIAL_ORGANIZATIONS: Organization[] = [
     employeesCount: '85',
     country: 'Bangladesh',
     createdAt: 'Nov 04, 2026',
+    availableCredits: '1,940+',
+    creditsUsed: '312',
     users: [
       {
         id: 'user-nadia',
@@ -495,6 +849,7 @@ export const INITIAL_ORGANIZATIONS: Organization[] = [
         email: 'nadia@dhakacargo.com',
         status: 'Active',
         accountCreated: 'Nov 04, 2026',
+        usedTokens: '312',
         lastActive: 'Dec 01, 2026',
         location: 'Dhaka, Bangladesh',
         purchasedPacks: [
@@ -504,6 +859,23 @@ export const INITIAL_ORGANIZATIONS: Organization[] = [
             description:
               'Tracks pilot line schedules, cell chemistry readiness and localisation incentives.',
             pages: 52,
+          },
+        ],
+        libraryItems: [
+          {
+            id: 'lib-nadia-1',
+            title: 'Solid-State Battery Partner Map',
+            category: 'Corporate 360',
+            pages: 16,
+            generatedAt: '30 Nov 2026',
+          },
+        ],
+        savedItems: [
+          {
+            id: 'saved-nadia-1',
+            title: 'Solid-State Battery R&D',
+            description: 'Pilot line timelines for the top five cell makers',
+            savedAt: '30 Nov 2026',
           },
         ],
       },
