@@ -213,7 +213,7 @@ export const INITIAL_COACH_MESSAGES: CoachRequestMessage[] = [
     projectTitle: 'EV Market Expansion 2027',
     contextPack: 'Competitor Analysis • EV Charging Market Outlook: Germany',
     message:
-      'We are shortlisting EV charging partners in Germany and France for 2027. Shared our project context and Competitor Benchmark findings — could we review the market entry plan?',
+      'We are shortlisting EV charging partners in Germany and France for 2027. Shared our project context and Competitor Benchmark findings. Could we review the market entry plan?',
     sentAt: 'Today, 11:42 AM',
     redirectUrl: ATLAS_V2_URL,
     projectSummary:
@@ -626,7 +626,7 @@ export const INITIAL_ORGANIZATIONS: Organization[] = [
         purchasedPacks: [
           {
             id: 'pack-ev-germany-full',
-            title: 'EV Charging Market Outlook: Germany — full report',
+            title: 'EV Charging Market Outlook: Germany: full report',
             description:
               'Maps public and depot charging demand, operator share and rollout economics by region.',
             pages: 74,

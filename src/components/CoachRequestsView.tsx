@@ -1,22 +1,69 @@
 import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 'react';
 import {
   Bookmark,
+  Building2,
   ChevronLeft,
   ChevronRight,
+  Clock,
   FileText,
+  Mail,
   Mic,
   Pencil,
   Plus,
   Send,
   Sparkles,
 } from 'lucide-react';
-import type { CoachRequestMessage } from '../types';
+import type {
+  CoachRequestMessage,
+  Organization,
+  PurchasedKnowledgePack,
+} from '../types';
+import { PdfFileIcon } from './PdfFileIcon';
 import { SearchInput } from './SearchInput';
 
 interface CoachRequestsViewProps {
   messages: CoachRequestMessage[];
+  organizations?: Organization[];
   coachName?: string;
 }
+
+const DEFAULT_KNOWLEDGE_PACKS: PurchasedKnowledgePack[] = [
+  {
+    id: 'pack-sa-ev-full',
+    title: 'South Asia EV Market Outlook 2030: full report',
+    description:
+      'Sets out demand by country and vehicle segment, so you can choose where to start.',
+    pages: 91,
+  },
+  {
+    id: 'pack-market-data',
+    title: 'Market data and forecasts',
+    description:
+      "Market sizes, forecasts and growth rates behind the report's charts, as tables.",
+    pages: 20,
+  },
+  {
+    id: 'pack-company-profiles',
+    title: 'Company profiles',
+    description:
+      'Short profiles of the companies the report covers: size, focus and recent moves.',
+    pages: 38,
+  },
+  {
+    id: 'pack-analyst-notes',
+    title: 'Analyst briefing notes',
+    description:
+      "The lead analyst's notes on the main findings and what they mean for you.",
+    pages: 10,
+  },
+  {
+    id: 'pack-exec-summary',
+    title: 'Executive summary',
+    description:
+      'The key charts and takeaways on a few pages, ready to share.',
+    pages: 7,
+  },
+];
 
 interface CopilotBullet {
   label: string;
@@ -132,6 +179,7 @@ function buildCopilotReply(
 
 export function CoachRequestsView({
   messages,
+  organizations = [],
   coachName = 'Growth Coach',
 }: CoachRequestsViewProps) {
   const [searchQuery, setSearchQuery] = useState('');
@@ -557,58 +605,134 @@ export function CoachRequestsView({
           aria-label="Project Details"
         >
           <div className="coach-details-header">
-            <FileText size={16} strokeWidth={1.75} />
+            <span className="coach-details-icon-badge" aria-hidden="true">
+              <FileText size={15} strokeWidth={1.85} />
+            </span>
             <h2 className="coach-details-title">Project Details</h2>
           </div>
 
           <div className="coach-details-body">
-            <div className="coach-details-meta-list">
-              <div className="meta-item">
-                <span className="meta-label">User</span>
-                <span className="meta-value">{selectedMessage.senderName}</span>
-              </div>
-              <div className="meta-item">
-                <span className="meta-label">Requested</span>
-                <span className="meta-value">{selectedMessage.sentAt}</span>
-              </div>
-              <div className="meta-item coach-meta-full">
-                <span className="meta-label">Email</span>
-                <span className="meta-value project-wrap-value">
-                  {selectedMessage.senderEmail}
+            <div className="coach-details-user-card">
+              <div className="coach-details-user-top">
+                <div className="coach-details-user-identity">
+                  <span className="atlas-member-avatar">
+                    {getInitials(selectedMessage.senderName)}
+                  </span>
+                  <div className="coach-details-user-meta">
+                    <span className="coach-details-field-label">User</span>
+                    <span className="coach-details-user-name">
+                      {selectedMessage.senderName}
+                    </span>
+                  </div>
+                </div>
+
+                <span
+                  className="coach-details-time-pill"
+                  title={`Requested: ${selectedMessage.sentAt}`}
+                >
+                  <Clock size={11} strokeWidth={2} />
+                  <span>{selectedMessage.sentAt}</span>
                 </span>
               </div>
-              <div className="meta-item coach-meta-full">
-                <span className="meta-label">Organization</span>
-                <span className="meta-value">
-                  {selectedMessage.organization}
-                </span>
+
+              <div className="coach-details-card-divider" />
+
+              <div className="coach-details-kv-list">
+                <div className="coach-details-kv-row">
+                  <Mail
+                    size={14}
+                    strokeWidth={1.75}
+                    className="coach-details-kv-icon"
+                  />
+                  <div className="meta-item">
+                    <span className="coach-details-field-label">Email</span>
+                    <span className="meta-value project-wrap-value">
+                      {selectedMessage.senderEmail}
+                    </span>
+                  </div>
+                </div>
+
+                <div className="coach-details-kv-row">
+                  <Building2
+                    size={14}
+                    strokeWidth={1.75}
+                    className="coach-details-kv-icon"
+                  />
+                  <div className="meta-item">
+                    <span className="coach-details-field-label">
+                      Organization
+                    </span>
+                    <span className="meta-value">
+                      {selectedMessage.organization}
+                    </span>
+                  </div>
+                </div>
               </div>
             </div>
 
-            <div className="project-detail-divider" />
-
             <div className="coach-details-section">
-              <span className="meta-label">Context Pack</span>
-              <div className="coach-context-pack-box">
-                <span className="meta-value project-wrap-value">
+              <span className="coach-details-section-label">Project Scope</span>
+              <div className="coach-details-text-card">
+                <h3 className="coach-details-scope-heading">
                   {selectedMessage.contextPack}
-                </span>
+                </h3>
+                <p className="coach-details-card-text">
+                  {selectedMessage.projectSummary}
+                </p>
               </div>
             </div>
 
-            <div className="project-detail-divider" />
-
             <div className="coach-details-section">
-              <span className="meta-label">Project Scope</span>
-              <p className="project-body-text">
-                {selectedMessage.projectSummary}
-              </p>
+              <span className="coach-details-section-label">
+                Coach Request Note
+              </span>
+              <div className="coach-details-note-card">
+                <p className="coach-details-card-text">
+                  {selectedMessage.message}
+                </p>
+              </div>
             </div>
 
-            <div className="coach-details-section">
-              <span className="meta-label">Coach Request Note</span>
-              <p className="project-body-text">{selectedMessage.message}</p>
-            </div>
+            {(() => {
+              const matchedUser = organizations
+                .flatMap((org) => org.users)
+                .find(
+                  (user) =>
+                    user.email.toLowerCase() ===
+                    selectedMessage.senderEmail.toLowerCase(),
+                );
+              const knowledgePacks =
+                matchedUser && matchedUser.purchasedPacks.length > 0
+                  ? matchedUser.purchasedPacks
+                  : DEFAULT_KNOWLEDGE_PACKS;
+
+              return (
+                <div className="coach-details-section">
+                  <span className="coach-details-section-label">
+                    Knowledge packs
+                  </span>
+
+                  <div className="coach-knowledge-packs-list">
+                    {knowledgePacks.map((pack) => (
+                      <div key={pack.id} className="coach-knowledge-pack-row">
+                        <PdfFileIcon />
+                        <div className="coach-knowledge-pack-info">
+                          <span className="coach-knowledge-pack-title">
+                            {pack.title}
+                          </span>
+                          <span className="coach-knowledge-pack-desc">
+                            {pack.description}
+                          </span>
+                          <span className="coach-knowledge-pack-pages">
+                            {pack.pages} pages
+                          </span>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              );
+            })()}
           </div>
         </aside>
       </section>

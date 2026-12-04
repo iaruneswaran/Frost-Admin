@@ -210,6 +210,7 @@ export function App() {
             {dashboardMode === 'coach' ? (
               <CoachRequestsView
                 messages={INITIAL_COACH_MESSAGES}
+                organizations={INITIAL_ORGANIZATIONS}
                 coachName={activeSession.name}
               />
             ) : (
