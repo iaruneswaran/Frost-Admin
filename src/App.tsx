@@ -85,6 +85,17 @@ export function App() {
   }));
   const [activeMenu, setActiveMenu] = useState<MenuKey>('members-request');
   const [orgResetSignal, setOrgResetSignal] = useState(0);
+  const [selectedCoachProjectId, setSelectedCoachProjectId] = useState<
+    string | null
+  >(null);
+  const [isProjectDetailsOpen, setIsProjectDetailsOpen] = useState(false);
+  const [coachCustomTitles, setCoachCustomTitles] = useState<
+    Record<string, string>
+  >({});
+  const [focusComposerSignal, setFocusComposerSignal] = useState(0);
+  const [chatSessionVersions, setChatSessionVersions] = useState<
+    Record<string, number>
+  >({});
   const [requests, setRequests] = useState<MemberRequest[]>(
     INITIAL_MEMBER_REQUESTS,
   );
@@ -150,6 +161,8 @@ export function App() {
       // Ignore storage errors.
     }
     setSessions((prev) => ({ ...prev, [dashboardMode]: null }));
+    setSelectedCoachProjectId(null);
+    setIsProjectDetailsOpen(false);
     const nextPath = LOGIN_PATHS[dashboardMode];
     window.history.pushState(null, '', nextPath);
     setPathname(nextPath);
@@ -186,9 +199,32 @@ export function App() {
     );
   };
 
+  const handleSelectCoachProject = (projectId: string | null) => {
+    setSelectedCoachProjectId(projectId);
+    setIsProjectDetailsOpen(false);
+  };
+
+  const handleRenameCoachProject = (projectId: string, title: string) => {
+    setCoachCustomTitles((prev) => ({ ...prev, [projectId]: title }));
+  };
+
+  const handleNewCoachChat = () => {
+    if (!selectedCoachProjectId) return;
+    setChatSessionVersions((prev) => ({
+      ...prev,
+      [selectedCoachProjectId]: (prev[selectedCoachProjectId] ?? 0) + 1,
+    }));
+    setFocusComposerSignal((prev) => prev + 1);
+  };
+
   if (!activeSession) {
     return <LoginView mode={dashboardMode} onLogin={handleLogin} />;
   }
+
+  const coachSidebarProjects = INITIAL_COACH_MESSAGES.map((item) => ({
+    id: item.id,
+    title: coachCustomTitles[item.id] ?? item.projectTitle,
+  }));
 
   return (
     <div className="app-shell">
@@ -196,6 +232,11 @@ export function App() {
         mode={dashboardMode}
         activeMenu={activeMenu}
         onSelect={handleSelectMenu}
+        coachProjects={coachSidebarProjects}
+        selectedCoachProjectId={selectedCoachProjectId}
+        onSelectCoachProject={handleSelectCoachProject}
+        onAskAboutProject={() => setFocusComposerSignal((prev) => prev + 1)}
+        onNewChat={handleNewCoachChat}
       />
 
       <div className="main-column">
@@ -203,6 +244,13 @@ export function App() {
           mode={dashboardMode}
           session={activeSession}
           onSignOut={handleSignOut}
+          showProjectDetailsButton={
+            dashboardMode === 'coach' && selectedCoachProjectId !== null
+          }
+          isProjectDetailsOpen={isProjectDetailsOpen}
+          onToggleProjectDetails={() =>
+            setIsProjectDetailsOpen((prev) => !prev)
+          }
         />
 
         <main className="main-area">
@@ -212,6 +260,18 @@ export function App() {
                 messages={INITIAL_COACH_MESSAGES}
                 organizations={INITIAL_ORGANIZATIONS}
                 coachName={activeSession.name}
+                selectedMessageId={selectedCoachProjectId}
+                onSelectMessageId={handleSelectCoachProject}
+                customTitles={coachCustomTitles}
+                onRenameProject={handleRenameCoachProject}
+                isDetailsOpen={isProjectDetailsOpen}
+                onDetailsOpenChange={setIsProjectDetailsOpen}
+                focusComposerSignal={focusComposerSignal}
+                chatSessionVersion={
+                  selectedCoachProjectId
+                    ? (chatSessionVersions[selectedCoachProjectId] ?? 0)
+                    : 0
+                }
               />
             ) : (
               <>

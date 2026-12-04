@@ -1,14 +1,24 @@
 import { useEffect, useRef, useState } from 'react';
-import { ChevronDown, LogOut } from 'lucide-react';
+import { ChevronDown, FolderKanban, LogOut } from 'lucide-react';
 import type { AuthSession, DashboardMode } from '../types';
 
 interface TopHeaderProps {
   mode: DashboardMode;
   session?: AuthSession | null;
   onSignOut?: () => void;
+  showProjectDetailsButton?: boolean;
+  isProjectDetailsOpen?: boolean;
+  onToggleProjectDetails?: () => void;
 }
 
-export function TopHeader({ mode, session, onSignOut }: TopHeaderProps) {
+export function TopHeader({
+  mode,
+  session,
+  onSignOut,
+  showProjectDetailsButton = false,
+  isProjectDetailsOpen = false,
+  onToggleProjectDetails,
+}: TopHeaderProps) {
   const [accountOpen, setAccountOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement | null>(null);
 
@@ -51,6 +61,18 @@ export function TopHeader({ mode, session, onSignOut }: TopHeaderProps) {
   return (
     <header className="top-header">
       <div ref={rootRef} className="top-header-actions">
+        {showProjectDetailsButton && onToggleProjectDetails && (
+          <button
+            type="button"
+            className={`top-header-details-btn ${isProjectDetailsOpen ? 'active' : ''}`}
+            onClick={onToggleProjectDetails}
+            aria-expanded={isProjectDetailsOpen}
+          >
+            <FolderKanban size={14} strokeWidth={1.85} />
+            <span>Project Details</span>
+          </button>
+        )}
+
         <div className="header-menu-wrap">
           <button
             type="button"

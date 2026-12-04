@@ -25,6 +25,14 @@ interface CoachRequestsViewProps {
   messages: CoachRequestMessage[];
   organizations?: Organization[];
   coachName?: string;
+  selectedMessageId?: string | null;
+  onSelectMessageId?: (id: string | null) => void;
+  customTitles?: Record<string, string>;
+  onRenameProject?: (projectId: string, title: string) => void;
+  isDetailsOpen?: boolean;
+  onDetailsOpenChange?: (open: boolean) => void;
+  focusComposerSignal?: number;
+  chatSessionVersion?: number;
 }
 
 const DEFAULT_KNOWLEDGE_PACKS: PurchasedKnowledgePack[] = [
@@ -181,17 +189,38 @@ export function CoachRequestsView({
   messages,
   organizations = [],
   coachName = 'Growth Coach',
+  selectedMessageId: controlledSelectedId,
+  onSelectMessageId,
+  customTitles: controlledCustomTitles,
+  onRenameProject,
+  isDetailsOpen: controlledDetailsOpen,
+  onDetailsOpenChange,
+  focusComposerSignal = 0,
+  chatSessionVersion = 0,
 }: CoachRequestsViewProps) {
   const [searchQuery, setSearchQuery] = useState('');
-  const [selectedMessageId, setSelectedMessageId] = useState<string | null>(
-    null,
-  );
+  const [localSelectedId, setLocalSelectedId] = useState<string | null>(null);
+  const selectedMessageId =
+    controlledSelectedId !== undefined ? controlledSelectedId : localSelectedId;
+  const setSelectedMessageId = (id: string | null) => {
+    setLocalSelectedId(id);
+    onSelectMessageId?.(id);
+  };
   const [draftMessage, setDraftMessage] = useState('');
   const [promptsOpen, setPromptsOpen] = useState(false);
   const [isListening, setIsListening] = useState(false);
   const [editingTitle, setEditingTitle] = useState(false);
   const [titleDraft, setTitleDraft] = useState('');
-  const [customTitles, setCustomTitles] = useState<Record<string, string>>({});
+  const [localDetailsOpen, setLocalDetailsOpen] = useState(false);
+  const isDetailsOpen = controlledDetailsOpen ?? localDetailsOpen;
+  const setIsDetailsOpen = (open: boolean) => {
+    setLocalDetailsOpen(open);
+    onDetailsOpenChange?.(open);
+  };
+  const [localCustomTitles, setLocalCustomTitles] = useState<
+    Record<string, string>
+  >({});
+  const customTitles = controlledCustomTitles ?? localCustomTitles;
   const [savedTurnIds, setSavedTurnIds] = useState<Record<string, boolean>>({});
   const [extraTurnsByRequest, setExtraTurnsByRequest] = useState<
     Record<string, ConversationEntry[]>
@@ -221,8 +250,12 @@ export function CoachRequestsView({
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, [promptsOpen]);
 
-  const activeConversation: ConversationEntry[] = selectedMessage
-    ? (extraTurnsByRequest[selectedMessage.id] ?? [])
+  const activeTurnKey = selectedMessage
+    ? `${selectedMessage.id}:${chatSessionVersion}`
+    : null;
+
+  const activeConversation: ConversationEntry[] = activeTurnKey
+    ? (extraTurnsByRequest[activeTurnKey] ?? [])
     : [];
 
   useEffect(() => {
@@ -231,8 +264,14 @@ export function CoachRequestsView({
     }
   }, [selectedMessageId, activeConversation.length]);
 
+  useEffect(() => {
+    if (focusComposerSignal > 0 && selectedMessageId) {
+      composerInputRef.current?.focus();
+    }
+  }, [focusComposerSignal, selectedMessageId]);
+
   const handleSendMessage = (textOverride?: string) => {
-    if (!selectedMessage) return;
+    if (!selectedMessage || !activeTurnKey) return;
     const text = (textOverride ?? draftMessage).trim();
     if (!text) return;
 
@@ -250,11 +289,7 @@ export function CoachRequestsView({
 
     setExtraTurnsByRequest((prev) => ({
       ...prev,
-      [selectedMessage.id]: [
-        ...(prev[selectedMessage.id] ?? []),
-        userTurn,
-        copilotTurn,
-      ],
+      [activeTurnKey]: [...(prev[activeTurnKey] ?? []), userTurn, copilotTurn],
     }));
 
     if (!textOverride) {
@@ -294,7 +329,8 @@ export function CoachRequestsView({
     const commitTitleEdit = () => {
       const next = titleDraft.trim();
       if (next) {
-        setCustomTitles((prev) => ({ ...prev, [selectedMessage.id]: next }));
+        setLocalCustomTitles((prev) => ({ ...prev, [selectedMessage.id]: next }));
+        onRenameProject?.(selectedMessage.id, next);
       }
       setEditingTitle(false);
     };
@@ -384,62 +420,65 @@ export function CoachRequestsView({
         <div className="coach-chat-pane">
           <header className="coach-chat-header">
             <div className="coach-chat-header-inner">
-              <div className="coach-chat-title-row">
-                <button
-                  type="button"
-                  className="coach-back-btn"
-                  onClick={() => {
-                    setSelectedMessageId(null);
-                    setDraftMessage('');
-                    setPromptsOpen(false);
-                    setEditingTitle(false);
-                    setIsListening(false);
-                  }}
-                  aria-label="Back to Requests"
-                  title="Back to Requests"
-                >
-                  <ChevronLeft size={20} strokeWidth={1.75} />
-                </button>
-
-                {editingTitle ? (
-                  <input
-                    type="text"
-                    value={titleDraft}
-                    autoFocus
-                    onChange={(event) => setTitleDraft(event.target.value)}
-                    onBlur={commitTitleEdit}
-                    onKeyDown={(event) => {
-                      if (event.key === 'Enter') {
-                        event.preventDefault();
-                        commitTitleEdit();
-                      } else if (event.key === 'Escape') {
-                        setEditingTitle(false);
-                      }
+              <div className="coach-chat-header-main">
+                <div className="coach-chat-title-row">
+                  <button
+                    type="button"
+                    className="coach-back-btn"
+                    onClick={() => {
+                      setSelectedMessageId(null);
+                      setDraftMessage('');
+                      setPromptsOpen(false);
+                      setEditingTitle(false);
+                      setIsListening(false);
+                      setIsDetailsOpen(false);
                     }}
-                    className="coach-chat-title-input"
-                    aria-label="Edit project title"
-                  />
-                ) : (
-                  <>
-                    <h1 className="coach-chat-title">{displayedTitle}</h1>
-                    <button
-                      type="button"
-                      className="coach-title-edit-btn"
-                      onClick={() => {
-                        setTitleDraft(displayedTitle);
-                        setEditingTitle(true);
+                    aria-label="Back to Requests"
+                    title="Back to Requests"
+                  >
+                    <ChevronLeft size={20} strokeWidth={1.75} />
+                  </button>
+
+                  {editingTitle ? (
+                    <input
+                      type="text"
+                      value={titleDraft}
+                      autoFocus
+                      onChange={(event) => setTitleDraft(event.target.value)}
+                      onBlur={commitTitleEdit}
+                      onKeyDown={(event) => {
+                        if (event.key === 'Enter') {
+                          event.preventDefault();
+                          commitTitleEdit();
+                        } else if (event.key === 'Escape') {
+                          setEditingTitle(false);
+                        }
                       }}
-                      aria-label="Rename project"
-                      title="Rename project"
-                    >
-                      <Pencil size={14} strokeWidth={1.75} />
-                    </button>
-                  </>
-                )}
+                      className="coach-chat-title-input"
+                      aria-label="Edit project title"
+                    />
+                  ) : (
+                    <>
+                      <h1 className="coach-chat-title">{displayedTitle}</h1>
+                      <button
+                        type="button"
+                        className="coach-title-edit-btn"
+                        onClick={() => {
+                          setTitleDraft(displayedTitle);
+                          setEditingTitle(true);
+                        }}
+                        aria-label="Rename project"
+                        title="Rename project"
+                      >
+                        <Pencil size={14} strokeWidth={1.75} />
+                      </button>
+                    </>
+                  )}
+                </div>
+                <p className="coach-chat-subtitle">
+                  {selectedMessage.organization} · {selectedMessage.hub}
+                </p>
               </div>
-              <p className="coach-chat-subtitle">
-                {selectedMessage.organization} · {selectedMessage.hub}
-              </p>
             </div>
           </header>
 
@@ -600,16 +639,19 @@ export function CoachRequestsView({
           )}
         </div>
 
-        <aside
-          className="coach-details-pane"
-          aria-label="Project Details"
-        >
-          <div className="coach-details-header">
-            <span className="coach-details-icon-badge" aria-hidden="true">
-              <FileText size={15} strokeWidth={1.85} />
-            </span>
-            <h2 className="coach-details-title">Project Details</h2>
-          </div>
+        {isDetailsOpen && (
+          <aside
+            className="coach-details-pane"
+            aria-label="Project Details"
+          >
+            <div className="coach-details-header">
+              <div className="coach-details-header-left">
+                <span className="coach-details-icon-badge" aria-hidden="true">
+                  <FileText size={15} strokeWidth={1.85} />
+                </span>
+                <h2 className="coach-details-title">Project Details</h2>
+              </div>
+            </div>
 
           <div className="coach-details-body">
             <div className="coach-details-user-card">
@@ -734,7 +776,8 @@ export function CoachRequestsView({
               );
             })()}
           </div>
-        </aside>
+          </aside>
+        )}
       </section>
     );
   }
@@ -765,12 +808,12 @@ export function CoachRequestsView({
         </div>
 
         <div className="page-header-actions">
-          <div className="header-search">
+          <div className="header-search coach-requests-search">
             <SearchInput
               id="coach-requests-search"
               value={searchQuery}
               onChange={setSearchQuery}
-              placeholder="Search by sender, project, organization..."
+              placeholder="Search by sender or message..."
             />
           </div>
         </div>
@@ -786,8 +829,11 @@ export function CoachRequestsView({
             <button
               key={item.id}
               type="button"
-              className="surface-card coach-message-card coach-message-btn"
-              onClick={() => setSelectedMessageId(item.id)}
+              className="coach-message-card coach-message-btn"
+              onClick={() => {
+                setSelectedMessageId(item.id);
+                setIsDetailsOpen(false);
+              }}
             >
               <div className="coach-message-body">
                 <div className="coach-message-main">
@@ -795,18 +841,27 @@ export function CoachRequestsView({
                     <span className="atlas-member-avatar">
                       {getInitials(item.senderName)}
                     </span>
-                    <div className="coach-sender-meta">
-                      <span className="request-name">{item.senderName}</span>
-                      <span className="message-time">{item.sentAt}</span>
+                    <div className="coach-sender-line">
+                      <span className="coach-sender-name">
+                        {item.senderName}
+                      </span>
+                      <span className="coach-request-time-pill">
+                        <Clock size={11} strokeWidth={2} />
+                        <span>{item.sentAt}</span>
+                      </span>
                     </div>
                   </div>
 
                   <p className="coach-message-text">{item.message}</p>
                 </div>
 
-                <span className="row-chevron-action">
+                <span className="coach-view-details-pill">
                   <span>View details</span>
-                  <ChevronRight size={15} strokeWidth={1.75} />
+                  <ChevronRight
+                    size={14}
+                    strokeWidth={2}
+                    className="coach-view-details-chevron"
+                  />
                 </span>
               </div>
             </button>
