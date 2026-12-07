@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from 'react';
-import { Mic, Plus, Search, SquarePen, X } from 'lucide-react';
-import frostAtlasLogo from '../assets/frost-atlas-Dmpxp6zQ.svg';
+import { Mic, Plus, Search, X } from 'lucide-react';
+import connectedCeoLogo from '../assets/Connected CEO LOGO.svg';
 import type { DashboardMode, MenuKey } from '../types';
 
 export interface CoachSidebarProject {
@@ -146,8 +146,8 @@ const ADMIN_MENU_ITEMS: Array<{
   renderIcon: () => ReactNode;
 }> = [
   {
-    key: 'members-request',
-    label: 'Members Request',
+    key: 'organization-request',
+    label: 'Organization Request',
     renderIcon: () => <FilledUsersIcon />,
   },
   {
@@ -199,8 +199,8 @@ export function Sidebar({
       <aside className="sidebar" aria-label="Coach navigation">
         <div className="sidebar-header">
           <img
-            src={frostAtlasLogo}
-            alt="Frost Atlas"
+            src={connectedCeoLogo}
+            alt="Connected CEO"
             className="sidebar-logo"
           />
         </div>
@@ -272,15 +272,6 @@ export function Sidebar({
                   </>
                 )}
               </div>
-
-              <button
-                type="button"
-                className="sidebar-new-chat-btn"
-                onClick={() => onNewChat?.()}
-              >
-                <SquarePen size={15} strokeWidth={1.85} />
-                <span>New chat</span>
-              </button>
             </div>
           ) : (
             <button
@@ -294,20 +285,14 @@ export function Sidebar({
             </button>
           )}
 
-          {coachProjects.length > 0 && (
+          {isConversationPage && coachProjects.length > 0 && (
             <div className="sidebar-projects-section">
               <div className="sidebar-projects-header">
                 <span className="sidebar-chats-label">Chats</span>
                 <button
                   type="button"
                   className="sidebar-chats-add-btn"
-                  onClick={() => {
-                    if (isConversationPage) {
-                      onNewChat?.();
-                    } else if (coachProjects[0]) {
-                      onSelectCoachProject?.(coachProjects[0].id);
-                    }
-                  }}
+                  onClick={() => onNewChat?.()}
                   aria-label="New chat"
                   title="New chat"
                 >
@@ -345,8 +330,8 @@ export function Sidebar({
     <aside className="sidebar" aria-label="Primary navigation">
       <div className="sidebar-header">
         <img
-          src={frostAtlasLogo}
-          alt="Frost Atlas"
+          src={connectedCeoLogo}
+          alt="Connected CEO"
           className="sidebar-logo"
         />
       </div>

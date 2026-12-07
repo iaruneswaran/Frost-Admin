@@ -2,14 +2,14 @@ import type {
   Agent,
   CoachRequestMessage,
   GrowthCoach,
-  MemberRequest,
   Organization,
+  OrganizationRequest,
   Plan,
 } from '../types';
 
 export const ATLAS_V2_URL = 'https://frost-ai.vizru-aix.workers.dev/atlas-v2';
 
-export const INITIAL_MEMBER_REQUESTS: MemberRequest[] = [
+export const INITIAL_ORGANIZATION_REQUESTS: OrganizationRequest[] = [
   {
     id: 'req-1',
     userName: 'Arjun Mehta',
@@ -71,6 +71,7 @@ export const INITIAL_GROWTH_COACHES: GrowthCoach[] = [
   {
     id: 'coach-1',
     name: 'Priya Raman',
+    email: 'priya@frostatlas.io',
     title: 'Partner, South Asia growth',
     yearsOfExperience: 14,
     affiliation: 'Partner, South Asia growth',
@@ -86,10 +87,12 @@ export const INITIAL_GROWTH_COACHES: GrowthCoach[] = [
       'Two- and three-wheelers',
       'Distribution',
     ],
+    passwordSetupStatus: 'completed',
   },
   {
     id: 'coach-2',
     name: 'Marcus Lindqvist',
+    email: 'marcus@frostatlas.io',
     title: 'Principal, European B2B expansion',
     yearsOfExperience: 11,
     affiliation: 'Principal, European B2B expansion',
@@ -101,10 +104,12 @@ export const INITIAL_GROWTH_COACHES: GrowthCoach[] = [
       'Pricing and packaging redesign',
     ],
     expertise: ['B2B GTM', 'Enterprise sales', 'European expansion'],
+    passwordSetupStatus: 'completed',
   },
   {
     id: 'coach-3',
     name: 'Ananya Sen',
+    email: 'ananya@frostatlas.io',
     title: 'Lead Advisor, Commercial partnerships',
     yearsOfExperience: 9,
     affiliation: 'Lead Advisor, Commercial partnerships',
@@ -116,6 +121,7 @@ export const INITIAL_GROWTH_COACHES: GrowthCoach[] = [
       'Partner incentive design',
     ],
     expertise: ['Channel strategy', 'Dealer operations', 'Commercial rollout'],
+    passwordSetupStatus: 'completed',
   },
 ];
 
@@ -123,20 +129,145 @@ export const INITIAL_AGENTS: Agent[] = [
   {
     id: 'agent-1',
     name: 'Market Entry Analyst',
+    category: 'Market Strategy',
+    visibility: 'team',
+    status: 'published',
+    avatarVariant: 0,
     description:
       'Researches regional demand, competitor presence, and regulatory requirements for new territory launches.',
+    instructions: {
+      role: 'Senior Market Entry Strategy Analyst focused on regional expansion.',
+      goal: 'Deliver structured market sizing, regulatory readiness checklists, and partner entry options.',
+      responsibilities: [
+        'Assess regional demand and competitor density',
+        'Flag licensing, tariff, and regulatory blockers early',
+        'Recommend phased entry city priorities',
+      ],
+      rules: [
+        'Cite source context packs or external filings when available',
+        'Highlight key assumptions and confidence levels',
+      ],
+    },
+    knowledgeSources: [
+      {
+        id: 'ks-1',
+        type: 'files',
+        name: 'market-entry-analyst.md',
+        detail: 'System playbook & evaluation framework',
+        sizeLabel: '18.4 KB',
+      },
+      {
+        id: 'ks-2',
+        type: 'website',
+        name: 'South Asia Trade & Tariff Portal',
+        detail: 'https://trade-insights.example.org',
+      },
+    ],
+    tools: [
+      {
+        id: 'google-search',
+        name: 'Google Search',
+        description: 'Search live regional market filings, news, and competitor benchmarks.',
+        enabled: true,
+        scope: 'Global web & regulatory portals',
+        rateLimit: '30 req/min',
+      },
+      {
+        id: 'slack',
+        name: 'Slack',
+        description: 'Post weekly market launch briefs to designated expansion channels.',
+        enabled: true,
+        scope: '#expansion-updates',
+        rateLimit: '15 msg/hr',
+      },
+    ],
+    memory: {
+      rememberConversations: true,
+      rememberUserPreferences: true,
+      sessionOnly: false,
+      retentionDays: '30',
+    },
+    modelConfig: {
+      model: 'GPT-6',
+      temperature: 0.4,
+      reasoning: 'medium',
+      streaming: true,
+    },
+    permissions: {
+      allowedRoles: ['Workspace Admins', 'Growth Coaches', 'Organization Leads'],
+      dataAccessScope: 'web-and-workspace',
+      requireHumanApproval: false,
+      auditLogging: true,
+    },
     mdFileName: 'market-entry-analyst.md',
   },
   {
     id: 'agent-2',
     name: 'Distribution Planner',
+    category: 'Distribution & Operations',
+    visibility: 'team',
+    status: 'published',
+    avatarVariant: 1,
     description:
       'Maps dealer territories, logistics hubs, and phased rollout schedules across target cities.',
+    instructions: {
+      role: 'Regional Distribution & Channel Operations Strategist.',
+      goal: 'Optimize dealer coverage, hub placement, and staged launch timelines.',
+      responsibilities: [
+        'Map tier-1 and tier-2 city distributor zones',
+        'Estimate logistics lead times and safety stock coverage',
+      ],
+      rules: [
+        'Always quantify territory overlap risks',
+        'Confirm SLA requirements before finalizing partner shortlists',
+      ],
+    },
+    knowledgeSources: [
+      {
+        id: 'ks-2-1',
+        type: 'files',
+        name: 'distribution-planner.md',
+        detail: 'Territory rollout playbook',
+        sizeLabel: '14.2 KB',
+      },
+    ],
+    tools: [
+      {
+        id: 'weather-api',
+        name: 'Weather API',
+        description: 'Factor seasonal weather disruptions into freight & rollout timelines.',
+        enabled: true,
+        scope: 'Regional route forecasts',
+        rateLimit: '60 req/min',
+      },
+    ],
+    memory: {
+      rememberConversations: true,
+      rememberUserPreferences: false,
+      sessionOnly: false,
+      retentionDays: '30',
+    },
+    modelConfig: {
+      model: 'GPT-6',
+      temperature: 0.3,
+      reasoning: 'medium',
+      streaming: true,
+    },
+    permissions: {
+      allowedRoles: ['Workspace Admins', 'Growth Coaches'],
+      dataAccessScope: 'approved-knowledge',
+      requireHumanApproval: false,
+      auditLogging: true,
+    },
     mdFileName: 'distribution-planner.md',
   },
   {
     id: 'agent-3',
     name: 'Financial Modeler',
+    category: 'Financial Modeling',
+    visibility: 'private',
+    status: 'published',
+    avatarVariant: 2,
     description:
       'Builds unit economics scenarios, cash runway forecasts, and pricing sensitivity tables.',
     mdFileName: 'financial-modeler.md',
@@ -144,6 +275,10 @@ export const INITIAL_AGENTS: Agent[] = [
   {
     id: 'agent-4',
     name: 'Customer Discovery Assistant',
+    category: 'Customer Research',
+    visibility: 'team',
+    status: 'published',
+    avatarVariant: 3,
     description:
       'Synthesizes interview transcripts into recurring buyer objections and positioning recommendations.',
     mdFileName: 'customer-discovery.md',
@@ -151,6 +286,10 @@ export const INITIAL_AGENTS: Agent[] = [
   {
     id: 'agent-5',
     name: 'Executive Brief Writer',
+    category: 'Executive Communications',
+    visibility: 'public',
+    status: 'published',
+    avatarVariant: 4,
     description:
       'Compiles weekly board updates, expansion memos, and partner readiness checklists.',
     mdFileName: 'executive-brief-writer.md',
@@ -225,36 +364,54 @@ export const INITIAL_COACH_MESSAGES: CoachRequestMessage[] = [
         senderType: 'user',
         senderName: 'Elsita John',
         roleLabel: 'VP Market Expansion',
-        timestamp: 'Today, 11:20 AM',
+        timestamp: 'Today, 11:18 AM',
         content:
-          'Compare public fast-charging operators in Germany and France with active fleet depot coverage and open roaming APIs.',
+          "Hi! We're shortlisting EV charging partners in Germany and France for our 2027 rollout, and I'm unsure whether to approach the largest nationwide networks first or start with regional operators.",
       },
       {
         id: 'conv-1-2',
-        senderType: 'agent',
-        senderName: 'Market Entry Analyst',
-        roleLabel: 'Market Research Agent',
-        timestamp: 'Today, 11:21 AM',
+        senderType: 'coach',
+        senderName: 'Growth Coach',
+        roleLabel: 'Growth Coach',
+        timestamp: 'Today, 11:24 AM',
         content:
-          'Reviewed the Germany and France EV charging outlook packs. Shortlisted 6 operators with high corridor density in North Rhine-Westphalia and Île-de-France, noting Germany shows faster depot co-investment uptake.',
+          'Start with 2–3 strong regional operators rather than the biggest nationwide networks. In North Rhine-Westphalia and Île-de-France, regional players are much more open to co-branding and flexible SLA terms—whereas tier-1 networks typically require heavy minimum volume guarantees in year one.',
       },
       {
         id: 'conv-1-3',
         senderType: 'user',
         senderName: 'Elsita John',
         roleLabel: 'VP Market Expansion',
-        timestamp: 'Today, 11:34 AM',
+        timestamp: 'Today, 11:30 AM',
         content:
-          'Which partner tier fits a 2027 entry without committing heavy upfront capex in year one?',
+          'That makes sense—our finance team is also worried about locking up capex too early. If we partner regionally, how do we make sure drivers can still charge on longer inter-city routes?',
       },
       {
         id: 'conv-1-4',
-        senderType: 'agent',
-        senderName: 'Channel & Partner Strategist',
-        roleLabel: 'Partnership Strategy Agent',
+        senderType: 'coach',
+        senderName: 'Growth Coach',
+        roleLabel: 'Growth Coach',
         timestamp: 'Today, 11:35 AM',
         content:
-          'A mid-tier regional operator partnership keeps year-one capex low via revenue-share roaming agreements while testing fleet utilization before direct site leases.',
+          'Make OCPI open roaming support a mandatory filter on your shortlist. Your regional partners can anchor depot and metro hubs on a revenue-share model, while OCPI roaming gives your drivers seamless highway coverage without extra upfront capex.',
+      },
+      {
+        id: 'conv-1-5',
+        senderType: 'user',
+        senderName: 'Elsita John',
+        roleLabel: 'VP Market Expansion',
+        timestamp: 'Today, 11:39 AM',
+        content:
+          'Got it. One more doubt—between Germany and France, which market is more realistic for a Q1 2027 launch without getting stuck in grid connection delays?',
+      },
+      {
+        id: 'conv-1-6',
+        senderType: 'coach',
+        senderName: 'Growth Coach',
+        roleLabel: 'Growth Coach',
+        timestamp: 'Today, 11:42 AM',
+        content:
+          'Launch Germany first via depot-adjacent partners that already have permitted grid capacity, and sequence France for Q3 2027 while municipal curb-side approvals clear. Drop your top 5 operator names here whenever you’re ready and we can score them together.',
       },
     ],
   },

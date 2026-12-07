@@ -1,18 +1,19 @@
 import { useEffect, useState } from 'react';
 import { Sidebar } from './components/Sidebar';
 import { TopHeader } from './components/TopHeader';
-import { MembersRequestView } from './components/MembersRequestView';
+import { OrganizationRequestView } from './components/OrganizationRequestView';
 import { GrowthCoachesView } from './components/GrowthCoachesView';
 import { PlansView } from './components/PlansView';
 import { AgentsView } from './components/AgentsView';
 import { OrganizationsView } from './components/OrganizationsView';
 import { CoachRequestsView } from './components/CoachRequestsView';
+import { CoachResetPasswordView } from './components/CoachResetPasswordView';
 import { LoginView } from './components/LoginView';
 import {
   INITIAL_AGENTS,
   INITIAL_COACH_MESSAGES,
   INITIAL_GROWTH_COACHES,
-  INITIAL_MEMBER_REQUESTS,
+  INITIAL_ORGANIZATION_REQUESTS,
   INITIAL_ORGANIZATIONS,
   INITIAL_PLANS,
 } from './data/initialData';
@@ -21,8 +22,8 @@ import type {
   AuthSession,
   DashboardMode,
   GrowthCoach,
-  MemberRequest,
   MenuKey,
+  OrganizationRequest,
   Plan,
   RequestStatus,
 } from './types';
@@ -31,6 +32,10 @@ const SESSION_STORAGE_KEYS: Record<DashboardMode, string> = {
   admin: 'frost_atlas_admin_session',
   coach: 'frost_atlas_coach_session',
 };
+
+const COACHES_STORAGE_KEY = 'frost_atlas_growth_coaches';
+const COACH_PASSWORDS_STORAGE_KEY = 'frost_atlas_coach_passwords';
+const COACH_RESET_PATH = '/coach-reset-password';
 
 const LOGIN_PATHS: Record<DashboardMode, string> = {
   admin: '/login',
@@ -49,9 +54,36 @@ function createId(prefix: string): string {
 function isCoachPathname(pathname: string): boolean {
   return (
     pathname === '/coach-login' ||
+    pathname === COACH_RESET_PATH ||
     pathname === '/coach' ||
     pathname.startsWith('/coach/')
   );
+}
+
+function readStoredCoaches(): GrowthCoach[] {
+  try {
+    const raw = window.localStorage.getItem(COACHES_STORAGE_KEY);
+    if (!raw) return INITIAL_GROWTH_COACHES;
+    const parsed = JSON.parse(raw) as unknown;
+    return Array.isArray(parsed) && parsed.length > 0
+      ? (parsed as GrowthCoach[])
+      : INITIAL_GROWTH_COACHES;
+  } catch {
+    return INITIAL_GROWTH_COACHES;
+  }
+}
+
+function readStoredCoachPasswords(): Record<string, string> {
+  try {
+    const raw = window.localStorage.getItem(COACH_PASSWORDS_STORAGE_KEY);
+    if (!raw) return {};
+    const parsed = JSON.parse(raw) as unknown;
+    return parsed && typeof parsed === 'object'
+      ? (parsed as Record<string, string>)
+      : {};
+  } catch {
+    return {};
+  }
 }
 
 function readStoredSession(mode: DashboardMode): AuthSession | null {
@@ -77,32 +109,40 @@ export function App() {
   const [pathname, setPathname] = useState<string>(
     () => window.location.pathname,
   );
+  const [locationSearch, setLocationSearch] = useState<string>(
+    () => window.location.search,
+  );
+  const [loginPrefillEmail, setLoginPrefillEmail] = useState('');
+  const [loginNotice, setLoginNotice] = useState('');
   const [sessions, setSessions] = useState<
     Record<DashboardMode, AuthSession | null>
   >(() => ({
     admin: readStoredSession('admin'),
     coach: readStoredSession('coach'),
   }));
-  const [activeMenu, setActiveMenu] = useState<MenuKey>('members-request');
+  const [activeMenu, setActiveMenu] = useState<MenuKey>('organization-request');
   const [orgResetSignal, setOrgResetSignal] = useState(0);
+  const [coachResetSignal, setCoachResetSignal] = useState(0);
+  const [agentsResetSignal, setAgentsResetSignal] = useState(0);
   const [selectedCoachProjectId, setSelectedCoachProjectId] = useState<
     string | null
   >(null);
   const [isProjectDetailsOpen, setIsProjectDetailsOpen] = useState(false);
-  const [coachCustomTitles, setCoachCustomTitles] = useState<
-    Record<string, string>
-  >({});
   const [focusComposerSignal, setFocusComposerSignal] = useState(0);
   const [chatSessionVersions, setChatSessionVersions] = useState<
     Record<string, number>
   >({});
-  const [requests, setRequests] = useState<MemberRequest[]>(
-    INITIAL_MEMBER_REQUESTS,
+  const [requests, setRequests] = useState<OrganizationRequest[]>(
+    INITIAL_ORGANIZATION_REQUESTS,
   );
-  const [coaches, setCoaches] = useState<GrowthCoach[]>(INITIAL_GROWTH_COACHES);
+  const [coaches, setCoaches] = useState<GrowthCoach[]>(readStoredCoaches);
+  const [coachPasswords, setCoachPasswords] = useState<Record<string, string>>(
+    readStoredCoachPasswords,
+  );
   const [agents, setAgents] = useState<Agent[]>(INITIAL_AGENTS);
   const [plans, setPlans] = useState<Plan[]>(INITIAL_PLANS);
 
+  const isResetPasswordPage = pathname === COACH_RESET_PATH;
   const isCoachPortal = isCoachPathname(pathname);
   const dashboardMode: DashboardMode = isCoachPortal ? 'coach' : 'admin';
   const activeSession = sessions[dashboardMode];
@@ -110,20 +150,26 @@ export function App() {
   useEffect(() => {
     const handlePopState = () => {
       setPathname(window.location.pathname);
+      setLocationSearch(window.location.search);
     };
     window.addEventListener('popstate', handlePopState);
     return () => window.removeEventListener('popstate', handlePopState);
   }, []);
 
   useEffect(() => {
+    if (isResetPasswordPage) {
+      document.title = 'Set Coach Password · Connected CEO';
+      return;
+    }
+
     const loginPath = LOGIN_PATHS[dashboardMode];
     const homePath = HOME_PATHS[dashboardMode];
 
     if (!activeSession) {
       document.title =
         dashboardMode === 'coach'
-          ? 'Coach Login · Frost Atlas'
-          : 'Admin Login · Frost Atlas';
+          ? 'Coach Login · Connected CEO'
+          : 'Admin Login · Connected CEO';
       if (pathname !== loginPath) {
         window.history.replaceState(null, '', loginPath);
       }
@@ -132,12 +178,12 @@ export function App() {
 
     document.title =
       dashboardMode === 'coach'
-        ? 'Coach Dashboard · Frost Atlas'
+        ? 'Coach Dashboard · Connected CEO'
         : 'Admin Panel';
     if (pathname === loginPath) {
       window.history.replaceState(null, '', homePath);
     }
-  }, [dashboardMode, activeSession, pathname]);
+  }, [dashboardMode, activeSession, pathname, isResetPasswordPage]);
 
   const handleLogin = (session: AuthSession) => {
     try {
@@ -148,10 +194,13 @@ export function App() {
     } catch {
       // Ignore storage errors and keep session in memory.
     }
+    setLoginNotice('');
+    setLoginPrefillEmail('');
     setSessions((prev) => ({ ...prev, [dashboardMode]: session }));
     const nextPath = HOME_PATHS[dashboardMode];
     window.history.pushState(null, '', nextPath);
     setPathname(nextPath);
+    setLocationSearch('');
   };
 
   const handleSignOut = () => {
@@ -166,12 +215,78 @@ export function App() {
     const nextPath = LOGIN_PATHS[dashboardMode];
     window.history.pushState(null, '', nextPath);
     setPathname(nextPath);
+    setLocationSearch('');
+  };
+
+  const handleOpenCoachResetPassword = (email: string, token: string) => {
+    try {
+      window.sessionStorage.removeItem(SESSION_STORAGE_KEYS.coach);
+    } catch {
+      // Ignore storage errors.
+    }
+    setSessions((prev) => ({ ...prev, coach: null }));
+    const params = new URLSearchParams({ token, email });
+    const search = `?${params.toString()}`;
+    window.history.pushState(null, '', `${COACH_RESET_PATH}${search}`);
+    setPathname(COACH_RESET_PATH);
+    setLocationSearch(search);
+  };
+
+  const handleCompleteCoachPasswordReset = (
+    email: string,
+    newPassword: string,
+  ) => {
+    const normalizedEmail = email.trim().toLowerCase();
+    setCoachPasswords((prev) => {
+      const next = { ...prev, [normalizedEmail]: newPassword };
+      try {
+        window.localStorage.setItem(
+          COACH_PASSWORDS_STORAGE_KEY,
+          JSON.stringify(next),
+        );
+      } catch {
+        // Ignore storage errors.
+      }
+      return next;
+    });
+
+    setCoaches((prev) => {
+      const next = prev.map((coach) =>
+        coach.email?.toLowerCase() === normalizedEmail
+          ? {
+              ...coach,
+              passwordSetupStatus: 'completed' as const,
+              passwordResetToken: undefined,
+            }
+          : coach,
+      );
+      try {
+        window.localStorage.setItem(COACHES_STORAGE_KEY, JSON.stringify(next));
+      } catch {
+        // Ignore storage errors.
+      }
+      return next;
+    });
+  };
+
+  const handleGoToCoachLogin = (prefillEmail?: string, notice?: string) => {
+    setLoginPrefillEmail(prefillEmail ?? '');
+    setLoginNotice(notice ?? '');
+    window.history.pushState(null, '', LOGIN_PATHS.coach);
+    setPathname(LOGIN_PATHS.coach);
+    setLocationSearch('');
   };
 
   const handleSelectMenu = (menu: MenuKey) => {
     setActiveMenu(menu);
     if (menu === 'organizations') {
       setOrgResetSignal((prev) => prev + 1);
+    }
+    if (menu === 'growth-coaches') {
+      setCoachResetSignal((prev) => prev + 1);
+    }
+    if (menu === 'agents') {
+      setAgentsResetSignal((prev) => prev + 1);
     }
   };
 
@@ -181,12 +296,48 @@ export function App() {
     );
   };
 
-  const handleCreateCoach = (coachData: Omit<GrowthCoach, 'id'>) => {
-    setCoaches((prev) => [{ id: createId('coach'), ...coachData }, ...prev]);
+  const handleCreateCoach = (
+    coachData: Omit<GrowthCoach, 'id'>,
+  ): GrowthCoach => {
+    const newCoach: GrowthCoach = { id: createId('coach'), ...coachData };
+    setCoaches((prev) => {
+      const next = [newCoach, ...prev];
+      try {
+        window.localStorage.setItem(COACHES_STORAGE_KEY, JSON.stringify(next));
+      } catch {
+        // Ignore storage errors.
+      }
+      return next;
+    });
+    return newCoach;
   };
 
-  const handleCreateAgent = (agentData: Omit<Agent, 'id'>) => {
-    setAgents((prev) => [...prev, { id: createId('agent'), ...agentData }]);
+  const handleUpdateCoach = (updatedCoach: GrowthCoach) => {
+    setCoaches((prev) => {
+      const next = prev.map((coach) =>
+        coach.id === updatedCoach.id ? updatedCoach : coach,
+      );
+      try {
+        window.localStorage.setItem(COACHES_STORAGE_KEY, JSON.stringify(next));
+      } catch {
+        // Ignore storage errors.
+      }
+      return next;
+    });
+  };
+
+  const handleCreateAgent = (agentData: Omit<Agent, 'id'>): Agent => {
+    const newAgent: Agent = { id: createId('agent'), ...agentData };
+    setAgents((prev) => [newAgent, ...prev]);
+    return newAgent;
+  };
+
+  const handleUpdateAgent = (updatedAgent: Agent) => {
+    setAgents((prev) =>
+      prev.map((agent) =>
+        agent.id === updatedAgent.id ? updatedAgent : agent,
+      ),
+    );
   };
 
   const handleCreatePlan = (planData: Omit<Plan, 'id'>) => {
@@ -204,10 +355,6 @@ export function App() {
     setIsProjectDetailsOpen(false);
   };
 
-  const handleRenameCoachProject = (projectId: string, title: string) => {
-    setCoachCustomTitles((prev) => ({ ...prev, [projectId]: title }));
-  };
-
   const handleNewCoachChat = () => {
     if (!selectedCoachProjectId) return;
     setChatSessionVersions((prev) => ({
@@ -217,13 +364,37 @@ export function App() {
     setFocusComposerSignal((prev) => prev + 1);
   };
 
+  if (isResetPasswordPage) {
+    const params = new URLSearchParams(locationSearch);
+    return (
+      <CoachResetPasswordView
+        token={params.get('token') ?? ''}
+        email={params.get('email') ?? ''}
+        coaches={coaches}
+        onSetPassword={handleCompleteCoachPasswordReset}
+        onGoToCoachLogin={handleGoToCoachLogin}
+      />
+    );
+  }
+
   if (!activeSession) {
-    return <LoginView mode={dashboardMode} onLogin={handleLogin} />;
+    return (
+      <LoginView
+        key={`${dashboardMode}-${loginPrefillEmail}`}
+        mode={dashboardMode}
+        onLogin={handleLogin}
+        initialEmail={dashboardMode === 'coach' ? loginPrefillEmail : ''}
+        notice={dashboardMode === 'coach' ? loginNotice : ''}
+        coachDirectory={coaches}
+        coachPasswords={coachPasswords}
+        onOpenResetLink={handleOpenCoachResetPassword}
+      />
+    );
   }
 
   const coachSidebarProjects = INITIAL_COACH_MESSAGES.map((item) => ({
     id: item.id,
-    title: coachCustomTitles[item.id] ?? item.projectTitle,
+    title: item.projectTitle,
   }));
 
   return (
@@ -262,8 +433,6 @@ export function App() {
                 coachName={activeSession.name}
                 selectedMessageId={selectedCoachProjectId}
                 onSelectMessageId={handleSelectCoachProject}
-                customTitles={coachCustomTitles}
-                onRenameProject={handleRenameCoachProject}
                 isDetailsOpen={isProjectDetailsOpen}
                 onDetailsOpenChange={setIsProjectDetailsOpen}
                 focusComposerSignal={focusComposerSignal}
@@ -275,8 +444,8 @@ export function App() {
               />
             ) : (
               <>
-                {activeMenu === 'members-request' && (
-                  <MembersRequestView
+                {activeMenu === 'organization-request' && (
+                  <OrganizationRequestView
                     requests={requests}
                     onUpdateStatus={handleUpdateRequestStatus}
                   />
@@ -284,8 +453,11 @@ export function App() {
 
                 {activeMenu === 'growth-coaches' && (
                   <GrowthCoachesView
+                    key={coachResetSignal}
                     coaches={coaches}
                     onCreateCoach={handleCreateCoach}
+                    onUpdateCoach={handleUpdateCoach}
+                    onOpenResetPassword={handleOpenCoachResetPassword}
                   />
                 )}
 
@@ -300,8 +472,10 @@ export function App() {
 
                 {activeMenu === 'agents' && (
                   <AgentsView
+                    key={agentsResetSignal}
                     agents={agents}
                     onCreateAgent={handleCreateAgent}
+                    onUpdateAgent={handleUpdateAgent}
                   />
                 )}
 

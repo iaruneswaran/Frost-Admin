@@ -5,8 +5,11 @@ interface DynamicStringListProps {
   items: string[];
   onChange: (nextItems: string[]) => void;
   placeholder: string;
+  placeholders?: string[];
+  maxLength?: number;
   addLabel: string;
   hint?: string;
+  disabled?: boolean;
 }
 
 export function DynamicStringList({
@@ -14,8 +17,11 @@ export function DynamicStringList({
   items,
   onChange,
   placeholder,
+  placeholders,
+  maxLength,
   addLabel,
   hint,
+  disabled = false,
 }: DynamicStringListProps) {
   const handleItemChange = (index: number, value: string) => {
     const next = [...items];
@@ -40,37 +46,52 @@ export function DynamicStringList({
       <label className="form-label">{label}</label>
       {hint && <span className="form-hint">{hint}</span>}
       <div className="dynamic-list">
-        {items.map((item, index) => (
-          <div key={index} className="dynamic-list-row">
-            <input
-              type="text"
-              className="form-input"
-              value={item}
-              onChange={(e) => handleItemChange(index, e.target.value)}
-              placeholder={placeholder}
-            />
-            <button
-              type="button"
-              className="icon-btn"
-              onClick={() => handleRemove(index)}
-              aria-label={`Remove ${label} item`}
-              title="Remove item"
-            >
-              <Trash2 size={14} strokeWidth={1.75} />
-            </button>
-          </div>
-        ))}
+        {disabled && items.length === 0 ? (
+          <span className="form-hint">None added.</span>
+        ) : (
+          items.map((item, index) => (
+            <div key={index} className="dynamic-list-row">
+              <input
+                type="text"
+                className="form-input"
+                maxLength={maxLength}
+                value={item}
+                disabled={disabled}
+                onChange={(e) => handleItemChange(index, e.target.value)}
+                placeholder={placeholders?.[index] ?? placeholder}
+              />
+              {!disabled && (
+                <button
+                  type="button"
+                  className="icon-btn"
+                  onClick={() => handleRemove(index)}
+                  aria-label={`Remove ${label} item`}
+                  title="Remove item"
+                >
+                  <Trash2 size={14} strokeWidth={1.75} />
+                </button>
+              )}
+            </div>
+          ))
+        )}
       </div>
-      <div>
-        <button
-          type="button"
-          className="btn btn-secondary btn-sm"
-          onClick={handleAdd}
-        >
-          <Plus size={14} strokeWidth={1.75} />
-          {addLabel}
-        </button>
-      </div>
+      {!disabled && maxLength !== undefined && (
+        <span className="form-hint">
+          Maximum {maxLength} characters per item
+        </span>
+      )}
+      {!disabled && (
+        <div>
+          <button
+            type="button"
+            className="btn btn-secondary btn-sm"
+            onClick={handleAdd}
+          >
+            <Plus size={14} strokeWidth={1.75} />
+            {addLabel}
+          </button>
+        </div>
+      )}
     </div>
   );
 }

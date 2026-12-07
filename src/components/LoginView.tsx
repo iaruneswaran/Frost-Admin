@@ -1,11 +1,16 @@
 import { useState, type FormEvent } from 'react';
-import { Eye, EyeOff, Lock, Mail } from 'lucide-react';
-import frostAtlasLogo from '../assets/frost-atlas-Dmpxp6zQ.svg';
-import type { AuthSession, DashboardMode } from '../types';
+import { CheckCircle2, Eye, EyeOff, Lock, Mail } from 'lucide-react';
+import connectedCeoLogo from '../assets/Connected CEO LOGO.svg';
+import type { AuthSession, DashboardMode, GrowthCoach } from '../types';
 
 interface LoginViewProps {
   mode: DashboardMode;
   onLogin: (session: AuthSession) => void;
+  initialEmail?: string;
+  notice?: string;
+  coachDirectory?: GrowthCoach[];
+  coachPasswords?: Record<string, string>;
+  onOpenResetLink?: (email: string, token: string) => void;
 }
 
 const KNOWN_USER_NAMES: Record<DashboardMode, Record<string, string>> = {
@@ -33,7 +38,7 @@ const LOGIN_COPY: Record<
   admin: {
     title: 'Sign in to Admin Dashboard',
     subtitle:
-      'Enter your administrator credentials to manage member requests, coaches, plans, and organizations.',
+      'Enter your administrator credentials to manage organization requests, coaches, plans, and organizations.',
     emailPlaceholder: 'admin@frostatlas.io',
     fallbackName: 'Admin',
   },
@@ -64,8 +69,16 @@ function deriveUserName(mode: DashboardMode, email: string): string {
     .join(' ');
 }
 
-export function LoginView({ mode, onLogin }: LoginViewProps) {
-  const [email, setEmail] = useState('');
+export function LoginView({
+  mode,
+  onLogin,
+  initialEmail = '',
+  notice = '',
+  coachDirectory = [],
+  coachPasswords = {},
+  onOpenResetLink,
+}: LoginViewProps) {
+  const [email, setEmail] = useState(initialEmail);
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
@@ -73,6 +86,14 @@ export function LoginView({ mode, onLogin }: LoginViewProps) {
   const copy = LOGIN_COPY[mode];
   const emailId = `${mode}-login-email`;
   const passwordId = `${mode}-login-password`;
+
+  const normalizedTypedEmail = email.trim().toLowerCase();
+  const matchedCoach =
+    mode === 'coach'
+      ? coachDirectory.find(
+          (coach) => coach.email?.toLowerCase() === normalizedTypedEmail,
+        )
+      : undefined;
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -88,15 +109,39 @@ export function LoginView({ mode, onLogin }: LoginViewProps) {
       return;
     }
 
+    const normalizedEmail = trimmedEmail.toLowerCase();
+
+    if (mode === 'coach' && matchedCoach?.status === 'deactivated') {
+      setError(
+        'This growth coach account has been deactivated. Contact your administrator to reactivate access.',
+      );
+      return;
+    }
+
+    if (mode === 'coach' && matchedCoach?.passwordSetupStatus === 'pending') {
+      setError(
+        'Password setup is pending for this account. Open the password setup link sent to your email first.',
+      );
+      return;
+    }
+
     if (!password.trim()) {
       setError('Please enter your password.');
       return;
     }
 
+    if (mode === 'coach') {
+      const savedPassword = coachPasswords[normalizedEmail];
+      if (savedPassword !== undefined && password !== savedPassword) {
+        setError('Incorrect email or password.');
+        return;
+      }
+    }
+
     setError('');
     onLogin({
-      name: deriveUserName(mode, trimmedEmail),
-      email: trimmedEmail.toLowerCase(),
+      name: matchedCoach?.name ?? deriveUserName(mode, trimmedEmail),
+      email: normalizedEmail,
     });
   };
 
@@ -104,8 +149,8 @@ export function LoginView({ mode, onLogin }: LoginViewProps) {
     <div className="coach-login-page">
       <header className="coach-login-topbar">
         <img
-          src={frostAtlasLogo}
-          alt="Frost Atlas"
+          src={connectedCeoLogo}
+          alt="Connected CEO"
           className="sidebar-logo"
         />
       </header>
@@ -116,6 +161,13 @@ export function LoginView({ mode, onLogin }: LoginViewProps) {
             <h1 className="coach-login-title">{copy.title}</h1>
             <p className="coach-login-subtitle">{copy.subtitle}</p>
           </div>
+
+          {notice && (
+            <div className="coach-login-notice" role="status">
+              <CheckCircle2 size={16} strokeWidth={2} />
+              <span>{notice}</span>
+            </div>
+          )}
 
           <form className="coach-login-form" onSubmit={handleSubmit} noValidate>
             <div className="form-field">
@@ -181,9 +233,26 @@ export function LoginView({ mode, onLogin }: LoginViewProps) {
             </div>
 
             {error && (
-              <p className="form-error" role="alert">
-                {error}
-              </p>
+              <div className="coach-login-error-row" role="alert">
+                <p className="form-error">{error}</p>
+                {mode === 'coach' &&
+                  matchedCoach?.passwordSetupStatus === 'pending' &&
+                  matchedCoach.passwordResetToken &&
+                  onOpenResetLink && (
+                    <button
+                      type="button"
+                      className="coach-inline-reset-link"
+                      onClick={() =>
+                        onOpenResetLink(
+                          matchedCoach.email ?? normalizedTypedEmail,
+                          matchedCoach.passwordResetToken ?? '',
+                        )
+                      }
+                    >
+                      Open password setup link
+                    </button>
+                  )}
+              </div>
             )}
 
             <button type="submit" className="btn btn-primary coach-login-submit">

@@ -6,7 +6,7 @@ export interface AuthSession {
 }
 
 export type MenuKey =
-  | 'members-request'
+  | 'organization-request'
   | 'growth-coaches'
   | 'plans'
   | 'agents'
@@ -14,7 +14,7 @@ export type MenuKey =
 
 export type RequestStatus = 'pending' | 'approved' | 'rejected';
 
-export interface MemberRequest {
+export interface OrganizationRequest {
   id: string;
   userName: string;
   email: string;
@@ -29,6 +29,7 @@ export interface MemberRequest {
 export interface GrowthCoach {
   id: string;
   name: string;
+  email?: string;
   title: string;
   yearsOfExperience: number;
   affiliation: string;
@@ -36,12 +37,85 @@ export interface GrowthCoach {
   avatarUrl?: string;
   goodFitWhen: string[];
   expertise: string[];
+  status?: 'active' | 'deactivated';
+  passwordSetupStatus?: 'pending' | 'completed';
+  passwordResetToken?: string;
+}
+
+export type AgentStatus = 'draft' | 'published';
+
+export type AgentVisibility = 'private' | 'team' | 'public';
+
+export type AgentKnowledgeType =
+  | 'files'
+  | 'website'
+  | 'database'
+  | 'google-drive'
+  | 'notion'
+  | 'sharepoint'
+  | 'api';
+
+export interface AgentKnowledgeSource {
+  id: string;
+  type: AgentKnowledgeType;
+  name: string;
+  detail: string;
+  sizeLabel?: string;
+}
+
+export interface AgentToolConfig {
+  id: string;
+  name: string;
+  description: string;
+  enabled: boolean;
+  endpoint?: string;
+  scope?: string;
+  rateLimit?: string;
+}
+
+export interface AgentMemoryConfig {
+  rememberConversations: boolean;
+  rememberUserPreferences: boolean;
+  sessionOnly: boolean;
+  retentionDays: '7' | '30' | '90' | 'unlimited';
+}
+
+export interface AgentModelConfig {
+  model: string;
+  temperature: number;
+  reasoning: 'low' | 'medium' | 'high';
+  streaming: boolean;
+}
+
+export interface AgentPermissionsConfig {
+  allowedRoles: string[];
+  dataAccessScope: 'workspace' | 'approved-knowledge' | 'web-and-workspace';
+  requireHumanApproval: boolean;
+  auditLogging: boolean;
+}
+
+export interface AgentInstructionsConfig {
+  role: string;
+  goal: string;
+  responsibilities: string[];
+  rules: string[];
 }
 
 export interface Agent {
   id: string;
   name: string;
   description: string;
+  category?: string;
+  visibility?: AgentVisibility;
+  status?: AgentStatus;
+  avatarUrl?: string;
+  avatarVariant?: number;
+  instructions?: AgentInstructionsConfig;
+  knowledgeSources?: AgentKnowledgeSource[];
+  tools?: AgentToolConfig[];
+  memory?: AgentMemoryConfig;
+  modelConfig?: AgentModelConfig;
+  permissions?: AgentPermissionsConfig;
   mdFileName?: string;
   mdFileSize?: number;
   mdContent?: string;
@@ -59,7 +133,7 @@ export interface Plan {
 
 export interface ProjectConversationTurn {
   id: string;
-  senderType: 'user' | 'agent';
+  senderType: 'user' | 'coach' | 'agent';
   senderName: string;
   roleLabel: string;
   timestamp: string;

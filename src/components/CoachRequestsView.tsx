@@ -1,14 +1,13 @@
 import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 'react';
 import {
-  Bookmark,
   Building2,
   ChevronLeft,
   ChevronRight,
   Clock,
   FileText,
+  Folder,
   Mail,
   Mic,
-  Pencil,
   Plus,
   Send,
   Sparkles,
@@ -16,6 +15,7 @@ import {
 import type {
   CoachRequestMessage,
   Organization,
+  ProjectConversationTurn,
   PurchasedKnowledgePack,
 } from '../types';
 import { PdfFileIcon } from './PdfFileIcon';
@@ -27,8 +27,6 @@ interface CoachRequestsViewProps {
   coachName?: string;
   selectedMessageId?: string | null;
   onSelectMessageId?: (id: string | null) => void;
-  customTitles?: Record<string, string>;
-  onRenameProject?: (projectId: string, title: string) => void;
   isDetailsOpen?: boolean;
   onDetailsOpenChange?: (open: boolean) => void;
   focusComposerSignal?: number;
@@ -73,29 +71,6 @@ const DEFAULT_KNOWLEDGE_PACKS: PurchasedKnowledgePack[] = [
   },
 ];
 
-interface CopilotBullet {
-  label: string;
-  text: string;
-}
-
-type ConversationEntry =
-  | {
-      id: string;
-      senderType: 'user' | 'coach';
-      senderName: string;
-      timestamp: string;
-      content: string;
-    }
-  | {
-      id: string;
-      senderType: 'copilot';
-      senderName: 'Atlas Project Copilot';
-      timestamp: string;
-      query: string;
-      bullets: CopilotBullet[];
-      followUps: string[];
-    };
-
 function getInitials(name: string): string {
   const cleaned = name.replace(/^(Dr|Mr|Ms|Mrs)\.\s+/i, '').trim();
   const parts = cleaned.split(/\s+/).filter(Boolean);
@@ -111,88 +86,12 @@ function formatCurrentTime(): string {
   });
 }
 
-function buildCopilotReply(
-  query: string,
-  request: CoachRequestMessage,
-  timestamp: string,
-): Extract<ConversationEntry, { senderType: 'copilot' }> {
-  const lower = query.toLowerCase();
-
-  const bullets: CopilotBullet[] = lower.includes('risk')
-    ? [
-        {
-          label: 'Primary Risk',
-          text: `Regulatory and capital timing exposure across ${request.organization}'s target rollout.`,
-        },
-        {
-          label: 'Key Metric',
-          text: 'Phased partnerships reduce year-one capex exposure by up to 35%.',
-        },
-        {
-          label: 'Next step',
-          text: 'I can turn this into a risk register or bring in an agent for mitigation scenarios.',
-        },
-      ]
-    : lower.includes('executive summary')
-      ? [
-          {
-            label: 'Strategic Focus',
-            text: `${request.projectSummary}`,
-          },
-          {
-            label: 'Key Metric',
-            text: 'Early adopters capturing 28% higher customer lifetime value.',
-          },
-          {
-            label: 'Next step',
-            text: 'I can export this brief or bring in an agent to refine the SWOT matrix.',
-          },
-        ]
-      : [
-          {
-            label: 'Market Sentiment',
-            text: 'Positive trajectory with rising OEM capital allocation.',
-          },
-          {
-            label: 'Key Metric',
-            text: 'Early adopters capturing 28% higher customer lifetime value.',
-          },
-          {
-            label: 'Next step',
-            text: 'I can turn this into a report or bring in an agent for the detail.',
-          },
-        ];
-
-  const allFollowUps = [
-    'Draft an executive summary',
-    'Benchmark the top five competitors',
-    'What are the key market risks?',
-    'Outline a phased 90-day action plan',
-  ];
-
-  const followUps = allFollowUps
-    .filter((item) => item.toLowerCase() !== lower)
-    .slice(0, 3);
-
-  return {
-    id: `copilot-turn-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
-    senderType: 'copilot',
-    senderName: 'Atlas Project Copilot',
-    timestamp,
-    query,
-    bullets,
-    followUps,
-  };
-}
-
 export function CoachRequestsView({
   messages,
   organizations = [],
   coachName = 'Growth Coach',
   selectedMessageId: controlledSelectedId,
   onSelectMessageId,
-  customTitles: controlledCustomTitles,
-  onRenameProject,
   isDetailsOpen: controlledDetailsOpen,
   onDetailsOpenChange,
   focusComposerSignal = 0,
@@ -209,21 +108,14 @@ export function CoachRequestsView({
   const [draftMessage, setDraftMessage] = useState('');
   const [promptsOpen, setPromptsOpen] = useState(false);
   const [isListening, setIsListening] = useState(false);
-  const [editingTitle, setEditingTitle] = useState(false);
-  const [titleDraft, setTitleDraft] = useState('');
   const [localDetailsOpen, setLocalDetailsOpen] = useState(false);
   const isDetailsOpen = controlledDetailsOpen ?? localDetailsOpen;
   const setIsDetailsOpen = (open: boolean) => {
     setLocalDetailsOpen(open);
     onDetailsOpenChange?.(open);
   };
-  const [localCustomTitles, setLocalCustomTitles] = useState<
-    Record<string, string>
-  >({});
-  const customTitles = controlledCustomTitles ?? localCustomTitles;
-  const [savedTurnIds, setSavedTurnIds] = useState<Record<string, boolean>>({});
   const [extraTurnsByRequest, setExtraTurnsByRequest] = useState<
-    Record<string, ConversationEntry[]>
+    Record<string, ProjectConversationTurn[]>
   >({});
 
   const messagesEndRef = useRef<HTMLDivElement | null>(null);
@@ -254,8 +146,13 @@ export function CoachRequestsView({
     ? `${selectedMessage.id}:${chatSessionVersion}`
     : null;
 
-  const activeConversation: ConversationEntry[] = activeTurnKey
-    ? (extraTurnsByRequest[activeTurnKey] ?? [])
+  const baseConversation: ProjectConversationTurn[] =
+    selectedMessage && chatSessionVersion === 0
+      ? selectedMessage.conversation
+      : [];
+
+  const activeConversation: ProjectConversationTurn[] = activeTurnKey
+    ? [...baseConversation, ...(extraTurnsByRequest[activeTurnKey] ?? [])]
     : [];
 
   useEffect(() => {
@@ -277,29 +174,24 @@ export function CoachRequestsView({
 
     const time = formatCurrentTime();
 
-    const userTurn: ConversationEntry = {
+    const coachTurn: ProjectConversationTurn = {
       id: `coach-turn-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
       senderType: 'coach',
       senderName: coachName,
+      roleLabel: 'Growth Coach',
       timestamp: time,
       content: text,
     };
 
-    const copilotTurn = buildCopilotReply(text, selectedMessage, time);
-
     setExtraTurnsByRequest((prev) => ({
       ...prev,
-      [activeTurnKey]: [...(prev[activeTurnKey] ?? []), userTurn, copilotTurn],
+      [activeTurnKey]: [...(prev[activeTurnKey] ?? []), coachTurn],
     }));
 
     if (!textOverride) {
       setDraftMessage('');
     }
     setPromptsOpen(false);
-  };
-
-  const toggleSaveTurn = (turnId: string) => {
-    setSavedTurnIds((prev) => ({ ...prev, [turnId]: !prev[turnId] }));
   };
 
   const handleComposerSubmit = (event: FormEvent<HTMLFormElement>) => {
@@ -315,8 +207,7 @@ export function CoachRequestsView({
   };
 
   if (selectedMessage) {
-    const displayedTitle =
-      customTitles[selectedMessage.id] ?? selectedMessage.projectTitle;
+    const displayedTitle = selectedMessage.projectTitle;
 
     const suggestedPrompts = [
       `What is driving growth in ${displayedTitle}?`,
@@ -325,15 +216,6 @@ export function CoachRequestsView({
     ];
 
     const hasConversation = activeConversation.length > 0;
-
-    const commitTitleEdit = () => {
-      const next = titleDraft.trim();
-      if (next) {
-        setLocalCustomTitles((prev) => ({ ...prev, [selectedMessage.id]: next }));
-        onRenameProject?.(selectedMessage.id, next);
-      }
-      setEditingTitle(false);
-    };
 
     const composerCard = (
       <form
@@ -382,9 +264,13 @@ export function CoachRequestsView({
           value={draftMessage}
           onChange={(event) => setDraftMessage(event.target.value)}
           onKeyDown={handleComposerKeyDown}
-          placeholder={isListening ? 'Listening...' : 'Ask a question'}
+          placeholder={
+            isListening
+              ? 'Listening...'
+              : `Reply to ${selectedMessage.senderName}...`
+          }
           className="coach-composer-input"
-          aria-label="Ask a question"
+          aria-label={`Reply to ${selectedMessage.senderName}`}
         />
 
         <div className="coach-composer-actions">
@@ -429,7 +315,6 @@ export function CoachRequestsView({
                       setSelectedMessageId(null);
                       setDraftMessage('');
                       setPromptsOpen(false);
-                      setEditingTitle(false);
                       setIsListening(false);
                       setIsDetailsOpen(false);
                     }}
@@ -439,41 +324,7 @@ export function CoachRequestsView({
                     <ChevronLeft size={20} strokeWidth={1.75} />
                   </button>
 
-                  {editingTitle ? (
-                    <input
-                      type="text"
-                      value={titleDraft}
-                      autoFocus
-                      onChange={(event) => setTitleDraft(event.target.value)}
-                      onBlur={commitTitleEdit}
-                      onKeyDown={(event) => {
-                        if (event.key === 'Enter') {
-                          event.preventDefault();
-                          commitTitleEdit();
-                        } else if (event.key === 'Escape') {
-                          setEditingTitle(false);
-                        }
-                      }}
-                      className="coach-chat-title-input"
-                      aria-label="Edit project title"
-                    />
-                  ) : (
-                    <>
-                      <h1 className="coach-chat-title">{displayedTitle}</h1>
-                      <button
-                        type="button"
-                        className="coach-title-edit-btn"
-                        onClick={() => {
-                          setTitleDraft(displayedTitle);
-                          setEditingTitle(true);
-                        }}
-                        aria-label="Rename project"
-                        title="Rename project"
-                      >
-                        <Pencil size={14} strokeWidth={1.75} />
-                      </button>
-                    </>
-                  )}
+                  <h1 className="coach-chat-title">{displayedTitle}</h1>
                 </div>
                 <p className="coach-chat-subtitle">
                   {selectedMessage.organization} · {selectedMessage.hub}
@@ -488,122 +339,29 @@ export function CoachRequestsView({
                 <div className="coach-chat-thread">
                   <div className="coach-thread-list">
                     {activeConversation.map((turn) => {
-                      if (turn.senderType === 'copilot') {
-                        const isSaved = Boolean(savedTurnIds[turn.id]);
-                        return (
-                          <article key={turn.id} className="copilot-reply-card">
-                            <div className="copilot-turn-header">
-                              <span
-                                className="copilot-badge-icon"
-                                aria-hidden="true"
-                              >
-                                <svg
-                                  width="14"
-                                  height="11"
-                                  viewBox="0 0 14 11"
-                                  fill="none"
-                                >
-                                  <rect
-                                    x="1"
-                                    y="1.5"
-                                    width="12"
-                                    height="8"
-                                    rx="1.5"
-                                    fill="#ea7e1a"
-                                  />
-                                  <rect
-                                    x="2.75"
-                                    y="1.5"
-                                    width="1.25"
-                                    height="8"
-                                    fill="#fdecc8"
-                                  />
-                                  <rect
-                                    x="10"
-                                    y="1.5"
-                                    width="1.25"
-                                    height="8"
-                                    fill="#fdecc8"
-                                  />
-                                </svg>
-                              </span>
-                              <span className="copilot-sender-name">
-                                {turn.senderName}
-                              </span>
-                              <span className="copilot-turn-time">
-                                {turn.timestamp}
-                              </span>
-                            </div>
-
-                            <div className="copilot-turn-body">
-                              <p className="copilot-lead-text">
-                                Here&apos;s a first look at{' '}
-                                <strong>&ldquo;{turn.query}&rdquo;</strong>, drawn
-                                from your library and the agents in this
-                                workspace:
-                              </p>
-
-                              <ul className="copilot-bullets">
-                                {turn.bullets.map((bullet) => (
-                                  <li key={bullet.label}>
-                                    <strong>{bullet.label}:</strong>{' '}
-                                    {bullet.text}
-                                  </li>
-                                ))}
-                              </ul>
-
-                              <div className="copilot-footer">
-                                <div className="copilot-ask-next">
-                                  <span className="copilot-ask-next-label">
-                                    Ask next
-                                  </span>
-                                  {turn.followUps.map((followUp) => (
-                                    <button
-                                      key={followUp}
-                                      type="button"
-                                      className="copilot-ask-next-link"
-                                      onClick={() =>
-                                        handleSendMessage(followUp)
-                                      }
-                                    >
-                                      {followUp}
-                                    </button>
-                                  ))}
-                                </div>
-
-                                <button
-                                  type="button"
-                                  className={`copilot-save-btn ${isSaved ? 'saved' : ''}`}
-                                  onClick={() => toggleSaveTurn(turn.id)}
-                                  aria-pressed={isSaved}
-                                >
-                                  <Bookmark
-                                    size={13}
-                                    strokeWidth={1.75}
-                                    fill={isSaved ? 'currentColor' : 'none'}
-                                  />
-                                  <span>{isSaved ? 'Saved' : 'Save'}</span>
-                                </button>
-                              </div>
-                            </div>
-                          </article>
-                        );
-                      }
+                      const isCoach = turn.senderType === 'coach';
+                      const displayName = isCoach ? coachName : turn.senderName;
 
                       return (
                         <article key={turn.id} className="copilot-user-turn">
                           <div className="copilot-turn-header">
-                            <span className="copilot-user-avatar">
-                              {getInitials(turn.senderName)}
+                            <span
+                              className={
+                                isCoach
+                                  ? 'coach-turn-avatar'
+                                  : 'copilot-user-avatar'
+                              }
+                            >
+                              {getInitials(displayName)}
                             </span>
                             <span className="copilot-sender-name">
-                              {turn.senderName}
-                            </span>
-                            <span className="copilot-turn-time">
-                              {turn.timestamp}
+                              {displayName}
                             </span>
                           </div>
                           <p className="copilot-user-text">{turn.content}</p>
+                          <span className="copilot-turn-time">
+                            {turn.timestamp}
+                          </span>
                         </article>
                       );
                     })}
@@ -616,25 +374,7 @@ export function CoachRequestsView({
             </>
           ) : (
             <div className="coach-chat-empty-body">
-              <div className="coach-chat-empty-inner">
-                {composerCard}
-
-                <div className="coach-try-section">
-                  <p className="coach-try-label">Try one of these</p>
-                  <div className="coach-try-list">
-                    {suggestedPrompts.map((prompt) => (
-                      <button
-                        key={prompt}
-                        type="button"
-                        className="coach-try-link"
-                        onClick={() => handleSendMessage(prompt)}
-                      >
-                        {prompt}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              </div>
+              <div className="coach-chat-empty-inner">{composerCard}</div>
             </div>
           )}
         </div>
@@ -813,7 +553,7 @@ export function CoachRequestsView({
               id="coach-requests-search"
               value={searchQuery}
               onChange={setSearchQuery}
-              placeholder="Search by sender or message..."
+              placeholder="Search by sender, project, or message..."
             />
           </div>
         </div>
@@ -850,6 +590,11 @@ export function CoachRequestsView({
                         <span>{item.sentAt}</span>
                       </span>
                     </div>
+                  </div>
+
+                  <div className="coach-request-project">
+                    <Folder size={13} strokeWidth={2} />
+                    <span>{item.projectTitle}</span>
                   </div>
 
                   <p className="coach-message-text">{item.message}</p>

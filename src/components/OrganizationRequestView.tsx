@@ -1,15 +1,15 @@
 import { useEffect, useState } from 'react';
 import { X } from 'lucide-react';
-import type { MemberRequest, RequestStatus } from '../types';
+import type { OrganizationRequest, RequestStatus } from '../types';
 import { SearchInput } from './SearchInput';
 
 interface PendingAction {
-  request: MemberRequest;
+  request: OrganizationRequest;
   action: 'approved' | 'rejected';
 }
 
-interface MembersRequestViewProps {
-  requests: MemberRequest[];
+interface OrganizationRequestViewProps {
+  requests: OrganizationRequest[];
   onUpdateStatus: (id: string, status: RequestStatus) => void;
 }
 
@@ -19,10 +19,10 @@ const FILTER_TABS: Array<{ key: RequestStatus; label: string }> = [
   { key: 'rejected', label: 'Rejected' },
 ];
 
-export function MembersRequestView({
+export function OrganizationRequestView({
   requests,
   onUpdateStatus,
-}: MembersRequestViewProps) {
+}: OrganizationRequestViewProps) {
   const [filter, setFilter] = useState<RequestStatus>('pending');
   const [searchQuery, setSearchQuery] = useState('');
   const [pendingAction, setPendingAction] = useState<PendingAction | null>(
@@ -55,11 +55,11 @@ export function MembersRequestView({
     if (!normalizedQuery) return true;
 
     return [
-      request.userName,
-      request.role,
       request.organization,
+      request.role,
       request.email,
       request.country,
+      request.requestedAt,
     ].some((field) => field.toLowerCase().includes(normalizedQuery));
   });
 
@@ -67,19 +67,19 @@ export function MembersRequestView({
     <section>
       <div className="page-header">
         <div>
-          <h1 className="page-title">Members Request</h1>
+          <h1 className="page-title">Organization Request</h1>
           <p className="page-subtitle">
-            Review incoming membership requests and approve or reject access.
+            Review incoming organization onboarding requests and approve or reject access.
           </p>
         </div>
 
         <div className="page-header-actions">
           <div className="header-search">
             <SearchInput
-              id="members-search"
+              id="organization-requests-search"
               value={searchQuery}
               onChange={setSearchQuery}
-              placeholder="Search by name, organization, email..."
+              placeholder="Search by organization, email, country..."
             />
           </div>
 
@@ -111,14 +111,12 @@ export function MembersRequestView({
           visibleRequests.map((request) => (
             <div key={request.id} className="list-row">
               <div className="request-info">
-                <div className="request-top">
-                  <span className="request-name">{request.userName}</span>
-                </div>
-
-                <div className="member-request-meta-grid">
+                <div className="organization-request-meta-grid">
                   <div className="meta-item">
-                    <span className="meta-label">Organization</span>
-                    <span className="meta-value">{request.organization}</span>
+                    <span className="meta-label">Organization Name</span>
+                    <span className="meta-value organization-request-name">
+                      {request.organization}
+                    </span>
                   </div>
                   <div className="meta-item">
                     <span className="meta-label">Designation</span>
@@ -137,6 +135,10 @@ export function MembersRequestView({
                   <div className="meta-item">
                     <span className="meta-label">Country</span>
                     <span className="meta-value">{request.country}</span>
+                  </div>
+                  <div className="meta-item">
+                    <span className="meta-label">Request Date</span>
+                    <span className="meta-value">{request.requestedAt}</span>
                   </div>
                 </div>
               </div>
@@ -205,8 +207,8 @@ export function MembersRequestView({
             <div className="confirm-header">
               <h2 id="confirm-action-title" className="confirm-title">
                 {pendingAction.action === 'approved'
-                  ? 'Approve membership request'
-                  : 'Reject membership request'}
+                  ? 'Approve organization request'
+                  : 'Reject organization request'}
               </h2>
               <button
                 type="button"
@@ -221,13 +223,13 @@ export function MembersRequestView({
             <div className="confirm-body">
               <p className="confirm-message">
                 {pendingAction.action === 'approved'
-                  ? `Are you sure you want to approve ${pendingAction.request.userName}'s membership request?`
-                  : `Are you sure you want to reject ${pendingAction.request.userName}'s membership request?`}
+                  ? `Are you sure you want to approve ${pendingAction.request.organization}'s organization request?`
+                  : `Are you sure you want to reject ${pendingAction.request.organization}'s organization request?`}
               </p>
 
               <div className="confirm-summary">
                 <div className="meta-item">
-                  <span className="meta-label">Organization</span>
+                  <span className="meta-label">Organization Name</span>
                   <span className="meta-value">
                     {pendingAction.request.organization}
                   </span>

@@ -167,7 +167,7 @@ export function PlansView({
                 </div>
                 <button
                   type="button"
-                  className="btn btn-secondary btn-sm"
+                  className="plan-edit-btn"
                   onClick={() => openEditDrawer(plan)}
                 >
                   <Pencil size={13} strokeWidth={1.75} />
