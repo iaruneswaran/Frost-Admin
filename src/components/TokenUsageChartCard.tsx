@@ -154,17 +154,9 @@ export function TokenUsageChartCard({
 
           <div className="meta-item">
             <span className="meta-label">{periodLabel}</span>
-            <div className="token-inline-total-row">
-              <span className="token-inline-total">
-                {periodTokens.toLocaleString()}
-              </span>
-              {hoveredPoint && (
-                <span className="token-inline-hover-readout">
-                  {hoveredPoint.fullDate} ·{' '}
-                  {hoveredPoint.tokens.toLocaleString()}
-                </span>
-              )}
-            </div>
+            <span className="token-inline-total">
+              {periodTokens.toLocaleString()}
+            </span>
           </div>
         </div>
 
@@ -180,53 +172,64 @@ export function TokenUsageChartCard({
         />
       </div>
 
-      <div
-        className={`token-inline-bars ${range === '30d' ? 'range-30d' : ''}`}
-        role="img"
-        aria-label={`${range === '7d' ? '7-day' : '30-day'} token usage graph totaling ${periodTokens.toLocaleString()} tokens`}
-      >
-        {points.map((point, index) => {
-          const heightPercent =
-            point.tokens > 0
-              ? Math.max(12, Math.round((point.tokens / maxTokens) * 100))
-              : 6;
-          const isHighlighted =
-            hoveredIndex === index ||
-            (hoveredIndex === null && index === points.length - 1);
-
-          return (
-            <div
-              key={`${range}-${point.fullDate}`}
-              className="token-inline-bar-col"
-              title={`${point.fullDate}: ${point.tokens.toLocaleString()} tokens`}
-              onMouseEnter={() => setHoveredIndex(index)}
-            >
-              <div className="token-inline-bar-track">
-                <div
-                  className={`token-inline-bar ${isHighlighted ? 'active' : ''}`}
-                  style={{ height: `${heightPercent}%` }}
-                />
-              </div>
-              {range === '7d' && (
-                <span
-                  className={`token-inline-x-label ${isHighlighted ? 'active' : ''}`}
-                >
-                  {point.label}
-                </span>
-              )}
-            </div>
-          );
-        })}
+      <div className="token-inline-status-row">
+        {hoveredPoint && (
+          <span className="token-inline-hover-readout">
+            {hoveredPoint.fullDate} · {hoveredPoint.tokens.toLocaleString()}{' '}
+            tokens
+          </span>
+        )}
       </div>
 
-      {range === '30d' && (
-        <div className="token-inline-30d-axis" aria-hidden="true">
-          <span>{points[0]?.label}</span>
-          <span>{points[10]?.label}</span>
-          <span>{points[20]?.label}</span>
-          <span className="active">{points[29]?.label}</span>
+      <div className="token-inline-chart-box">
+        <div
+          className={`token-inline-bars ${range === '30d' ? 'range-30d' : ''}`}
+          role="img"
+          aria-label={`${range === '7d' ? '7-day' : '30-day'} token usage graph totaling ${periodTokens.toLocaleString()} tokens`}
+        >
+          {points.map((point, index) => {
+            const heightPercent =
+              point.tokens > 0
+                ? Math.max(12, Math.round((point.tokens / maxTokens) * 100))
+                : 6;
+            const isHighlighted =
+              hoveredIndex === index ||
+              (hoveredIndex === null && index === points.length - 1);
+
+            return (
+              <div
+                key={`${range}-${point.fullDate}`}
+                className="token-inline-bar-col"
+                title={`${point.fullDate}: ${point.tokens.toLocaleString()} tokens`}
+                onMouseEnter={() => setHoveredIndex(index)}
+              >
+                <div className="token-inline-bar-track">
+                  <div
+                    className={`token-inline-bar ${isHighlighted ? 'active' : ''}`}
+                    style={{ height: `${heightPercent}%` }}
+                  />
+                </div>
+                {range === '7d' && (
+                  <span
+                    className={`token-inline-x-label ${isHighlighted ? 'active' : ''}`}
+                  >
+                    {point.label}
+                  </span>
+                )}
+              </div>
+            );
+          })}
         </div>
-      )}
+
+        {range === '30d' && (
+          <div className="token-inline-30d-axis" aria-hidden="true">
+            <span>{points[0]?.label}</span>
+            <span>{points[10]?.label}</span>
+            <span>{points[20]?.label}</span>
+            <span className="active">{points[29]?.label}</span>
+          </div>
+        )}
+      </div>
     </div>
   );
 }

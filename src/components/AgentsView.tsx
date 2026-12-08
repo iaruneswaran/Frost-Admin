@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Plus } from 'lucide-react';
 import type { Agent } from '../types';
+import { AgentAnalyticsView } from './AgentAnalyticsView';
 import { AgentAvatar } from './AgentAvatar';
 import { AgentBuilderWorkspace } from './AgentBuilderWorkspace';
 import { SearchInput } from './SearchInput';
@@ -19,13 +20,22 @@ export function AgentsView({
   const [searchQuery, setSearchQuery] = useState('');
   const [isBuilderOpen, setIsBuilderOpen] = useState(false);
   const [editingAgentId, setEditingAgentId] = useState<string | null>(null);
+  const [analyticsAgentId, setAnalyticsAgentId] = useState<string | null>(null);
 
   const editingAgent =
     editingAgentId !== null
       ? (agents.find((agent) => agent.id === editingAgentId) ?? null)
       : null;
 
+  const analyticsAgentIndex =
+    analyticsAgentId !== null
+      ? agents.findIndex((agent) => agent.id === analyticsAgentId)
+      : -1;
+  const analyticsAgent =
+    analyticsAgentIndex >= 0 ? agents[analyticsAgentIndex] : null;
+
   const openCreateStudio = () => {
+    setAnalyticsAgentId(null);
     setEditingAgentId(null);
     setIsBuilderOpen(true);
   };
@@ -60,6 +70,17 @@ export function AgentsView({
           setEditingAgentId(null);
         }}
         onSaveAgent={handleSaveFromStudio}
+      />
+    );
+  }
+
+  if (analyticsAgent) {
+    return (
+      <AgentAnalyticsView
+        agent={analyticsAgent}
+        agentIndex={analyticsAgentIndex}
+        onBack={() => setAnalyticsAgentId(null)}
+        onConfigure={() => openEditStudio(analyticsAgent)}
       />
     );
   }
@@ -126,7 +147,19 @@ export function AgentsView({
                 : `Enabled (${memory?.retentionDays === 'unlimited' ? 'Unlimited' : `${memory?.retentionDays ?? '30'}d`})`;
 
             return (
-              <article key={agent.id} className="surface-card agent-card">
+              <article
+                key={agent.id}
+                role="button"
+                tabIndex={0}
+                className="surface-card agent-card agent-card-clickable"
+                onClick={() => setAnalyticsAgentId(agent.id)}
+                onKeyDown={(event) => {
+                  if (event.key === 'Enter' || event.key === ' ') {
+                    event.preventDefault();
+                    setAnalyticsAgentId(agent.id);
+                  }
+                }}
+              >
                 <div className="agent-card-header">
                   <div className="agent-card-identity">
                     <AgentAvatar
@@ -147,7 +180,10 @@ export function AgentsView({
                   <button
                     type="button"
                     className="btn btn-secondary btn-sm"
-                    onClick={() => openEditStudio(agent)}
+                    onClick={(event) => {
+                      event.stopPropagation();
+                      openEditStudio(agent);
+                    }}
                   >
                     Configure
                   </button>

@@ -10,9 +10,7 @@ import {
   ArrowRight,
   Brain,
   Check,
-  ChevronDown,
   ChevronLeft,
-  ChevronUp,
   Circle,
   Cloud,
   Cpu,
@@ -297,13 +295,6 @@ interface TestMessage {
   cost?: string;
 }
 
-interface ActivityEntry {
-  id: string;
-  time: string;
-  message: string;
-  kind: 'config' | 'test' | 'save';
-}
-
 interface AgentBuilderWorkspaceProps {
   initialAgent: Agent | null;
   onBack: () => void;
@@ -311,14 +302,6 @@ interface AgentBuilderWorkspaceProps {
     agentData: Omit<Agent, 'id'>,
     existingId?: string,
   ) => Agent;
-}
-
-function getNowLabel(): string {
-  return new Date().toLocaleTimeString([], {
-    hour: '2-digit',
-    minute: '2-digit',
-    second: '2-digit',
-  });
 }
 
 function formatFileSize(bytes?: number): string {
@@ -399,8 +382,6 @@ export function AgentBuilderWorkspace({
   onBack,
   onSaveAgent,
 }: AgentBuilderWorkspaceProps) {
-  const isEditing = initialAgent !== null;
-
   const [savedAgentId, setSavedAgentId] = useState<string | undefined>(
     initialAgent?.id,
   );
@@ -509,17 +490,6 @@ export function AgentBuilderWorkspace({
   const [savingAction, setSavingAction] = useState<'draft' | 'publish' | null>(
     null,
   );
-  const [isActivityOpen, setIsActivityOpen] = useState(false);
-  const [activityLogs, setActivityLogs] = useState<ActivityEntry[]>([
-    {
-      id: 'act-init',
-      time: getNowLabel(),
-      message: isEditing
-        ? `Opened configuration for ${initialAgent?.name}`
-        : 'Initialized new agent workspace (Draft)',
-      kind: 'config',
-    },
-  ]);
 
   const avatarInputRef = useRef<HTMLInputElement | null>(null);
   const knowledgeFileInputRef = useRef<HTMLInputElement | null>(null);
@@ -532,18 +502,6 @@ export function AgentBuilderWorkspace({
       }
     };
   }, []);
-
-  const pushActivity = (message: string, kind: ActivityEntry['kind'] = 'config') => {
-    setActivityLogs((prev) => [
-      {
-        id: `act-${Date.now()}-${Math.random().toString(36).slice(2, 5)}`,
-        time: getNowLabel(),
-        message,
-        kind,
-      },
-      ...prev.slice(0, 14),
-    ]);
-  };
 
   const enabledTools = useMemo(
     () => tools.filter((tool) => tool.enabled),
@@ -651,7 +609,6 @@ export function AgentBuilderWorkspace({
     reader.onload = () => {
       if (typeof reader.result === 'string') {
         setAvatarUrl(reader.result);
-        pushActivity(`Uploaded custom avatar (${file.name})`);
       }
     };
     reader.readAsDataURL(file);
@@ -700,16 +657,11 @@ export function AgentBuilderWorkspace({
     };
 
     setKnowledgeSources((prev) => [...prev, nextSource]);
-    pushActivity(`Added knowledge source: ${trimmedTitle}`);
     setActiveConnectorModal(null);
   };
 
   const removeKnowledgeSource = (id: string) => {
-    const target = knowledgeSources.find((item) => item.id === id);
     setKnowledgeSources((prev) => prev.filter((item) => item.id !== id));
-    if (target) {
-      pushActivity(`Removed knowledge source: ${target.name}`);
-    }
   };
 
   const openToolConfigModal = (tool: AgentToolConfig) => {
@@ -724,7 +676,6 @@ export function AgentBuilderWorkspace({
     event.preventDefault();
     if (!editingToolId) return;
 
-    const target = tools.find((t) => t.id === editingToolId);
     setTools((prev) =>
       prev.map((tool) =>
         tool.id === editingToolId
@@ -738,11 +689,6 @@ export function AgentBuilderWorkspace({
           : tool,
       ),
     );
-    if (target) {
-      pushActivity(
-        `${toolDraftEnabled ? 'Enabled' : 'Disabled'} tool: ${target.name}`,
-      );
-    }
     setEditingToolId(null);
   };
 
@@ -814,7 +760,6 @@ export function AgentBuilderWorkspace({
       setTestMessages((prev) => [...prev, agentTurn]);
       setIsTestingReply(false);
       setHasTested(true);
-      pushActivity(`Executed test prompt (${estimatedLatency})`, 'test');
     }, 520);
   };
 
@@ -866,12 +811,6 @@ export function AgentBuilderWorkspace({
         targetStatus === 'published'
           ? 'Agent published to workspace.'
           : 'Draft saved.',
-      );
-      pushActivity(
-        targetStatus === 'published'
-          ? `Published ${saved.name}`
-          : `Saved draft for ${saved.name}`,
-        'save',
       );
     }, 360);
   };
@@ -1118,7 +1057,6 @@ export function AgentBuilderWorkspace({
                       options={CATEGORY_OPTIONS}
                       onChange={(val) => {
                         setCategory(val);
-                        pushActivity(`Category set to ${val}`);
                       }}
                     />
                   </div>
@@ -1211,7 +1149,6 @@ export function AgentBuilderWorkspace({
                         className={`agent-choice-card ${visibility === option.value ? 'active' : ''}`}
                         onClick={() => {
                           setVisibility(option.value);
-                          pushActivity(`Visibility changed to ${option.label}`);
                         }}
                       >
                         <div className="agent-choice-card-top">
@@ -1447,7 +1384,6 @@ export function AgentBuilderWorkspace({
                           ...prev,
                           rememberConversations: !prev.rememberConversations,
                         }));
-                        pushActivity('Updated conversation memory setting');
                       }}
                     >
                       <span className="agent-switch-thumb" />
@@ -1474,7 +1410,6 @@ export function AgentBuilderWorkspace({
                           rememberUserPreferences:
                             !prev.rememberUserPreferences,
                         }));
-                        pushActivity('Updated user preference memory setting');
                       }}
                     >
                       <span className="agent-switch-thumb" />
@@ -1498,7 +1433,6 @@ export function AgentBuilderWorkspace({
                           ...prev,
                           sessionOnly: !prev.sessionOnly,
                         }));
-                        pushActivity('Updated session-only memory flag');
                       }}
                     >
                       <span className="agent-switch-thumb" />
@@ -1525,7 +1459,6 @@ export function AgentBuilderWorkspace({
                             ...prev,
                             retentionDays: opt.value,
                           }));
-                          pushActivity(`Memory retention set to ${opt.label}`);
                         }}
                       >
                         {opt.label}
@@ -1559,7 +1492,6 @@ export function AgentBuilderWorkspace({
                               ...prev,
                               model: item.id,
                             }));
-                            pushActivity(`Model switched to ${item.name}`);
                           }}
                         >
                           <div className="agent-model-card-top">
@@ -2157,38 +2089,6 @@ export function AgentBuilderWorkspace({
             </div>
           </div>
         </aside>
-      </div>
-
-      {/* Collapsible Bottom Activity & Validation Panel */}
-      <div className="surface-card agent-studio-activity">
-        <button
-          type="button"
-          className="agent-studio-activity-toggle"
-          onClick={() => setIsActivityOpen((prev) => !prev)}
-          aria-expanded={isActivityOpen}
-        >
-          <span>
-            Activity &amp; Validation Logs ({activityLogs.length})
-          </span>
-          {isActivityOpen ? (
-            <ChevronDown size={15} strokeWidth={1.75} />
-          ) : (
-            <ChevronUp size={15} strokeWidth={1.75} />
-          )}
-        </button>
-
-        {isActivityOpen && (
-          <div className="agent-studio-activity-list">
-            {activityLogs.map((entry) => (
-              <div key={entry.id} className="agent-studio-activity-row">
-                <span className="agent-studio-activity-time">{entry.time}</span>
-                <span className="agent-studio-activity-msg">
-                  {entry.message}
-                </span>
-              </div>
-            ))}
-          </div>
-        )}
       </div>
 
       {/* Knowledge Source Modal */}
