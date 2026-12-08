@@ -4,7 +4,6 @@ import {
   useRef,
   useState,
   type ChangeEvent,
-  type DragEvent,
   type FormEvent,
 } from 'react';
 import {
@@ -441,16 +440,6 @@ export function AgentBuilderWorkspace({
       ? initialAgent.instructions.rules
       : [''],
   );
-  const [mdFileName, setMdFileName] = useState<string | undefined>(
-    initialAgent?.mdFileName,
-  );
-  const [mdFileSize, setMdFileSize] = useState<number | undefined>(
-    initialAgent?.mdFileSize,
-  );
-  const [mdContent, setMdContent] = useState<string | undefined>(
-    initialAgent?.mdContent,
-  );
-  const [isDraggingMd, setIsDraggingMd] = useState(false);
 
   // Knowledge
   const [knowledgeSources, setKnowledgeSources] = useState<
@@ -533,7 +522,6 @@ export function AgentBuilderWorkspace({
   ]);
 
   const avatarInputRef = useRef<HTMLInputElement | null>(null);
-  const mdInputRef = useRef<HTMLInputElement | null>(null);
   const knowledgeFileInputRef = useRef<HTMLInputElement | null>(null);
   const timerRef = useRef<number | null>(null);
 
@@ -595,9 +583,8 @@ export function AgentBuilderWorkspace({
     const hasInstructions =
       role.trim().length > 0 ||
       goal.trim().length > 0 ||
-      Boolean(mdFileName) ||
       responsibilities.some((item) => item.trim().length > 0);
-    const hasKnowledge = knowledgeSources.length > 0 || Boolean(mdFileName);
+    const hasKnowledge = knowledgeSources.length > 0;
     const hasTools = enabledTools.length > 0;
     const hasMemory =
       memory.rememberConversations ||
@@ -624,7 +611,6 @@ export function AgentBuilderWorkspace({
     description,
     role,
     goal,
-    mdFileName,
     responsibilities,
     knowledgeSources.length,
     enabledTools.length,
@@ -669,33 +655,6 @@ export function AgentBuilderWorkspace({
       }
     };
     reader.readAsDataURL(file);
-  };
-
-  const processMarkdownFile = (file: File) => {
-    if (!file.name.toLowerCase().endsWith('.md')) {
-      setValidationError('Please attach a valid .md instruction file.');
-      return;
-    }
-    setValidationError('');
-    setMdFileName(file.name);
-    setMdFileSize(file.size);
-    const reader = new FileReader();
-    reader.onload = () => {
-      if (typeof reader.result === 'string') {
-        setMdContent(reader.result);
-        pushActivity(`Attached playbook file ${file.name}`);
-      }
-    };
-    reader.readAsText(file);
-  };
-
-  const handleMdFileDrop = (event: DragEvent<HTMLDivElement>) => {
-    event.preventDefault();
-    setIsDraggingMd(false);
-    const file = event.dataTransfer.files?.[0];
-    if (file) {
-      processMarkdownFile(file);
-    }
   };
 
   const openKnowledgeModal = (type: AgentKnowledgeType) => {
@@ -878,9 +837,6 @@ export function AgentBuilderWorkspace({
     memory,
     modelConfig,
     permissions,
-    mdFileName,
-    mdFileSize,
-    mdContent,
   });
 
   const handleSaveOrPublish = (targetStatus: AgentStatus) => {
@@ -964,8 +920,9 @@ export function AgentBuilderWorkspace({
 
   return (
     <section className="agent-studio-root">
-      {/* Studio Top Bar */}
-      <div className="agent-studio-header surface-card">
+      <div className="agent-studio-sticky-bar">
+        {/* Studio Top Bar */}
+        <div className="agent-studio-header surface-card">
         <div className="agent-studio-header-left">
           <button
             type="button"
@@ -1042,19 +999,20 @@ export function AgentBuilderWorkspace({
         </div>
       </div>
 
-      {validationError && (
-        <div className="agent-studio-alert" role="alert">
-          <span>{validationError}</span>
-          <button
-            type="button"
-            className="icon-btn"
-            onClick={() => setValidationError('')}
-            aria-label="Dismiss error"
-          >
-            <X size={13} strokeWidth={1.75} />
-          </button>
-        </div>
-      )}
+        {validationError && (
+          <div className="agent-studio-alert" role="alert">
+            <span>{validationError}</span>
+            <button
+              type="button"
+              className="icon-btn"
+              onClick={() => setValidationError('')}
+              aria-label="Dismiss error"
+            >
+              <X size={13} strokeWidth={1.75} />
+            </button>
+          </div>
+        )}
+      </div>
 
       {/* 3-Panel Body */}
       <div className="agent-studio-grid">
@@ -1323,76 +1281,6 @@ export function AgentBuilderWorkspace({
                   ]}
                   addLabel="Add Rule"
                 />
-
-                <div className="form-field">
-                  <label className="form-label">
-                    System Playbook File (.md)
-                  </label>
-                  <input
-                    ref={mdInputRef}
-                    type="file"
-                    accept=".md,text/markdown"
-                    onChange={(e) => {
-                      const file = e.target.files?.[0];
-                      if (file) processMarkdownFile(file);
-                    }}
-                    style={{ display: 'none' }}
-                  />
-                  {!mdFileName ? (
-                    <div
-                      className={`upload-zone ${isDraggingMd ? 'dragging' : ''}`}
-                      role="button"
-                      tabIndex={0}
-                      onClick={() => mdInputRef.current?.click()}
-                      onKeyDown={(e) => {
-                        if (e.key === 'Enter' || e.key === ' ') {
-                          e.preventDefault();
-                          mdInputRef.current?.click();
-                        }
-                      }}
-                      onDragOver={(e) => {
-                        e.preventDefault();
-                        setIsDraggingMd(true);
-                      }}
-                      onDragLeave={() => setIsDraggingMd(false)}
-                      onDrop={handleMdFileDrop}
-                    >
-                      <Upload size={17} strokeWidth={1.75} color="#71717a" />
-                      <p className="upload-zone-title">
-                        Attach Markdown instruction spec (.md)
-                      </p>
-                      <p className="upload-zone-subtitle">
-                        Optional system prompt or agent playbook
-                      </p>
-                    </div>
-                  ) : (
-                    <div className="uploaded-file-card">
-                      <div className="uploaded-file-meta">
-                        <FileText size={16} strokeWidth={1.75} />
-                        <div style={{ minWidth: 0 }}>
-                          <div className="uploaded-file-name">{mdFileName}</div>
-                          {mdFileSize !== undefined && (
-                            <div className="uploaded-file-size">
-                              {formatFileSize(mdFileSize)}
-                            </div>
-                          )}
-                        </div>
-                      </div>
-                      <button
-                        type="button"
-                        className="icon-btn"
-                        onClick={() => {
-                          setMdFileName(undefined);
-                          setMdFileSize(undefined);
-                          setMdContent(undefined);
-                        }}
-                        aria-label="Remove attached .md file"
-                      >
-                        <X size={14} strokeWidth={1.75} />
-                      </button>
-                    </div>
-                  )}
-                </div>
               </div>
             )}
 
@@ -2196,9 +2084,7 @@ export function AgentBuilderWorkspace({
               <span className="agent-preview-spec-value">
                 {knowledgeSources.length > 0
                   ? `${knowledgeSources.length} Source${knowledgeSources.length === 1 ? '' : 's'}`
-                  : mdFileName
-                    ? mdFileName
-                    : 'None added'}
+                  : 'None added'}
               </span>
             </div>
 

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { FileText, Plus } from 'lucide-react';
+import { Plus } from 'lucide-react';
 import type { Agent } from '../types';
 import { AgentAvatar } from './AgentAvatar';
 import { AgentBuilderWorkspace } from './AgentBuilderWorkspace';
@@ -68,12 +68,9 @@ export function AgentsView({
 
   const visibleAgents = normalizedQuery
     ? agents.filter((agent) =>
-        [
-          agent.name,
-          agent.description,
-          agent.category ?? '',
-          agent.mdFileName ?? '',
-        ].some((field) => field.toLowerCase().includes(normalizedQuery)),
+        [agent.name, agent.description, agent.category ?? ''].some((field) =>
+          field.toLowerCase().includes(normalizedQuery),
+        ),
       )
     : agents;
 
@@ -82,9 +79,6 @@ export function AgentsView({
       <div className="page-header">
         <div>
           <h1 className="page-title">Agents</h1>
-          <p className="page-subtitle">
-            Manage available agents, instructions, knowledge, and tools.
-          </p>
         </div>
 
         <div className="page-header-actions">
@@ -93,7 +87,7 @@ export function AgentsView({
               id="agents-search"
               value={searchQuery}
               onChange={setSearchQuery}
-              placeholder="Search agents by name, category, or file..."
+              placeholder="Search agents by name, category, or description..."
             />
           </div>
 
@@ -108,50 +102,48 @@ export function AgentsView({
         </div>
       </div>
 
-      <div className="list-card">
-        {visibleAgents.length === 0 ? (
+      {visibleAgents.length === 0 ? (
+        <div className="list-card">
           <div className="empty-state">
             {agents.length === 0
               ? 'No agents created yet.'
               : 'No matching agents found.'}
           </div>
-        ) : (
-          visibleAgents.map((agent, index) => {
-            const agentStatus = agent.status ?? 'published';
-            return (
-              <div key={agent.id} className="agent-row">
-                <div className="agent-row-main">
-                  <AgentAvatar
-                    name={agent.name}
-                    index={index}
-                    variant={agent.avatarVariant}
-                    avatarUrl={agent.avatarUrl}
-                  />
-                  <div className="agent-info">
-                    <div className="agent-name-line">
-                      <h2 className="agent-name">{agent.name}</h2>
-                      <span
-                        className={`agent-status-pill ${agentStatus === 'published' ? 'published' : 'draft'}`}
-                      >
-                        {agentStatus === 'published' ? 'Published' : 'Draft'}
-                      </span>
-                      {agent.category && (
-                        <span className="agent-category-chip">
-                          {agent.category}
-                        </span>
-                      )}
-                    </div>
-                    <p className="agent-description">{agent.description}</p>
-                  </div>
-                </div>
+        </div>
+      ) : (
+        <div className="agents-cards-grid">
+          {visibleAgents.map((agent, index) => {
+            const modelName = agent.modelConfig?.model ?? 'GPT-6';
+            const reasoning = agent.modelConfig?.reasoning ?? 'medium';
+            const knowledgeCount = agent.knowledgeSources?.length ?? 0;
+            const enabledTools = (agent.tools ?? []).filter((t) => t.enabled);
+            const visibility = agent.visibility ?? 'team';
+            const memory = agent.memory;
+            const memorySummary = memory?.sessionOnly
+              ? 'Session Only'
+              : memory?.rememberConversations === false
+                ? 'Off'
+                : `Enabled (${memory?.retentionDays === 'unlimited' ? 'Unlimited' : `${memory?.retentionDays ?? '30'}d`})`;
 
-                <div className="agent-row-right">
-                  {agent.mdFileName && (
-                    <div className="agent-file-chip" title={agent.mdFileName}>
-                      <FileText size={13} strokeWidth={1.75} />
-                      <span>{agent.mdFileName}</span>
+            return (
+              <article key={agent.id} className="surface-card agent-card">
+                <div className="agent-card-header">
+                  <div className="agent-card-identity">
+                    <AgentAvatar
+                      name={agent.name}
+                      index={index}
+                      variant={agent.avatarVariant}
+                      avatarUrl={agent.avatarUrl}
+                      size={40}
+                    />
+                    <div className="agent-card-title-wrap">
+                      <h2 className="agent-name">{agent.name}</h2>
+                      <span className="agent-card-category">
+                        {agent.category ?? 'General Copilot'}
+                      </span>
                     </div>
-                  )}
+                  </div>
+
                   <button
                     type="button"
                     className="btn btn-secondary btn-sm"
@@ -160,11 +152,67 @@ export function AgentsView({
                     Configure
                   </button>
                 </div>
-              </div>
+
+                <hr className="plan-divider" />
+
+                <div className="agent-card-specs">
+                  <div className="meta-item">
+                    <span className="meta-label">Model</span>
+                    <span className="meta-value">{modelName}</span>
+                  </div>
+                  <div className="meta-item">
+                    <span className="meta-label">Reasoning</span>
+                    <span className="meta-value agent-card-cap">
+                      {reasoning}
+                    </span>
+                  </div>
+                  <div className="meta-item">
+                    <span className="meta-label">Knowledge</span>
+                    <span className="meta-value">
+                      {knowledgeCount > 0
+                        ? `${knowledgeCount} Source${knowledgeCount === 1 ? '' : 's'}`
+                        : 'None'}
+                    </span>
+                  </div>
+                  <div className="meta-item">
+                    <span className="meta-label">Memory</span>
+                    <span className="meta-value">{memorySummary}</span>
+                  </div>
+                  <div className="meta-item">
+                    <span className="meta-label">Visibility</span>
+                    <span className="meta-value agent-card-cap">
+                      {visibility}
+                    </span>
+                  </div>
+                  <div className="meta-item">
+                    <span className="meta-label">Streaming</span>
+                    <span className="meta-value">
+                      {agent.modelConfig?.streaming === false ? 'Off' : 'On'}
+                    </span>
+                  </div>
+                </div>
+
+                <div className="agent-card-tools">
+                  <span className="meta-label">Tools</span>
+                  {enabledTools.length > 0 ? (
+                    <div className="agent-card-tools-list">
+                      {enabledTools.map((tool) => (
+                        <span key={tool.id} className="agent-name-tag">
+                          {tool.name}
+                        </span>
+                      ))}
+                    </div>
+                  ) : (
+                    <span className="agent-card-empty-tools">
+                      No tools enabled
+                    </span>
+                  )}
+                </div>
+              </article>
             );
-          })
-        )}
-      </div>
+          })}
+        </div>
+      )}
     </section>
   );
 }

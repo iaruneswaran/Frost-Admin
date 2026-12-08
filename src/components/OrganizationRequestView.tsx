@@ -68,9 +68,6 @@ export function OrganizationRequestView({
       <div className="page-header">
         <div>
           <h1 className="page-title">Organization Request</h1>
-          <p className="page-subtitle">
-            Review incoming organization onboarding requests and approve or reject access.
-          </p>
         </div>
 
         <div className="page-header-actions">

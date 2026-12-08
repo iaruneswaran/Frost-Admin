@@ -109,6 +109,26 @@ function FilledBuildingIcon() {
   );
 }
 
+function FilledUserCheckIcon() {
+  return (
+    <svg
+      width="17"
+      height="17"
+      viewBox="0 0 20 20"
+      fill="currentColor"
+      aria-hidden="true"
+      className="nav-icon"
+    >
+      <path d="M8.5 9.5a3.25 3.25 0 1 0 0-6.5 3.25 3.25 0 0 0 0 6.5Zm-6 5.75c0-2.45 2.5-4.25 6-4.25s6 1.8 6 4.25v1a.75.75 0 0 1-.75.75H3.25a.75.75 0 0 1-.75-.75v-1Z" />
+      <path
+        fillRule="evenodd"
+        clipRule="evenodd"
+        d="M17.53 7.47a.75.75 0 0 1 0 1.06l-2.75 2.75a.75.75 0 0 1-1.06 0l-1.25-1.25a.75.75 0 1 1 1.06-1.06l.72.72 2.22-2.22a.75.75 0 0 1 1.06 0Z"
+      />
+    </svg>
+  );
+}
+
 function FilledMessageIcon() {
   return (
     <svg
@@ -169,6 +189,11 @@ const ADMIN_MENU_ITEMS: Array<{
     key: 'organizations',
     label: 'Organizations',
     renderIcon: () => <FilledBuildingIcon />,
+  },
+  {
+    key: 'active-members',
+    label: 'Active Members',
+    renderIcon: () => <FilledUserCheckIcon />,
   },
 ];
 

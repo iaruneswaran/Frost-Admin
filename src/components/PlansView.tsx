@@ -12,18 +12,55 @@ interface PlansViewProps {
   onUpdatePlan: (plan: Plan) => void;
 }
 
+const DEFAULT_PLAN_TIERS: Record<
+  string,
+  { yearlyPrice: string; tokens: string; yearlyTokens: string }
+> = {
+  'plan-basic': {
+    yearlyPrice: '₹39,990',
+    tokens: '50,000',
+    yearlyTokens: '600,000',
+  },
+  'plan-premium': {
+    yearlyPrice: '₹1,24,990',
+    tokens: '250,000',
+    yearlyTokens: '3,000,000',
+  },
+  'plan-enterprise': {
+    yearlyPrice: '₹3,29,990',
+    tokens: '1,000,000',
+    yearlyTokens: '12,000,000',
+  },
+};
+
+function resolvePlanTier(plan: Plan) {
+  const defaults = DEFAULT_PLAN_TIERS[plan.id];
+  return {
+    yearlyPrice: plan.yearlyPrice ?? defaults?.yearlyPrice ?? plan.price,
+    tokens: plan.tokens ?? defaults?.tokens ?? '50,000',
+    yearlyTokens:
+      plan.yearlyTokens ?? defaults?.yearlyTokens ?? plan.tokens ?? '600,000',
+  };
+}
+
 export function PlansView({
   plans,
   agents,
   onCreatePlan,
   onUpdatePlan,
 }: PlansViewProps) {
+  const [billingView, setBillingView] = useState<'monthly' | 'yearly'>(
+    'monthly',
+  );
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [editingPlanId, setEditingPlanId] = useState<string | null>(null);
 
   const [name, setName] = useState('');
   const [price, setPrice] = useState('');
+  const [yearlyPrice, setYearlyPrice] = useState('');
   const [billingCycle, setBillingCycle] = useState('per month');
+  const [tokens, setTokens] = useState('');
+  const [yearlyTokens, setYearlyTokens] = useState('');
   const [description, setDescription] = useState('');
   const [details, setDetails] = useState<string[]>(['', '']);
   const [selectedAgentIds, setSelectedAgentIds] = useState<string[]>([]);
@@ -36,7 +73,10 @@ export function PlansView({
     setEditingPlanId(null);
     setName('');
     setPrice('');
+    setYearlyPrice('');
     setBillingCycle('per month');
+    setTokens('');
+    setYearlyTokens('');
     setDescription('');
     setDetails(['', '']);
     setSelectedAgentIds([]);
@@ -46,10 +86,14 @@ export function PlansView({
   };
 
   const openEditDrawer = (plan: Plan) => {
+    const resolved = resolvePlanTier(plan);
     setEditingPlanId(plan.id);
     setName(plan.name);
     setPrice(plan.price);
+    setYearlyPrice(resolved.yearlyPrice);
     setBillingCycle(plan.billingCycle);
+    setTokens(resolved.tokens);
+    setYearlyTokens(resolved.yearlyTokens);
     setDescription(plan.description);
     setDetails(plan.details.length > 0 ? [...plan.details] : ['']);
     setSelectedAgentIds([...plan.agentIds]);
@@ -113,7 +157,10 @@ export function PlansView({
     const payload: Omit<Plan, 'id'> = {
       name: trimmedName,
       price: trimmedPrice,
+      yearlyPrice: yearlyPrice.trim() || undefined,
       billingCycle: trimmedCycle,
+      tokens: tokens.trim() || undefined,
+      yearlyTokens: yearlyTokens.trim() || undefined,
       description: trimmedDescription,
       details: cleanedDetails,
       agentIds: selectedAgentIds,
@@ -133,11 +180,33 @@ export function PlansView({
       <div className="page-header">
         <div>
           <h1 className="page-title">Plans</h1>
-          <p className="page-subtitle">
-            Manage plan tiers, pricing, details, and included agents.
-          </p>
         </div>
         <div className="page-header-actions">
+          <div
+            className="segmented-tabs"
+            role="tablist"
+            aria-label="Billing interval"
+          >
+            <button
+              type="button"
+              role="tab"
+              aria-selected={billingView === 'monthly'}
+              className={`segmented-tab ${billingView === 'monthly' ? 'active' : ''}`}
+              onClick={() => setBillingView('monthly')}
+            >
+              Monthly
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={billingView === 'yearly'}
+              className={`segmented-tab ${billingView === 'yearly' ? 'active' : ''}`}
+              onClick={() => setBillingView('yearly')}
+            >
+              Yearly
+            </button>
+          </div>
+
           <button
             type="button"
             className="btn btn-primary"
@@ -154,6 +223,13 @@ export function PlansView({
           const includedAgents = plan.agentIds
             .map((id) => agentById.get(id))
             .filter((agent): agent is Agent => Boolean(agent));
+          const resolved = resolvePlanTier(plan);
+          const displayPrice =
+            billingView === 'yearly' ? resolved.yearlyPrice : plan.price;
+          const displayCycle =
+            billingView === 'yearly' ? 'per year' : plan.billingCycle;
+          const displayTokens =
+            billingView === 'yearly' ? resolved.yearlyTokens : resolved.tokens;
 
           return (
             <article key={plan.id} className="plan-card">
@@ -161,8 +237,8 @@ export function PlansView({
                 <div>
                   <h2 className="plan-name">{plan.name}</h2>
                   <div className="plan-pricing">
-                    <span className="plan-price">{plan.price}</span>
-                    <span className="plan-cycle">{plan.billingCycle}</span>
+                    <span className="plan-price">{displayPrice}</span>
+                    <span className="plan-cycle">{displayCycle}</span>
                   </div>
                 </div>
                 <button
@@ -176,6 +252,14 @@ export function PlansView({
               </div>
 
               <p className="plan-description">{plan.description}</p>
+
+              <div className="plan-tokens-box">
+                <span className="plan-tokens-label">Tokens Included</span>
+                <span className="plan-tokens-value">
+                  {displayTokens} tokens{' '}
+                  {billingView === 'yearly' ? '/ year' : '/ month'}
+                </span>
+              </div>
 
               <hr className="plan-divider" />
 
@@ -267,7 +351,7 @@ export function PlansView({
           <div className="form-row-2">
             <div className="form-field">
               <label className="form-label" htmlFor="plan-price">
-                Pricing
+                Monthly Pricing
               </label>
               <input
                 id="plan-price"
@@ -280,18 +364,62 @@ export function PlansView({
             </div>
 
             <div className="form-field">
-              <label className="form-label" htmlFor="plan-cycle">
-                Billing cycle
+              <label className="form-label" htmlFor="plan-yearly-price">
+                Yearly Pricing
               </label>
               <input
-                id="plan-cycle"
+                id="plan-yearly-price"
                 type="text"
                 className="form-input"
-                value={billingCycle}
-                onChange={(e) => setBillingCycle(e.target.value)}
-                placeholder="per month"
+                value={yearlyPrice}
+                onChange={(e) => setYearlyPrice(e.target.value)}
+                placeholder="₹79,990"
               />
             </div>
+          </div>
+
+          <div className="form-row-2">
+            <div className="form-field">
+              <label className="form-label" htmlFor="plan-tokens">
+                Monthly Tokens
+              </label>
+              <input
+                id="plan-tokens"
+                type="text"
+                className="form-input"
+                value={tokens}
+                onChange={(e) => setTokens(e.target.value)}
+                placeholder="50,000"
+              />
+            </div>
+
+            <div className="form-field">
+              <label className="form-label" htmlFor="plan-yearly-tokens">
+                Yearly Tokens
+              </label>
+              <input
+                id="plan-yearly-tokens"
+                type="text"
+                className="form-input"
+                value={yearlyTokens}
+                onChange={(e) => setYearlyTokens(e.target.value)}
+                placeholder="6,00,000"
+              />
+            </div>
+          </div>
+
+          <div className="form-field">
+            <label className="form-label" htmlFor="plan-cycle">
+              Billing cycle
+            </label>
+            <input
+              id="plan-cycle"
+              type="text"
+              className="form-input"
+              value={billingCycle}
+              onChange={(e) => setBillingCycle(e.target.value)}
+              placeholder="per month"
+            />
           </div>
 
           <div className="form-field">

@@ -4,6 +4,7 @@ import type { Organization } from '../types';
 import { FilterSelect } from './FilterSelect';
 import { PdfFileIcon } from './PdfFileIcon';
 import { SearchInput } from './SearchInput';
+import { TokenUsageChartCard } from './TokenUsageChartCard';
 
 interface OrganizationsViewProps {
   organizations: Organization[];
@@ -19,6 +20,9 @@ export function OrganizationsView({
   const [planFilter, setPlanFilter] = useState('all');
 
   const [userSearch, setUserSearch] = useState('');
+  const [activeOrgTab, setActiveOrgTab] = useState<
+    'users' | 'knowledge-packs' | 'library' | 'saved-items'
+  >('users');
   const [activeUserTab, setActiveUserTab] = useState<
     'knowledge-packs' | 'library' | 'saved-items'
   >('knowledge-packs');
@@ -51,8 +55,8 @@ export function OrganizationsView({
         <div className="org-detail-stack">
           <div className="detail-section">
             <h2 className="detail-section-title">Account Details</h2>
-            <div className="surface-card detail-card-pad">
-              <div className="user-details-grid">
+            <div className="surface-card detail-card-pad account-details-card">
+              <div className="account-details-fields-grid">
                 <div className="meta-item">
                   <span className="meta-label">Full name</span>
                   <span className="meta-value">{selectedUser.name}</span>
@@ -73,13 +77,18 @@ export function OrganizationsView({
                   <span className="meta-label">Plan</span>
                   <span className="meta-value">{selectedOrg.planName}</span>
                 </div>
-                <div className="meta-item user-tokens-box">
-                  <span className="meta-label">Used tokens</span>
-                  <span className="meta-value user-tokens-value">
-                    {selectedUser.usedTokens}
-                  </span>
+                <div className="meta-item">
+                  <span className="meta-label">Last Active</span>
+                  <span className="meta-value">{selectedUser.lastActive}</span>
                 </div>
               </div>
+
+              <div className="account-details-divider" aria-hidden="true" />
+
+              <TokenUsageChartCard
+                usedTokens={selectedUser.usedTokens}
+                userId={selectedUser.id}
+              />
             </div>
           </div>
 
@@ -218,16 +227,35 @@ export function OrganizationsView({
     );
   }
 
-  // Level 2: Organization Users Page
+  // Level 2: Organization Account Details & Tabs (Users, Knowledge packs, Library, Saved items)
   if (selectedOrg) {
     const normalizedUserQuery = userSearch.trim().toLowerCase();
     const visibleUsers = normalizedUserQuery
       ? selectedOrg.users.filter((user) =>
-        [user.name, user.role, user.email, user.location].some((field) =>
-          field.toLowerCase().includes(normalizedUserQuery),
-        ),
-      )
+          [user.name, user.role, user.email, user.location].some((field) =>
+            field.toLowerCase().includes(normalizedUserQuery),
+          ),
+        )
       : selectedOrg.users;
+
+    const orgPacks = selectedOrg.users.flatMap((user) =>
+      user.purchasedPacks.map((pack) => ({
+        ...pack,
+        memberName: user.name,
+      })),
+    );
+    const orgLibraryItems = selectedOrg.users.flatMap((user) =>
+      user.libraryItems.map((item) => ({
+        ...item,
+        memberName: user.name,
+      })),
+    );
+    const orgSavedItems = selectedOrg.users.flatMap((user) =>
+      user.savedItems.map((item) => ({
+        ...item,
+        memberName: user.name,
+      })),
+    );
 
     return (
       <section>
@@ -247,64 +275,276 @@ export function OrganizationsView({
             </button>
             <h1 className="page-title">{selectedOrg.name}</h1>
           </div>
+        </div>
 
-          <div className="page-header-actions">
-            <div className="header-search">
-              <SearchInput
-                id="org-users-search"
-                value={userSearch}
-                onChange={setUserSearch}
-                placeholder="Search users by name, role, email..."
+        <div className="org-detail-stack">
+          <div className="detail-section">
+            <h2 className="detail-section-title">Account Details</h2>
+            <div className="surface-card detail-card-pad account-details-card">
+              <div className="account-details-fields-grid">
+                <div className="meta-item">
+                  <span className="meta-label">Organization</span>
+                  <span className="meta-value">{selectedOrg.name}</span>
+                </div>
+                <div className="meta-item">
+                  <span className="meta-label">Industry</span>
+                  <span className="meta-value">{selectedOrg.industry}</span>
+                </div>
+                <div className="meta-item">
+                  <span className="meta-label">Plan</span>
+                  <span className="meta-value">{selectedOrg.planName}</span>
+                </div>
+                <div className="meta-item">
+                  <span className="meta-label">Employees</span>
+                  <span className="meta-value">
+                    {selectedOrg.employeesCount} employees
+                  </span>
+                </div>
+                <div className="meta-item">
+                  <span className="meta-label">Country</span>
+                  <span className="meta-value">{selectedOrg.country}</span>
+                </div>
+                <div className="meta-item">
+                  <span className="meta-label">Created</span>
+                  <span className="meta-value">{selectedOrg.createdAt}</span>
+                </div>
+              </div>
+
+              <div className="account-details-divider" aria-hidden="true" />
+
+              <TokenUsageChartCard
+                usedTokens={selectedOrg.creditsUsed}
+                userId={selectedOrg.id}
+                totalLabel="Available Credits"
+                totalValue={selectedOrg.availableCredits}
+                periodLabel="Credits Used"
               />
             </div>
           </div>
-        </div>
 
-        <div className="list-card">
-          {visibleUsers.length === 0 ? (
-            <div className="empty-state">No matching users found.</div>
-          ) : (
-            visibleUsers.map((user) => (
-              <button
-                key={user.id}
-                type="button"
-                className="list-row clickable-row"
-                onClick={() => {
-                  setSelectedUserId(user.id);
-                  setActiveUserTab('knowledge-packs');
-                }}
+          <div className="detail-section">
+            <div className="user-section-tabs-row">
+              <div
+                className="segmented-tabs"
+                role="tablist"
+                aria-label="Organization sections"
               >
-                <div className="request-info">
-                  <div className="request-top">
-                    <span className="request-name">{user.name}</span>
-                    <span className="request-role">{user.role}</span>
-                  </div>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={activeOrgTab === 'users'}
+                  className={`segmented-tab ${
+                    activeOrgTab === 'users' ? 'active' : ''
+                  }`}
+                  onClick={() => setActiveOrgTab('users')}
+                >
+                  Users
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={activeOrgTab === 'knowledge-packs'}
+                  className={`segmented-tab ${
+                    activeOrgTab === 'knowledge-packs' ? 'active' : ''
+                  }`}
+                  onClick={() => setActiveOrgTab('knowledge-packs')}
+                >
+                  Knowledge packs
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={activeOrgTab === 'library'}
+                  className={`segmented-tab ${
+                    activeOrgTab === 'library' ? 'active' : ''
+                  }`}
+                  onClick={() => setActiveOrgTab('library')}
+                >
+                  Library
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={activeOrgTab === 'saved-items'}
+                  className={`segmented-tab ${
+                    activeOrgTab === 'saved-items' ? 'active' : ''
+                  }`}
+                  onClick={() => setActiveOrgTab('saved-items')}
+                >
+                  Saved items
+                </button>
+              </div>
 
-                  <div className="request-meta-grid">
-                    <div className="meta-item">
-                      <span className="meta-label">Email</span>
-                      <span className="meta-value">{user.email}</span>
-                    </div>
-                    <div className="meta-item">
-                      <span className="meta-label">Account created</span>
-                      <span className="meta-value">{user.accountCreated}</span>
-                    </div>
-                    <div className="meta-item">
-                      <span className="meta-label">Knowledge packs</span>
-                      <span className="meta-value">
-                        {user.purchasedPacks.length} purchased
+              {activeOrgTab === 'users' && (
+                <div className="header-search">
+                  <SearchInput
+                    id="org-users-search"
+                    value={userSearch}
+                    onChange={setUserSearch}
+                    placeholder="Search users by name, role, email..."
+                  />
+                </div>
+              )}
+            </div>
+
+            {activeOrgTab === 'users' && (
+              <div className="list-card">
+                {visibleUsers.length === 0 ? (
+                  <div className="empty-state">No matching users found.</div>
+                ) : (
+                  visibleUsers.map((user) => (
+                    <button
+                      key={user.id}
+                      type="button"
+                      className="list-row clickable-row"
+                      onClick={() => {
+                        setSelectedUserId(user.id);
+                        setActiveUserTab('knowledge-packs');
+                      }}
+                    >
+                      <div className="request-info">
+                        <div className="org-orguser-grid">
+                          <div className="member-header-stack">
+                            <span className="request-name">{user.name}</span>
+                            <span className="request-role">{user.role}</span>
+                          </div>
+
+                          <div className="meta-item">
+                            <span className="meta-label">Email</span>
+                            <span className="meta-value">{user.email}</span>
+                          </div>
+                          <div className="meta-item">
+                            <span className="meta-label">Last active</span>
+                            <span className="meta-value">
+                              {user.lastActive}
+                            </span>
+                          </div>
+                          <div className="meta-item">
+                            <span className="meta-label">Used tokens</span>
+                            <span className="meta-value">
+                              {user.usedTokens}
+                            </span>
+                          </div>
+                          <div className="meta-item">
+                            <span className="meta-label">Knowledge packs</span>
+                            <span className="meta-value">
+                              {user.purchasedPacks.length} purchased
+                            </span>
+                          </div>
+                        </div>
+                      </div>
+
+                      <span className="row-chevron-action">
+                        <span>View details</span>
+                        <ChevronRight size={15} strokeWidth={1.75} />
+                      </span>
+                    </button>
+                  ))
+                )}
+              </div>
+            )}
+
+            {activeOrgTab === 'knowledge-packs' && (
+              <div className="list-card">
+                {orgPacks.length === 0 ? (
+                  <div className="empty-state">
+                    No knowledge packs purchased in this organization yet.
+                  </div>
+                ) : (
+                  orgPacks.map((pack, idx) => (
+                    <div
+                      key={`${pack.id}-${pack.memberName}-${idx}`}
+                      className="list-row pack-row"
+                    >
+                      <div className="pack-left">
+                        <PdfFileIcon />
+                        <div className="pack-info">
+                          <span className="pack-title">{pack.title}</span>
+                          <span className="pack-description">
+                            {pack.description}
+                          </span>
+                        </div>
+                      </div>
+                      <span className="pack-pages">
+                        {pack.memberName} · {pack.pages} pages
                       </span>
                     </div>
-                  </div>
-                </div>
+                  ))
+                )}
+              </div>
+            )}
 
-                <span className="row-chevron-action">
-                  <span>View details</span>
-                  <ChevronRight size={15} strokeWidth={1.75} />
-                </span>
-              </button>
-            ))
-          )}
+            {activeOrgTab === 'library' && (
+              <div className="list-card">
+                {orgLibraryItems.length === 0 ? (
+                  <div className="empty-state">
+                    No library PDFs generated in this organization yet.
+                  </div>
+                ) : (
+                  orgLibraryItems.map((item, idx) => (
+                    <div
+                      key={`${item.id}-${item.memberName}-${idx}`}
+                      className="list-row pack-row"
+                    >
+                      <div className="pack-left">
+                        <PdfFileIcon />
+                        <div className="pack-info">
+                          <span className="pack-title">{item.title}</span>
+                          <span className="pack-description">
+                            {item.category} | {item.pages} pages |{' '}
+                            {item.memberName}
+                          </span>
+                        </div>
+                      </div>
+                      <div className="meta-item library-generated">
+                        <span className="meta-label">Generated</span>
+                        <span className="meta-value">{item.generatedAt}</span>
+                      </div>
+                    </div>
+                  ))
+                )}
+              </div>
+            )}
+
+            {activeOrgTab === 'saved-items' && (
+              <div className="list-card">
+                {orgSavedItems.length === 0 ? (
+                  <div className="empty-state">
+                    No saved items in this organization yet.
+                  </div>
+                ) : (
+                  orgSavedItems.map((item, idx) => (
+                    <div
+                      key={`${item.id}-${item.memberName}-${idx}`}
+                      className="list-row pack-row"
+                    >
+                      <div className="pack-left">
+                        <span
+                          className="saved-bookmark-icon"
+                          aria-hidden="true"
+                        >
+                          <Bookmark
+                            size={16}
+                            strokeWidth={1.75}
+                            fill="currentColor"
+                          />
+                        </span>
+                        <div className="pack-info">
+                          <span className="pack-title">{item.title}</span>
+                          <span className="pack-description">
+                            {item.description}
+                          </span>
+                        </div>
+                      </div>
+                      <span className="pack-pages">
+                        {item.memberName} · {item.savedAt}
+                      </span>
+                    </div>
+                  ))
+                )}
+              </div>
+            )}
+          </div>
         </div>
       </section>
     );
@@ -330,9 +570,6 @@ export function OrganizationsView({
       <div className="page-header">
         <div>
           <h1 className="page-title">Organizations</h1>
-          <p className="page-subtitle">
-            Browse organizations, inspect member accounts, and review activity.
-          </p>
         </div>
 
         <div className="page-header-actions">
@@ -372,15 +609,18 @@ export function OrganizationsView({
               onClick={() => {
                 setSelectedOrgId(org.id);
                 setSelectedUserId(null);
+                setActiveOrgTab('users');
                 setUserSearch('');
               }}
             >
               <div className="request-info">
-                <div className="request-top">
-                  <span className="request-name">{org.name}</span>
-                </div>
-
                 <div className="org-meta-grid">
+                  <div className="meta-item">
+                    <span className="meta-label">Organization</span>
+                    <span className="meta-value organization-request-name">
+                      {org.name}
+                    </span>
+                  </div>
                   <div className="meta-item">
                     <span className="meta-label">Plan</span>
                     <span className="meta-value">{org.planName}</span>
@@ -423,7 +663,7 @@ export function OrganizationsView({
               </div>
 
               <span className="row-chevron-action">
-                <span>View users</span>
+                <span>View details</span>
                 <ChevronRight size={15} strokeWidth={1.75} />
               </span>
             </button>

@@ -10,8 +10,6 @@ import {
   ChevronDown,
   ChevronLeft,
   ChevronRight,
-  Copy,
-  ExternalLink,
   Loader2,
   Mail,
   Plus,
@@ -57,7 +55,6 @@ export function GrowthCoachesView({
   coaches,
   onCreateCoach,
   onUpdateCoach,
-  onOpenResetPassword,
 }: GrowthCoachesViewProps) {
   const [isWizardOpen, setIsWizardOpen] = useState(false);
   const [selectedCoachId, setSelectedCoachId] = useState<string | null>(null);
@@ -78,7 +75,6 @@ export function GrowthCoachesView({
     'active' | 'deactivated' | null
   >(null);
   const [loadingAction, setLoadingAction] = useState<LoadingAction>(null);
-  const [copiedCoachId, setCopiedCoachId] = useState<string | null>(null);
   const [expandedCoachId, setExpandedCoachId] = useState<string | null>(null);
 
   const toggleCoachExpanded = (coachId: string) => {
@@ -298,7 +294,6 @@ export function GrowthCoachesView({
     actionTimerRef.current = window.setTimeout(() => {
       actionTimerRef.current = null;
       onCreateCoach(payload);
-      setCopiedCoachId(null);
       setLoadingAction(null);
       closeWizard();
     }, 650);
@@ -385,25 +380,6 @@ export function GrowthCoachesView({
     }
   };
 
-  const buildResetUrl = (coachEmail: string, token: string): string => {
-    const params = new URLSearchParams({ token, email: coachEmail });
-    return `${window.location.origin}/coach-reset-password?${params.toString()}`;
-  };
-
-  const handleCopyResetLink = async (coach: GrowthCoach) => {
-    if (!coach.email || !coach.passwordResetToken) return;
-    const url = buildResetUrl(coach.email, coach.passwordResetToken);
-    try {
-      await navigator.clipboard.writeText(url);
-      setCopiedCoachId(coach.id);
-      window.setTimeout(() => {
-        setCopiedCoachId((prev) => (prev === coach.id ? null : prev));
-      }, 2200);
-    } catch {
-      // Ignore clipboard permission errors.
-    }
-  };
-
   if (isWizardOpen) {
     return (
       <section>
@@ -423,11 +399,6 @@ export function GrowthCoachesView({
                 {isCreateMode ? 'Create Growth Coach' : selectedCoach.name}
               </h1>
             </div>
-            <p className="page-subtitle coach-wizard-subtitle">
-              {isCreateMode
-                ? 'Onboard a new growth coach in two quick steps.'
-                : 'Update coach profile details, fit criteria, expertise, and email.'}
-            </p>
           </div>
         </div>
 
@@ -720,48 +691,12 @@ export function GrowthCoachesView({
                                 <>
                                   <Mail size={13} strokeWidth={1.85} />
                                   {selectedCoach.passwordSetupStatus ===
-                                  'pending'
+                                    'pending'
                                     ? 'Resend Password Reset'
                                     : 'Send Password Reset'}
                                 </>
                               )}
                             </button>
-                            {selectedCoach.passwordSetupStatus === 'pending' &&
-                              selectedCoach.email &&
-                              selectedCoach.passwordResetToken &&
-                              onOpenResetPassword && (
-                                <button
-                                  type="button"
-                                  className="btn btn-secondary btn-sm"
-                                  disabled={loadingAction !== null}
-                                  onClick={() =>
-                                    onOpenResetPassword(
-                                      selectedCoach.email ?? '',
-                                      selectedCoach.passwordResetToken ?? '',
-                                    )
-                                  }
-                                >
-                                  <ExternalLink size={13} strokeWidth={1.85} />
-                                  Open Reset Link
-                                </button>
-                              )}
-                            {selectedCoach.passwordSetupStatus === 'pending' &&
-                              selectedCoach.email &&
-                              selectedCoach.passwordResetToken && (
-                                <button
-                                  type="button"
-                                  className="btn btn-secondary btn-sm"
-                                  disabled={loadingAction !== null}
-                                  onClick={() =>
-                                    handleCopyResetLink(selectedCoach)
-                                  }
-                                >
-                                  <Copy size={13} strokeWidth={1.75} />
-                                  {copiedCoachId === selectedCoach.id
-                                    ? 'Copied!'
-                                    : 'Copy Link'}
-                                </button>
-                              )}
                           </div>
                         </div>
                       </div>
@@ -972,14 +907,14 @@ export function GrowthCoachesView({
 
   const visibleCoaches = normalizedQuery
     ? coaches.filter((coach) =>
-        [
-          coach.name,
-          coach.email ?? '',
-          coach.title,
-          coach.affiliation,
-          coach.about,
-        ].some((field) => field.toLowerCase().includes(normalizedQuery)),
-      )
+      [
+        coach.name,
+        coach.email ?? '',
+        coach.title,
+        coach.affiliation,
+        coach.about,
+      ].some((field) => field.toLowerCase().includes(normalizedQuery)),
+    )
     : coaches;
 
   return (
@@ -987,9 +922,6 @@ export function GrowthCoachesView({
       <div className="page-header">
         <div>
           <h1 className="page-title">Growth Coaches</h1>
-          <p className="page-subtitle">
-            Browse active growth coaches or add a new coach profile.
-          </p>
         </div>
 
         <div className="page-header-actions">
@@ -1102,34 +1034,34 @@ export function GrowthCoachesView({
 
                     {(coach.goodFitWhen.length > 0 ||
                       coach.expertise.length > 0) && (
-                      <div className="coach-expanded-meta-grid">
-                        {coach.goodFitWhen.length > 0 && (
-                          <div className="coach-expanded-block">
-                            <span className="meta-label">A good fit when</span>
-                            <div className="coach-expertise-tags">
-                              {coach.goodFitWhen.map((item) => (
-                                <span key={item} className="agent-name-tag">
-                                  {item}
-                                </span>
-                              ))}
+                        <div className="coach-expanded-meta-grid">
+                          {coach.goodFitWhen.length > 0 && (
+                            <div className="coach-expanded-block">
+                              <span className="meta-label">A good fit when</span>
+                              <div className="coach-expertise-tags">
+                                {coach.goodFitWhen.map((item) => (
+                                  <span key={item} className="agent-name-tag">
+                                    {item}
+                                  </span>
+                                ))}
+                              </div>
                             </div>
-                          </div>
-                        )}
+                          )}
 
-                        {coach.expertise.length > 0 && (
-                          <div className="coach-expanded-block">
-                            <span className="meta-label">Expertise</span>
-                            <div className="coach-expertise-tags">
-                              {coach.expertise.map((item) => (
-                                <span key={item} className="agent-name-tag">
-                                  {item}
-                                </span>
-                              ))}
+                          {coach.expertise.length > 0 && (
+                            <div className="coach-expanded-block">
+                              <span className="meta-label">Expertise</span>
+                              <div className="coach-expertise-tags">
+                                {coach.expertise.map((item) => (
+                                  <span key={item} className="agent-name-tag">
+                                    {item}
+                                  </span>
+                                ))}
+                              </div>
                             </div>
-                          </div>
-                        )}
-                      </div>
-                    )}
+                          )}
+                        </div>
+                      )}
                   </div>
                 )}
               </article>

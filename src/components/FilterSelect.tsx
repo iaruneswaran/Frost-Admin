@@ -11,6 +11,7 @@ interface FilterSelectProps {
   value: string;
   options: SelectOption[];
   onChange: (value: string) => void;
+  className?: string;
 }
 
 export function FilterSelect({
@@ -18,6 +19,7 @@ export function FilterSelect({
   value,
   options,
   onChange,
+  className,
 }: FilterSelectProps) {
   const [open, setOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement | null>(null);
@@ -49,7 +51,10 @@ export function FilterSelect({
   }, [open]);
 
   return (
-    <div ref={rootRef} className="select-menu">
+    <div
+      ref={rootRef}
+      className={`select-menu ${className ? className : ''}`.trim()}
+    >
       <button
         type="button"
         className={`select-trigger ${open ? 'open' : ''}`}

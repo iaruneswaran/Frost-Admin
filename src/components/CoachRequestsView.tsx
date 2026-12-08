@@ -541,10 +541,6 @@ export function CoachRequestsView({
       <div className="page-header">
         <div>
           <h1 className="page-title">Requests</h1>
-          <p className="page-subtitle">
-            Incoming messages from workspace members in Frost Atlas V2. Select a
-            request to view project details.
-          </p>
         </div>
 
         <div className="page-header-actions">

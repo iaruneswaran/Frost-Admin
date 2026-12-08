@@ -152,7 +152,7 @@ export const INITIAL_AGENTS: Agent[] = [
       {
         id: 'ks-1',
         type: 'files',
-        name: 'market-entry-analyst.md',
+        name: 'South Asia Market Entry Playbook.pdf',
         detail: 'System playbook & evaluation framework',
         sizeLabel: '18.4 KB',
       },
@@ -199,7 +199,6 @@ export const INITIAL_AGENTS: Agent[] = [
       requireHumanApproval: false,
       auditLogging: true,
     },
-    mdFileName: 'market-entry-analyst.md',
   },
   {
     id: 'agent-2',
@@ -226,7 +225,7 @@ export const INITIAL_AGENTS: Agent[] = [
       {
         id: 'ks-2-1',
         type: 'files',
-        name: 'distribution-planner.md',
+        name: 'Territory Rollout Playbook.pdf',
         detail: 'Territory rollout playbook',
         sizeLabel: '14.2 KB',
       },
@@ -259,7 +258,6 @@ export const INITIAL_AGENTS: Agent[] = [
       requireHumanApproval: false,
       auditLogging: true,
     },
-    mdFileName: 'distribution-planner.md',
   },
   {
     id: 'agent-3',
@@ -270,7 +268,43 @@ export const INITIAL_AGENTS: Agent[] = [
     avatarVariant: 2,
     description:
       'Builds unit economics scenarios, cash runway forecasts, and pricing sensitivity tables.',
-    mdFileName: 'financial-modeler.md',
+    knowledgeSources: [
+      {
+        id: 'ks-3-1',
+        type: 'database',
+        name: 'Unit Economics Ledger',
+        detail: 'postgres://analytics-ro.internal:5432/finance',
+      },
+      {
+        id: 'ks-3-2',
+        type: 'files',
+        name: 'Series B Pricing Sensitivity.csv',
+        detail: 'Workspace spreadsheet',
+        sizeLabel: '42.0 KB',
+      },
+    ],
+    tools: [
+      {
+        id: 'github',
+        name: 'GitHub',
+        description: 'Inspect pricing calculator releases and data schemas.',
+        enabled: true,
+        scope: 'Read-only finance scripts',
+        rateLimit: '40 req/min',
+      },
+    ],
+    memory: {
+      rememberConversations: true,
+      rememberUserPreferences: true,
+      sessionOnly: false,
+      retentionDays: '90',
+    },
+    modelConfig: {
+      model: 'Claude Sonnet 4.6',
+      temperature: 0.2,
+      reasoning: 'high',
+      streaming: true,
+    },
   },
   {
     id: 'agent-4',
@@ -281,7 +315,36 @@ export const INITIAL_AGENTS: Agent[] = [
     avatarVariant: 3,
     description:
       'Synthesizes interview transcripts into recurring buyer objections and positioning recommendations.',
-    mdFileName: 'customer-discovery.md',
+    knowledgeSources: [
+      {
+        id: 'ks-4-1',
+        type: 'notion',
+        name: 'Buyer Interview Transcripts',
+        detail: 'Customer Ops Wiki / Interviews',
+      },
+    ],
+    tools: [
+      {
+        id: 'google-search',
+        name: 'Google Search',
+        description: 'Cross-check competitor positioning and reviews.',
+        enabled: true,
+        scope: 'Public buyer forums',
+        rateLimit: '30 req/min',
+      },
+    ],
+    memory: {
+      rememberConversations: true,
+      rememberUserPreferences: true,
+      sessionOnly: false,
+      retentionDays: '30',
+    },
+    modelConfig: {
+      model: 'Gemini 2.5 Pro',
+      temperature: 0.5,
+      reasoning: 'medium',
+      streaming: true,
+    },
   },
   {
     id: 'agent-5',
@@ -292,7 +355,44 @@ export const INITIAL_AGENTS: Agent[] = [
     avatarVariant: 4,
     description:
       'Compiles weekly board updates, expansion memos, and partner readiness checklists.',
-    mdFileName: 'executive-brief-writer.md',
+    knowledgeSources: [
+      {
+        id: 'ks-5-1',
+        type: 'google-drive',
+        name: 'Board Memo Templates',
+        detail: 'Executive Decks / Q4 Briefings',
+      },
+    ],
+    tools: [
+      {
+        id: 'email',
+        name: 'Email',
+        description: 'Draft executive digest memos for leadership sign-off.',
+        enabled: true,
+        scope: 'Executive distribution list',
+        rateLimit: '20 emails/hr',
+      },
+      {
+        id: 'slack',
+        name: 'Slack',
+        description: 'Share brief links to #leadership-updates.',
+        enabled: true,
+        scope: '#leadership-updates',
+        rateLimit: '15 msg/hr',
+      },
+    ],
+    memory: {
+      rememberConversations: false,
+      rememberUserPreferences: true,
+      sessionOnly: true,
+      retentionDays: '7',
+    },
+    modelConfig: {
+      model: 'GPT-5.4',
+      temperature: 0.3,
+      reasoning: 'low',
+      streaming: true,
+    },
   },
 ];
 
@@ -301,7 +401,10 @@ export const INITIAL_PLANS: Plan[] = [
     id: 'plan-basic',
     name: 'Basic',
     price: '₹3,999',
+    yearlyPrice: '₹39,990',
     billingCycle: 'per month',
+    tokens: '50,000',
+    yearlyTokens: '600,000',
     description:
       'For early-stage teams validating a single market with essential planning support.',
     details: [
@@ -315,7 +418,10 @@ export const INITIAL_PLANS: Plan[] = [
     id: 'plan-premium',
     name: 'Premium',
     price: '₹12,499',
+    yearlyPrice: '₹1,24,990',
     billingCycle: 'per month',
+    tokens: '250,000',
+    yearlyTokens: '3,000,000',
     description:
       'For growing companies coordinating launches, distribution, and financial planning.',
     details: [
@@ -329,7 +435,10 @@ export const INITIAL_PLANS: Plan[] = [
     id: 'plan-enterprise',
     name: 'Enterprise',
     price: '₹32,999',
+    yearlyPrice: '₹3,29,990',
     billingCycle: 'per month',
+    tokens: '1,000,000',
+    yearlyTokens: '12,000,000',
     description:
       'For multi-region organizations requiring full agent access and dedicated oversight.',
     details: [

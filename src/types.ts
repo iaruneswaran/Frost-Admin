@@ -10,7 +10,8 @@ export type MenuKey =
   | 'growth-coaches'
   | 'plans'
   | 'agents'
-  | 'organizations';
+  | 'organizations'
+  | 'active-members';
 
 export type RequestStatus = 'pending' | 'approved' | 'rejected';
 
@@ -125,7 +126,10 @@ export interface Plan {
   id: string;
   name: string;
   price: string;
+  yearlyPrice?: string;
   billingCycle: string;
+  tokens?: string;
+  yearlyTokens?: string;
   description: string;
   details: string[];
   agentIds: string[];

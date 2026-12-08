@@ -6,6 +6,7 @@ import { GrowthCoachesView } from './components/GrowthCoachesView';
 import { PlansView } from './components/PlansView';
 import { AgentsView } from './components/AgentsView';
 import { OrganizationsView } from './components/OrganizationsView';
+import { ActiveMembersView } from './components/ActiveMembersView';
 import { CoachRequestsView } from './components/CoachRequestsView';
 import { CoachResetPasswordView } from './components/CoachResetPasswordView';
 import { LoginView } from './components/LoginView';
@@ -122,6 +123,7 @@ export function App() {
   }));
   const [activeMenu, setActiveMenu] = useState<MenuKey>('organization-request');
   const [orgResetSignal, setOrgResetSignal] = useState(0);
+  const [activeMembersResetSignal, setActiveMembersResetSignal] = useState(0);
   const [coachResetSignal, setCoachResetSignal] = useState(0);
   const [agentsResetSignal, setAgentsResetSignal] = useState(0);
   const [selectedCoachProjectId, setSelectedCoachProjectId] = useState<
@@ -281,6 +283,9 @@ export function App() {
     setActiveMenu(menu);
     if (menu === 'organizations') {
       setOrgResetSignal((prev) => prev + 1);
+    }
+    if (menu === 'active-members') {
+      setActiveMembersResetSignal((prev) => prev + 1);
     }
     if (menu === 'growth-coaches') {
       setCoachResetSignal((prev) => prev + 1);
@@ -482,6 +487,13 @@ export function App() {
                 {activeMenu === 'organizations' && (
                   <OrganizationsView
                     key={orgResetSignal}
+                    organizations={INITIAL_ORGANIZATIONS}
+                  />
+                )}
+
+                {activeMenu === 'active-members' && (
+                  <ActiveMembersView
+                    key={activeMembersResetSignal}
                     organizations={INITIAL_ORGANIZATIONS}
                   />
                 )}
