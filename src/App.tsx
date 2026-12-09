@@ -129,9 +129,6 @@ export function App() {
   const [selectedCoachProjectId, setSelectedCoachProjectId] = useState<
     string | null
   >(null);
-  const [coachProjectStage, setCoachProjectStage] = useState<
-    'brief' | 'conversation'
-  >('brief');
   const [isProjectDetailsOpen, setIsProjectDetailsOpen] = useState(false);
   const [focusComposerSignal, setFocusComposerSignal] = useState(0);
   const [chatSessionVersions, setChatSessionVersions] = useState<
@@ -216,7 +213,6 @@ export function App() {
     }
     setSessions((prev) => ({ ...prev, [dashboardMode]: null }));
     setSelectedCoachProjectId(null);
-    setCoachProjectStage('brief');
     setIsProjectDetailsOpen(false);
     const nextPath = LOGIN_PATHS[dashboardMode];
     window.history.pushState(null, '', nextPath);
@@ -361,26 +357,7 @@ export function App() {
 
   const handleSelectCoachProject = (projectId: string | null) => {
     setSelectedCoachProjectId(projectId);
-    if (projectId === null) {
-      setCoachProjectStage('brief');
-      setIsProjectDetailsOpen(false);
-    } else if (selectedCoachProjectId === null) {
-      setCoachProjectStage('brief');
-      setIsProjectDetailsOpen(false);
-    } else {
-      setIsProjectDetailsOpen(coachProjectStage === 'conversation');
-    }
-  };
-
-  const handleStartCoachConversation = () => {
-    setCoachProjectStage('conversation');
-    setIsProjectDetailsOpen(true);
-    setFocusComposerSignal((prev) => prev + 1);
-  };
-
-  const handleViewCoachBrief = () => {
-    setCoachProjectStage('brief');
-    setIsProjectDetailsOpen(false);
+    setIsProjectDetailsOpen(projectId !== null);
   };
 
   const handleNewCoachChat = () => {
@@ -425,11 +402,7 @@ export function App() {
     title: item.projectTitle,
   }));
 
-  if (
-    dashboardMode === 'coach' &&
-    selectedCoachProjectId !== null &&
-    coachProjectStage === 'conversation'
-  ) {
+  if (dashboardMode === 'coach' && selectedCoachProjectId !== null) {
     return (
       <CoachRequestsView
         messages={INITIAL_COACH_MESSAGES}
@@ -439,8 +412,6 @@ export function App() {
         onSignOut={handleSignOut}
         selectedMessageId={selectedCoachProjectId}
         onSelectMessageId={handleSelectCoachProject}
-        coachStage="conversation"
-        onViewBrief={handleViewCoachBrief}
         isDetailsOpen={isProjectDetailsOpen}
         onDetailsOpenChange={setIsProjectDetailsOpen}
         focusComposerSignal={focusComposerSignal}
@@ -457,9 +428,7 @@ export function App() {
         activeMenu={activeMenu}
         onSelect={handleSelectMenu}
         coachProjects={coachSidebarProjects}
-        selectedCoachProjectId={
-          coachProjectStage === 'conversation' ? selectedCoachProjectId : null
-        }
+        selectedCoachProjectId={selectedCoachProjectId}
         onSelectCoachProject={handleSelectCoachProject}
         onAskAboutProject={() => setFocusComposerSignal((prev) => prev + 1)}
         onNewChat={handleNewCoachChat}
@@ -487,8 +456,6 @@ export function App() {
                 coachEmail={activeSession.email}
                 selectedMessageId={selectedCoachProjectId}
                 onSelectMessageId={handleSelectCoachProject}
-                coachStage={coachProjectStage}
-                onStartConversation={handleStartCoachConversation}
                 isDetailsOpen={isProjectDetailsOpen}
                 onDetailsOpenChange={setIsProjectDetailsOpen}
                 focusComposerSignal={focusComposerSignal}

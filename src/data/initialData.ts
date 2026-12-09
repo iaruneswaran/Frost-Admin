@@ -552,58 +552,13 @@ export const INITIAL_COACH_MESSAGES: CoachRequestMessage[] = [
     ],
     conversation: [
       {
-        id: 'conv-1-1',
+        id: 'conv-1-7',
         senderType: 'user',
         senderName: 'Elsita John',
         roleLabel: 'VP Market Expansion',
-        timestamp: 'Today, 11:18 AM',
-        content:
-          "Hi! We're shortlisting EV charging partners in Germany and France for our 2027 rollout, and I'm unsure whether to approach the largest nationwide networks first or start with regional operators.",
-      },
-      {
-        id: 'conv-1-2',
-        senderType: 'coach',
-        senderName: 'Growth Coach',
-        roleLabel: 'Growth Coach',
-        timestamp: 'Today, 11:24 AM',
-        content:
-          'Start with 2–3 strong regional operators rather than the biggest nationwide networks. In North Rhine-Westphalia and Île-de-France, regional players are much more open to co-branding and flexible SLA terms—whereas tier-1 networks typically require heavy minimum volume guarantees in year one.',
-      },
-      {
-        id: 'conv-1-3',
-        senderType: 'user',
-        senderName: 'Elsita John',
-        roleLabel: 'VP Market Expansion',
-        timestamp: 'Today, 11:30 AM',
-        content:
-          'That makes sense—our finance team is also worried about locking up capex too early. If we partner regionally, how do we make sure drivers can still charge on longer inter-city routes?',
-      },
-      {
-        id: 'conv-1-4',
-        senderType: 'coach',
-        senderName: 'Growth Coach',
-        roleLabel: 'Growth Coach',
-        timestamp: 'Today, 11:35 AM',
-        content:
-          'Make OCPI open roaming support a mandatory filter on your shortlist. Your regional partners can anchor depot and metro hubs on a revenue-share model, while OCPI roaming gives your drivers seamless highway coverage without extra upfront capex.',
-      },
-      {
-        id: 'conv-1-5',
-        senderType: 'user',
-        senderName: 'Elsita John',
-        roleLabel: 'VP Market Expansion',
-        timestamp: 'Today, 11:39 AM',
-        content:
-          'Got it. One more doubt—between Germany and France, which market is more realistic for a Q1 2027 launch without getting stuck in grid connection delays?',
-      },
-      {
-        id: 'conv-1-6',
-        senderType: 'coach',
-        senderName: 'Growth Coach',
-        roleLabel: 'Growth Coach',
         timestamp: 'Today, 11:42 AM',
         content:
-          'Launch Germany first via depot-adjacent partners that already have permitted grid capacity, and sequence France for Q3 2027 while municipal curb-side approvals clear. Drop your top 5 operator names here whenever you’re ready and we can score them together.',
+          'We are shortlisting EV charging partners in Germany and France for 2027. Shared our project context and Competitor Benchmark findings above — could we review the market entry plan and score the regional vs. Tier-1 approach together?',
       },
     ],
   },
@@ -688,31 +643,13 @@ export const INITIAL_COACH_MESSAGES: CoachRequestMessage[] = [
     ],
     conversation: [
       {
-        id: 'conv-2-1',
+        id: 'conv-2-7',
         senderType: 'user',
         senderName: 'Arjun Mehta',
         roleLabel: 'Head of Strategy',
-        timestamp: 'Today, 9:58 AM',
+        timestamp: 'Today, 10:15 AM',
         content:
-          'Summarize state-level EV two-wheeler subsidies in India versus import duty exemptions in Bangladesh and Sri Lanka.',
-      },
-      {
-        id: 'conv-2-2',
-        senderType: 'agent',
-        senderName: 'Market Entry Analyst',
-        roleLabel: 'Market Research Agent',
-        timestamp: 'Today, 9:59 AM',
-        content:
-          'Maharashtra, Tamil Nadu, and Gujarat offer the strongest demand incentives paired with local assembly rebates, while Bangladesh currently favors CKD assembly over CBU imports.',
-      },
-      {
-        id: 'conv-2-3',
-        senderType: 'agent',
-        senderName: 'Financial Modeler',
-        roleLabel: 'Unit Economics Agent',
-        timestamp: 'Today, 10:06 AM',
-        content:
-          'Modeled dealer payback periods across Tier-1 and Tier-2 Indian cities; breakeven improves by 4 months when battery swapping partners are co-located.',
+          'Planning electric two- and three-wheeler launch and dealer distribution across India, Bangladesh, and Sri Lanka. Looking for guidance on phased rollout and state incentive comparison.',
       },
     ],
   },
@@ -791,31 +728,13 @@ export const INITIAL_COACH_MESSAGES: CoachRequestMessage[] = [
     ],
     conversation: [
       {
-        id: 'conv-3-1',
+        id: 'conv-3-7',
         senderType: 'user',
         senderName: 'Elsita John',
         roleLabel: 'VP Market Expansion',
-        timestamp: 'Yesterday, 4:10 PM',
+        timestamp: 'Yesterday, 4:30 PM',
         content:
-          'At what green hydrogen price per kg does a 40-ton fuel cell truck reach parity with diesel on 600 km daily routes?',
-      },
-      {
-        id: 'conv-3-2',
-        senderType: 'agent',
-        senderName: 'Financial Modeler',
-        roleLabel: 'Unit Economics Agent',
-        timestamp: 'Yesterday, 4:11 PM',
-        content:
-          'Based on the Hydrogen TCO pack, parity is reached near $4.20/kg H2 when factoring in carbon toll exemptions and 35% capex grant coverage.',
-      },
-      {
-        id: 'conv-3-3',
-        senderType: 'agent',
-        senderName: 'Executive Brief Writer',
-        roleLabel: 'Briefing Agent',
-        timestamp: 'Yesterday, 4:22 PM',
-        content:
-          'Compiled a two-page financing comparison covering green corridor leasing, offtake guarantees, and OEM maintenance bundles.',
+          'Reviewing the 2030 cost gap between fuel cell and diesel heavy-duty freight trucks. Need help structuring clean-tech financing and partnership incentives.',
       },
     ],
   },
@@ -894,31 +813,13 @@ export const INITIAL_COACH_MESSAGES: CoachRequestMessage[] = [
     ],
     conversation: [
       {
-        id: 'conv-4-1',
+        id: 'conv-4-7',
         senderType: 'user',
         senderName: 'Nadia Chowdhury',
         roleLabel: 'Operations Director',
-        timestamp: 'Yesterday, 1:05 PM',
+        timestamp: 'Yesterday, 1:20 PM',
         content:
-          'Which solid-state cell suppliers have confirmed pilot production capacity for commercial fleet packs before 2028?',
-      },
-      {
-        id: 'conv-4-2',
-        senderType: 'agent',
-        senderName: 'Market Entry Analyst',
-        roleLabel: 'Market Research Agent',
-        timestamp: 'Yesterday, 1:06 PM',
-        content:
-          'Three tier-one suppliers have scheduled 1–2 GWh pilot lines between late 2026 and 2027, primarily targeting premium passenger and light commercial packs first.',
-      },
-      {
-        id: 'conv-4-3',
-        senderType: 'agent',
-        senderName: 'Channel & Partner Strategist',
-        roleLabel: 'Partnership Strategy Agent',
-        timestamp: 'Yesterday, 1:14 PM',
-        content:
-          'Outlined joint pack-assembly criteria including minimum annual volume commitments and regional warranty servicing obligations.',
+          'Evaluating pilot line timelines for the top five cell makers and comparing manufacturing localisation incentives. Would like a session on plant set-up readiness.',
       },
     ],
   },
@@ -997,31 +898,13 @@ export const INITIAL_COACH_MESSAGES: CoachRequestMessage[] = [
     ],
     conversation: [
       {
-        id: 'conv-5-1',
+        id: 'conv-5-7',
         senderType: 'user',
         senderName: 'Kiran Deshmukh',
         roleLabel: 'Chief of Staff',
         timestamp: 'Nov 30, 2026',
         content:
-          'List the municipal permit conditions required for supervised L4 sidewalk and low-speed road delivery trials.',
-      },
-      {
-        id: 'conv-5-2',
-        senderType: 'agent',
-        senderName: 'Market Entry Analyst',
-        roleLabel: 'Market Research Agent',
-        timestamp: 'Nov 30, 2026',
-        content:
-          'Identified speed-cap limits (20 km/h), remote teleoperation failover standards, and mandatory third-party liability insurance thresholds across benchmark cities.',
-      },
-      {
-        id: 'conv-5-3',
-        senderType: 'agent',
-        senderName: 'Executive Brief Writer',
-        roleLabel: 'Briefing Agent',
-        timestamp: 'Nov 30, 2026',
-        content:
-          'Prepared a roadmap checklist mapping regulatory approval lead times against Q2–Q4 commercial partner milestones.',
+          'Checking L4 last-mile autonomous logistics regulatory milestones across target corridors before finalising our commercial roadmap.',
       },
     ],
   },
@@ -1100,31 +983,13 @@ export const INITIAL_COACH_MESSAGES: CoachRequestMessage[] = [
     ],
     conversation: [
       {
-        id: 'conv-6-1',
+        id: 'conv-6-7',
         senderType: 'user',
         senderName: 'Sora Takahashi',
         roleLabel: 'VP of Partnerships',
         timestamp: 'Nov 28, 2026',
         content:
-          'Highlight single-country refining bottlenecks in our current lithium and precursor supply chain.',
-      },
-      {
-        id: 'conv-6-2',
-        senderType: 'agent',
-        senderName: 'Channel & Partner Strategist',
-        roleLabel: 'Partnership Strategy Agent',
-        timestamp: 'Nov 28, 2026',
-        content:
-          '72% of refining capacity in the current baseline sits within one jurisdiction; qualifying two Australian/ASEAN converters reduces concentration risk below 40%.',
-      },
-      {
-        id: 'conv-6-3',
-        senderType: 'agent',
-        senderName: 'Financial Modeler',
-        roleLabel: 'Unit Economics Agent',
-        timestamp: 'Nov 28, 2026',
-        content:
-          'Dual-sourcing adds an estimated 2.4% landed unit cost in Q1, offset by tariff eligibility on diversified origin batches.',
+          'Mapped lithium supplier exposure by country and critical mineral sourcing risks. Requesting a review of supplier resilience options for next quarter.',
       },
     ],
   },
