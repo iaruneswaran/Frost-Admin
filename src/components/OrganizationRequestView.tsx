@@ -65,23 +65,26 @@ export function OrganizationRequestView({
 
   return (
     <section>
-      <div className="page-header">
+      <div className="mb-4 flex min-h-8 flex-wrap items-center justify-between gap-x-5 gap-y-3">
         <div>
-          <h1 className="page-title">Organization Request</h1>
+          <h1 className="m-0 text-[20px] font-semibold leading-[1.25] tracking-[-0.025em] text-text-primary">
+            Organization Request
+          </h1>
         </div>
 
-        <div className="page-header-actions">
-          <div className="header-search">
+        <div className="ml-auto flex flex-wrap items-center justify-end gap-2 max-md:ml-0 max-md:w-full max-md:justify-start">
+          <div className="w-[220px] shrink-0 max-md:w-full">
             <SearchInput
               id="organization-requests-search"
               value={searchQuery}
               onChange={setSearchQuery}
               placeholder="Search by organization, email, country..."
+              variant="header"
             />
           </div>
 
           <div
-            className="segmented-tabs"
+            className="inline-flex h-8 items-center gap-[2px] rounded-full border border-border-subtle bg-subtle p-[2px]"
             role="tablist"
             aria-label="Filter requests"
           >
@@ -91,7 +94,11 @@ export function OrganizationRequestView({
                 type="button"
                 role="tab"
                 aria-selected={filter === key}
-                className={`segmented-tab ${filter === key ? 'active' : ''}`}
+                className={`inline-flex h-full cursor-pointer items-center gap-[5px] whitespace-nowrap rounded-full border-0 px-3 text-[12.5px] font-medium hover:text-text-primary ${
+                  filter === key
+                    ? 'bg-surface text-text-primary'
+                    : 'bg-transparent text-text-muted'
+                }`}
                 onClick={() => setFilter(key)}
               >
                 {label}
@@ -101,51 +108,76 @@ export function OrganizationRequestView({
         </div>
       </div>
 
-      <div className="list-card">
+      <div className="overflow-hidden rounded-[var(--radius-lg)] border-0 bg-surface shadow-[var(--shadow-card)]">
         {visibleRequests.length === 0 ? (
-          <div className="empty-state">No requests in this view.</div>
+          <div className="px-6 py-12 text-center text-[13.5px] text-text-muted">
+            No requests in this view.
+          </div>
         ) : (
           visibleRequests.map((request) => (
-            <div key={request.id} className="list-row">
-              <div className="request-info">
-                <div className="organization-request-meta-grid">
-                  <div className="meta-item">
-                    <span className="meta-label">Organization Name</span>
-                    <span className="meta-value organization-request-name">
+            <div
+              key={request.id}
+              className="flex items-center justify-between gap-[18px] border-b border-border-subtle px-[18px] py-[14px] last:border-b-0 max-md:flex-col max-md:items-stretch"
+            >
+              <div className="min-w-0 flex-1">
+                <div className="grid max-w-[1140px] grid-cols-[minmax(0,1.3fr)_minmax(0,1.1fr)_minmax(0,1fr)_minmax(0,1.45fr)_minmax(0,0.75fr)_minmax(0,0.85fr)] gap-x-5 gap-y-3 max-[960px]:grid-cols-2 max-[960px]:gap-x-8 max-[960px]:gap-y-3">
+                  <div className="flex min-w-0 flex-col gap-[2px]">
+                    <span className="whitespace-nowrap text-[11px] text-text-muted">
+                      Organization Name
+                    </span>
+                    <span className="truncate text-[14px] font-semibold leading-[1.45] text-text-primary">
                       {request.organization}
                     </span>
                   </div>
-                  <div className="meta-item">
-                    <span className="meta-label">Designation</span>
-                    <span className="meta-value">{request.role}</span>
+                  <div className="flex min-w-0 flex-col gap-[2px]">
+                    <span className="whitespace-nowrap text-[11px] text-text-muted">
+                      Designation
+                    </span>
+                    <span className="truncate text-[12.5px] font-medium text-text-primary">
+                      {request.role}
+                    </span>
                   </div>
-                  <div className="meta-item">
-                    <span className="meta-label">Number of employees</span>
-                    <span className="meta-value">
+                  <div className="flex min-w-0 flex-col gap-[2px]">
+                    <span className="whitespace-nowrap text-[11px] text-text-muted">
+                      Number of employees
+                    </span>
+                    <span className="truncate text-[12.5px] font-medium text-text-primary">
                       {request.employeesCount} employees
                     </span>
                   </div>
-                  <div className="meta-item">
-                    <span className="meta-label">Email</span>
-                    <span className="meta-value">{request.email}</span>
+                  <div className="flex min-w-0 flex-col gap-[2px]">
+                    <span className="whitespace-nowrap text-[11px] text-text-muted">
+                      Email
+                    </span>
+                    <span className="truncate text-[12.5px] font-medium text-text-primary">
+                      {request.email}
+                    </span>
                   </div>
-                  <div className="meta-item">
-                    <span className="meta-label">Country</span>
-                    <span className="meta-value">{request.country}</span>
+                  <div className="flex min-w-0 flex-col gap-[2px]">
+                    <span className="whitespace-nowrap text-[11px] text-text-muted">
+                      Country
+                    </span>
+                    <span className="truncate text-[12.5px] font-medium text-text-primary">
+                      {request.country}
+                    </span>
                   </div>
-                  <div className="meta-item">
-                    <span className="meta-label">Request Date</span>
-                    <span className="meta-value">{request.requestedAt}</span>
+                  <div className="flex min-w-0 flex-col gap-[2px]">
+                    <span className="whitespace-nowrap text-[11px] text-text-muted">
+                      Request Date
+                    </span>
+                    <span className="truncate text-[12.5px] font-medium text-text-primary">
+                      {request.requestedAt}
+                    </span>
                   </div>
                 </div>
               </div>
 
-              <div className="request-actions">
+              <div className="flex shrink-0 flex-row items-center justify-end gap-2 max-md:justify-start">
                 {request.status === 'pending' && (
                   <>
                     <button
                       type="button"
-                      className="btn btn-primary btn-sm"
+                      className="inline-flex min-h-[32px] cursor-pointer items-center justify-center gap-[6px] whitespace-nowrap rounded-[8px] border border-navy bg-navy px-3 py-[6px] text-[12px] font-medium leading-none text-[var(--navy-foreground)]"
                       onClick={() =>
                         setPendingAction({ request, action: 'approved' })
                       }
@@ -154,7 +186,7 @@ export function OrganizationRequestView({
                     </button>
                     <button
                       type="button"
-                      className="btn btn-secondary btn-sm"
+                      className="inline-flex min-h-[32px] cursor-pointer items-center justify-center gap-[6px] whitespace-nowrap rounded-[8px] border border-border-default bg-surface px-3 py-[6px] text-[12px] font-medium leading-none text-text-primary"
                       onClick={() =>
                         setPendingAction({ request, action: 'rejected' })
                       }
@@ -167,7 +199,7 @@ export function OrganizationRequestView({
                 {request.status === 'approved' && (
                   <button
                     type="button"
-                    className="btn btn-disabled btn-sm"
+                    className="inline-flex min-h-[32px] cursor-not-allowed items-center justify-center gap-[6px] whitespace-nowrap rounded-[8px] border border-border-default bg-subtle px-3 py-[6px] text-[12px] font-medium leading-none text-[#8c8c94]"
                     disabled
                   >
                     Approved
@@ -177,7 +209,7 @@ export function OrganizationRequestView({
                 {request.status === 'rejected' && (
                   <button
                     type="button"
-                    className="btn btn-disabled btn-sm"
+                    className="inline-flex min-h-[32px] cursor-not-allowed items-center justify-center gap-[6px] whitespace-nowrap rounded-[8px] border border-border-default bg-subtle px-3 py-[6px] text-[12px] font-medium leading-none text-[#8c8c94]"
                     disabled
                   >
                     Rejected
@@ -191,25 +223,28 @@ export function OrganizationRequestView({
 
       {pendingAction && (
         <div
-          className="confirm-backdrop"
+          className="fixed inset-0 z-60 flex items-center justify-center bg-[oklch(20%_0.04_255_/_0.28)] p-5"
           role="dialog"
           aria-modal="true"
           aria-labelledby="confirm-action-title"
           onClick={() => setPendingAction(null)}
         >
           <div
-            className="confirm-card"
+            className="w-full max-w-[440px] animate-[confirmPop_0.16s_ease-out] overflow-hidden rounded-[var(--radius-lg)] border border-border-default bg-surface shadow-[var(--shadow-popover)]"
             onClick={(event) => event.stopPropagation()}
           >
-            <div className="confirm-header">
-              <h2 id="confirm-action-title" className="confirm-title">
+            <div className="flex items-center justify-between gap-3 border-b border-border-subtle px-[22px] py-[18px]">
+              <h2
+                id="confirm-action-title"
+                className="m-0 text-[15.5px] font-semibold tracking-[-0.015em] text-text-primary"
+              >
                 {pendingAction.action === 'approved'
                   ? 'Approve organization request'
                   : 'Reject organization request'}
               </h2>
               <button
                 type="button"
-                className="icon-btn"
+                className="inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-[8px] border border-border-default bg-surface text-text-muted transition-[background-color,color] duration-150 hover:bg-subtle hover:text-text-primary"
                 onClick={() => setPendingAction(null)}
                 aria-label="Close confirmation dialog"
               >
@@ -217,33 +252,35 @@ export function OrganizationRequestView({
               </button>
             </div>
 
-            <div className="confirm-body">
-              <p className="confirm-message">
+            <div className="flex flex-col gap-[14px] px-[22px] py-[18px]">
+              <p className="m-0 text-[13.5px] leading-[1.55] text-text-secondary">
                 {pendingAction.action === 'approved'
                   ? `Are you sure you want to approve ${pendingAction.request.organization}'s organization request?`
                   : `Are you sure you want to reject ${pendingAction.request.organization}'s organization request?`}
               </p>
 
-              <div className="confirm-summary">
-                <div className="meta-item">
-                  <span className="meta-label">Organization Name</span>
-                  <span className="meta-value">
+              <div className="grid grid-cols-2 gap-x-4 gap-y-3 rounded-[var(--radius-md)] border-0 bg-[var(--bg-sidebar)] px-[14px] py-3">
+                <div className="flex min-w-0 flex-col gap-[2px]">
+                  <span className="text-[11px] text-text-muted">
+                    Organization Name
+                  </span>
+                  <span className="truncate text-[12.5px] font-medium text-text-primary">
                     {pendingAction.request.organization}
                   </span>
                 </div>
-                <div className="meta-item">
-                  <span className="meta-label">Email</span>
-                  <span className="meta-value">
+                <div className="flex min-w-0 flex-col gap-[2px]">
+                  <span className="text-[11px] text-text-muted">Email</span>
+                  <span className="truncate text-[12.5px] font-medium text-text-primary">
                     {pendingAction.request.email}
                   </span>
                 </div>
               </div>
             </div>
 
-            <div className="confirm-footer">
+            <div className="flex items-center justify-end gap-[10px] border-t border-border-subtle bg-surface px-[22px] py-[14px]">
               <button
                 type="button"
-                className="btn btn-secondary"
+                className="inline-flex min-h-[36px] cursor-pointer items-center justify-center gap-[6px] whitespace-nowrap rounded-[var(--radius-md)] border border-border-default bg-surface px-[14px] py-2 text-[13px] font-medium leading-none text-text-primary"
                 onClick={() => setPendingAction(null)}
               >
                 Cancel
@@ -252,8 +289,8 @@ export function OrganizationRequestView({
                 type="button"
                 className={
                   pendingAction.action === 'approved'
-                    ? 'btn btn-primary'
-                    : 'btn btn-danger'
+                    ? 'inline-flex min-h-[36px] cursor-pointer items-center justify-center gap-[6px] whitespace-nowrap rounded-[var(--radius-md)] border border-navy bg-navy px-[14px] py-2 text-[13px] font-medium leading-none text-[var(--navy-foreground)]'
+                    : 'inline-flex min-h-[36px] cursor-pointer items-center justify-center gap-[6px] whitespace-nowrap rounded-[var(--radius-md)] border border-[oklch(53%_0.2_25)] bg-[oklch(53%_0.2_25)] px-[14px] py-2 text-[13px] font-medium leading-none text-white'
                 }
                 onClick={handleConfirmAction}
               >

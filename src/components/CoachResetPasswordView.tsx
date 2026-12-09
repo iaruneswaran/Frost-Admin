@@ -54,30 +54,36 @@ export function CoachResetPasswordView({
     );
   };
 
+  const inputCls =
+    'w-full rounded-[8px] border border-border-default bg-surface py-[9px] pr-[38px] pl-9 text-[13.5px] text-text-primary outline-none transition-[border-color] duration-150 placeholder:text-[oklch(68%_0.025_258)] focus:border-brand disabled:cursor-default disabled:bg-[var(--bg-sidebar)] disabled:text-text-primary disabled:opacity-100';
+  const toggleBtnCls =
+    'absolute right-2 inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-[6px] border-0 bg-transparent p-0 text-text-muted transition-[background-color,color] duration-150 hover:bg-subtle hover:text-text-primary';
+
   return (
-    <div className="coach-login-page">
-      <header className="coach-login-topbar">
+    <div className="flex min-h-screen flex-col bg-[var(--bg-canvas)]">
+      <header className="flex h-[58px] shrink-0 items-center border-b border-white/[0.08] bg-navy px-9">
         <img
           src={connectedCeoLogo}
           alt="Connected CEO"
-          className="sidebar-logo"
+          className="block h-[14px] w-auto max-w-full object-contain"
         />
       </header>
 
-      <main className="coach-login-main">
-        <div className="surface-card coach-login-card">
+      <main className="flex flex-1 items-center justify-center bg-[var(--bg-sidebar)] px-5 pt-9 pb-14">
+        <div className="flex w-full max-w-[420px] flex-col gap-6 rounded-[var(--radius-lg)] border-0 bg-surface p-8 shadow-[var(--shadow-card)]">
           {!matchedCoach ? (
-            <div className="coach-login-header">
-              <h1 className="coach-login-title">Reset link invalid or expired</h1>
-              <p className="coach-login-subtitle">
+            <div className="flex flex-col gap-2">
+              <h1 className="m-0 text-[22px] font-semibold leading-[1.25] tracking-[-0.025em] text-text-primary">
+                Reset link invalid or expired
+              </h1>
+              <p className="m-0 text-[13.5px] leading-normal text-text-muted">
                 This password setup link is no longer valid. Ask your
                 administrator to resend the setup email, or sign in if you
                 already set your password.
               </p>
               <button
                 type="button"
-                className="btn btn-primary coach-login-submit"
-                style={{ marginTop: '14px' }}
+                className="mt-[14px] inline-flex h-10 w-full cursor-pointer items-center justify-center gap-[6px] whitespace-nowrap rounded-[var(--radius-md)] border border-navy bg-navy px-[14px] py-2 text-[13px] font-medium leading-none text-[var(--navy-foreground)]"
                 onClick={() => onGoToCoachLogin(normalizedEmail || undefined)}
               >
                 Go to Coach Sign In
@@ -85,33 +91,38 @@ export function CoachResetPasswordView({
             </div>
           ) : (
             <>
-              <div className="coach-login-header">
-                <h1 className="coach-login-title">Set your coach password</h1>
-                <p className="coach-login-subtitle">
+              <div className="flex flex-col gap-2">
+                <h1 className="m-0 text-[22px] font-semibold leading-[1.25] tracking-[-0.025em] text-text-primary">
+                  Set your coach password
+                </h1>
+                <p className="m-0 text-[13.5px] leading-normal text-text-muted">
                   Welcome, <strong>{matchedCoach.name}</strong>. Create a
                   password for your Growth Coach account to activate access.
                 </p>
               </div>
 
               <form
-                className="coach-login-form"
+                className="flex flex-col gap-4"
                 onSubmit={handleSubmit}
                 noValidate
               >
-                <div className="form-field">
-                  <label htmlFor="reset-coach-email" className="form-label">
+                <div className="flex flex-col gap-[6px]">
+                  <label
+                    htmlFor="reset-coach-email"
+                    className="text-[13px] font-medium text-text-primary"
+                  >
                     Email address
                   </label>
-                  <div className="coach-input-wrap">
+                  <div className="relative flex items-center">
                     <Mail
                       size={15}
                       strokeWidth={1.75}
-                      className="coach-input-icon"
+                      className="pointer-events-none absolute left-3 text-text-muted"
                     />
                     <input
                       id="reset-coach-email"
                       type="email"
-                      className="form-input coach-input-with-icon"
+                      className="w-full rounded-[8px] border border-border-default bg-surface py-[9px] pr-3 pl-9 text-[13.5px] text-text-primary outline-none transition-[border-color] duration-150 focus:border-brand disabled:cursor-default disabled:bg-[var(--bg-sidebar)] disabled:text-text-primary disabled:opacity-100"
                       value={matchedCoach.email ?? ''}
                       readOnly
                       disabled
@@ -119,20 +130,23 @@ export function CoachResetPasswordView({
                   </div>
                 </div>
 
-                <div className="form-field">
-                  <label htmlFor="reset-new-password" className="form-label">
+                <div className="flex flex-col gap-[6px]">
+                  <label
+                    htmlFor="reset-new-password"
+                    className="text-[13px] font-medium text-text-primary"
+                  >
                     New password
                   </label>
-                  <div className="coach-input-wrap">
+                  <div className="relative flex items-center">
                     <Lock
                       size={15}
                       strokeWidth={1.75}
-                      className="coach-input-icon"
+                      className="pointer-events-none absolute left-3 text-text-muted"
                     />
                     <input
                       id="reset-new-password"
                       type={showNewPassword ? 'text' : 'password'}
-                      className="form-input coach-input-with-icon coach-input-with-toggle"
+                      className={inputCls}
                       placeholder="At least 6 characters"
                       autoComplete="new-password"
                       value={newPassword}
@@ -143,7 +157,7 @@ export function CoachResetPasswordView({
                     />
                     <button
                       type="button"
-                      className="coach-password-toggle"
+                      className={toggleBtnCls}
                       aria-label={
                         showNewPassword ? 'Hide password' : 'Show password'
                       }
@@ -158,23 +172,23 @@ export function CoachResetPasswordView({
                   </div>
                 </div>
 
-                <div className="form-field">
+                <div className="flex flex-col gap-[6px]">
                   <label
                     htmlFor="reset-confirm-password"
-                    className="form-label"
+                    className="text-[13px] font-medium text-text-primary"
                   >
                     Confirm password
                   </label>
-                  <div className="coach-input-wrap">
+                  <div className="relative flex items-center">
                     <Lock
                       size={15}
                       strokeWidth={1.75}
-                      className="coach-input-icon"
+                      className="pointer-events-none absolute left-3 text-text-muted"
                     />
                     <input
                       id="reset-confirm-password"
                       type={showConfirmPassword ? 'text' : 'password'}
-                      className="form-input coach-input-with-icon coach-input-with-toggle"
+                      className={inputCls}
                       placeholder="Re-enter your password"
                       autoComplete="new-password"
                       value={confirmPassword}
@@ -185,7 +199,7 @@ export function CoachResetPasswordView({
                     />
                     <button
                       type="button"
-                      className="coach-password-toggle"
+                      className={toggleBtnCls}
                       aria-label={
                         showConfirmPassword ? 'Hide password' : 'Show password'
                       }
@@ -201,14 +215,14 @@ export function CoachResetPasswordView({
                 </div>
 
                 {error && (
-                  <p className="form-error" role="alert">
+                  <p className="m-0 text-[12.5px] text-[#b91c1c]" role="alert">
                     {error}
                   </p>
                 )}
 
                 <button
                   type="submit"
-                  className="btn btn-primary coach-login-submit"
+                  className="mt-1 inline-flex h-10 w-full cursor-pointer items-center justify-center gap-[6px] whitespace-nowrap rounded-[var(--radius-md)] border border-navy bg-navy px-[14px] py-2 text-[13px] font-medium leading-none text-[var(--navy-foreground)]"
                 >
                   Save Password &amp; Sign In
                 </button>

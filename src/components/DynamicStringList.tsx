@@ -42,18 +42,20 @@ export function DynamicStringList({
   };
 
   return (
-    <div className="form-field">
-      <label className="form-label">{label}</label>
-      {hint && <span className="form-hint">{hint}</span>}
-      <div className="dynamic-list">
+    <div className="flex flex-col gap-[6px]">
+      <label className="text-[13px] font-medium text-text-primary">
+        {label}
+      </label>
+      {hint && <span className="text-[12px] text-text-muted">{hint}</span>}
+      <div className="flex flex-col gap-2">
         {disabled && items.length === 0 ? (
-          <span className="form-hint">None added.</span>
+          <span className="text-[12px] text-text-muted">None added.</span>
         ) : (
           items.map((item, index) => (
-            <div key={index} className="dynamic-list-row">
+            <div key={index} className="flex items-center gap-2">
               <input
                 type="text"
-                className="form-input"
+                className="w-full rounded-[8px] border border-border-default bg-surface px-3 py-[9px] text-[13.5px] text-text-primary outline-none transition-[border-color] duration-150 placeholder:text-[oklch(68%_0.025_258)] focus:border-brand disabled:cursor-default disabled:bg-[var(--bg-sidebar)] disabled:text-text-primary disabled:opacity-100"
                 maxLength={maxLength}
                 value={item}
                 disabled={disabled}
@@ -63,7 +65,7 @@ export function DynamicStringList({
               {!disabled && (
                 <button
                   type="button"
-                  className="icon-btn"
+                  className="inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-[8px] border border-border-default bg-surface text-text-muted transition-[background-color,color] duration-150 hover:bg-subtle hover:text-text-primary"
                   onClick={() => handleRemove(index)}
                   aria-label={`Remove ${label} item`}
                   title="Remove item"
@@ -76,7 +78,7 @@ export function DynamicStringList({
         )}
       </div>
       {!disabled && maxLength !== undefined && (
-        <span className="form-hint">
+        <span className="text-[12px] text-text-muted">
           Maximum {maxLength} characters per item
         </span>
       )}
@@ -84,7 +86,7 @@ export function DynamicStringList({
         <div>
           <button
             type="button"
-            className="btn btn-secondary btn-sm"
+            className="inline-flex min-h-[32px] cursor-pointer items-center justify-center gap-[6px] whitespace-nowrap rounded-[8px] border border-border-default bg-surface px-3 py-[6px] text-[12px] font-medium leading-none text-text-primary"
             onClick={handleAdd}
           >
             <Plus size={14} strokeWidth={1.75} />

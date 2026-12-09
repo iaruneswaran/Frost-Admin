@@ -97,24 +97,27 @@ export function AgentsView({
 
   return (
     <section>
-      <div className="page-header">
+      <div className="mb-4 flex min-h-8 flex-wrap items-center justify-between gap-x-5 gap-y-3">
         <div>
-          <h1 className="page-title">Agents</h1>
+          <h1 className="m-0 text-[20px] font-semibold leading-[1.25] tracking-[-0.025em] text-text-primary">
+            Agents
+          </h1>
         </div>
 
-        <div className="page-header-actions">
-          <div className="header-search">
+        <div className="ml-auto flex flex-wrap items-center justify-end gap-2 max-md:ml-0 max-md:w-full max-md:justify-start">
+          <div className="w-[220px] shrink-0 max-md:w-full">
             <SearchInput
               id="agents-search"
               value={searchQuery}
               onChange={setSearchQuery}
               placeholder="Search agents by name, category, or description..."
+              variant="header"
             />
           </div>
 
           <button
             type="button"
-            className="btn btn-primary"
+            className="inline-flex h-8 min-h-8 cursor-pointer items-center justify-center gap-[6px] whitespace-nowrap rounded-[var(--radius-md)] border border-navy bg-navy px-3 py-0 text-[13px] font-medium leading-none text-[var(--navy-foreground)]"
             onClick={openCreateStudio}
           >
             <Plus size={15} strokeWidth={2} />
@@ -124,15 +127,15 @@ export function AgentsView({
       </div>
 
       {visibleAgents.length === 0 ? (
-        <div className="list-card">
-          <div className="empty-state">
+        <div className="overflow-hidden rounded-[var(--radius-lg)] border-0 bg-surface shadow-[var(--shadow-card)]">
+          <div className="px-6 py-12 text-center text-[13.5px] text-text-muted">
             {agents.length === 0
               ? 'No agents created yet.'
               : 'No matching agents found.'}
           </div>
         </div>
       ) : (
-        <div className="agents-cards-grid">
+        <div className="grid grid-cols-3 items-stretch gap-4 max-[1024px]:grid-cols-2 max-md:grid-cols-1">
           {visibleAgents.map((agent, index) => {
             const modelName = agent.modelConfig?.model ?? 'GPT-6';
             const reasoning = agent.modelConfig?.reasoning ?? 'medium';
@@ -151,7 +154,7 @@ export function AgentsView({
                 key={agent.id}
                 role="button"
                 tabIndex={0}
-                className="surface-card agent-card agent-card-clickable"
+                className="flex cursor-pointer flex-col gap-[14px] rounded-[var(--radius-lg)] border-0 bg-surface p-5 shadow-[var(--shadow-card)] transition-[box-shadow] duration-140"
                 onClick={() => setAnalyticsAgentId(agent.id)}
                 onKeyDown={(event) => {
                   if (event.key === 'Enter' || event.key === ' ') {
@@ -160,8 +163,8 @@ export function AgentsView({
                   }
                 }}
               >
-                <div className="agent-card-header">
-                  <div className="agent-card-identity">
+                <div className="flex items-start justify-between gap-3">
+                  <div className="flex min-w-0 flex-1 items-center gap-3">
                     <AgentAvatar
                       name={agent.name}
                       index={index}
@@ -169,9 +172,11 @@ export function AgentsView({
                       avatarUrl={agent.avatarUrl}
                       size={40}
                     />
-                    <div className="agent-card-title-wrap">
-                      <h2 className="agent-name">{agent.name}</h2>
-                      <span className="agent-card-category">
+                    <div className="flex min-w-0 flex-col gap-[2px]">
+                      <h2 className="m-0 truncate text-[14px] font-semibold leading-[1.45] text-text-primary">
+                        {agent.name}
+                      </h2>
+                      <span className="text-[11px] font-normal text-text-muted">
                         {agent.category ?? 'General Copilot'}
                       </span>
                     </div>
@@ -179,7 +184,7 @@ export function AgentsView({
 
                   <button
                     type="button"
-                    className="btn btn-secondary btn-sm"
+                    className="inline-flex min-h-[32px] cursor-pointer items-center justify-center gap-[6px] whitespace-nowrap rounded-[8px] border border-border-default bg-surface px-3 py-[6px] text-[12px] font-medium leading-none text-text-primary"
                     onClick={(event) => {
                       event.stopPropagation();
                       openEditStudio(agent);
@@ -189,57 +194,72 @@ export function AgentsView({
                   </button>
                 </div>
 
-                <hr className="plan-divider" />
+                <hr className="m-0 h-px border-0 bg-[rgba(15,23,42,0.07)]" />
 
-                <div className="agent-card-specs">
-                  <div className="meta-item">
-                    <span className="meta-label">Model</span>
-                    <span className="meta-value">{modelName}</span>
+                <div className="grid grid-cols-2 gap-x-4 gap-y-3">
+                  <div className="flex min-w-0 flex-col gap-[2px]">
+                    <span className="text-[11px] text-text-muted">Model</span>
+                    <span className="truncate text-[12.5px] font-medium text-text-primary">
+                      {modelName}
+                    </span>
                   </div>
-                  <div className="meta-item">
-                    <span className="meta-label">Reasoning</span>
-                    <span className="meta-value agent-card-cap">
+                  <div className="flex min-w-0 flex-col gap-[2px]">
+                    <span className="text-[11px] text-text-muted">
+                      Reasoning
+                    </span>
+                    <span className="truncate text-[12.5px] font-medium capitalize text-text-primary">
                       {reasoning}
                     </span>
                   </div>
-                  <div className="meta-item">
-                    <span className="meta-label">Knowledge</span>
-                    <span className="meta-value">
+                  <div className="flex min-w-0 flex-col gap-[2px]">
+                    <span className="text-[11px] text-text-muted">
+                      Knowledge
+                    </span>
+                    <span className="truncate text-[12.5px] font-medium text-text-primary">
                       {knowledgeCount > 0
                         ? `${knowledgeCount} Source${knowledgeCount === 1 ? '' : 's'}`
                         : 'None'}
                     </span>
                   </div>
-                  <div className="meta-item">
-                    <span className="meta-label">Memory</span>
-                    <span className="meta-value">{memorySummary}</span>
+                  <div className="flex min-w-0 flex-col gap-[2px]">
+                    <span className="text-[11px] text-text-muted">Memory</span>
+                    <span className="truncate text-[12.5px] font-medium text-text-primary">
+                      {memorySummary}
+                    </span>
                   </div>
-                  <div className="meta-item">
-                    <span className="meta-label">Visibility</span>
-                    <span className="meta-value agent-card-cap">
+                  <div className="flex min-w-0 flex-col gap-[2px]">
+                    <span className="text-[11px] text-text-muted">
+                      Visibility
+                    </span>
+                    <span className="truncate text-[12.5px] font-medium capitalize text-text-primary">
                       {visibility}
                     </span>
                   </div>
-                  <div className="meta-item">
-                    <span className="meta-label">Streaming</span>
-                    <span className="meta-value">
+                  <div className="flex min-w-0 flex-col gap-[2px]">
+                    <span className="text-[11px] text-text-muted">
+                      Streaming
+                    </span>
+                    <span className="truncate text-[12.5px] font-medium text-text-primary">
                       {agent.modelConfig?.streaming === false ? 'Off' : 'On'}
                     </span>
                   </div>
                 </div>
 
-                <div className="agent-card-tools">
-                  <span className="meta-label">Tools</span>
+                <div className="mt-auto flex flex-col gap-[7px] border-t border-border-subtle pt-3">
+                  <span className="text-[11px] text-text-muted">Tools</span>
                   {enabledTools.length > 0 ? (
-                    <div className="agent-card-tools-list">
+                    <div className="flex flex-wrap gap-[6px]">
                       {enabledTools.map((tool) => (
-                        <span key={tool.id} className="agent-name-tag">
+                        <span
+                          key={tool.id}
+                          className="inline-flex items-center rounded-full border-0 bg-[rgba(11,102,228,0.08)] px-[11px] py-[5px] text-[12px] font-medium text-[#0b66e4]"
+                        >
                           {tool.name}
                         </span>
                       ))}
                     </div>
                   ) : (
-                    <span className="agent-card-empty-tools">
+                    <span className="text-[12px] text-text-muted">
                       No tools enabled
                     </span>
                   )}

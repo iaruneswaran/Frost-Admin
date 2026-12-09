@@ -38,55 +38,85 @@ export function ActiveMembersView({ organizations }: ActiveMembersViewProps) {
   if (selectedEntry) {
     const { organization, user } = selectedEntry;
 
+    const listCardCls =
+      'overflow-hidden rounded-[var(--radius-lg)] border-0 bg-surface shadow-[var(--shadow-card)]';
+    const packRowCls =
+      'flex items-center justify-between gap-[18px] border-b border-border-subtle px-[18px] py-3 last:border-b-0 max-md:flex-col max-md:items-stretch';
+
     return (
       <section>
-        <div className="page-header">
-          <div className="page-title-row">
+        <div className="mb-4 flex min-h-8 flex-wrap items-center justify-between gap-x-5 gap-y-3">
+          <div className="flex min-h-9 items-center gap-[6px]">
             <button
               type="button"
-              className="back-chevron-btn"
+              className="-ml-1 inline-flex shrink-0 cursor-pointer items-center justify-center border-0 bg-transparent p-0 text-text-secondary transition-colors duration-150 hover:text-text-primary"
               onClick={() => setSelectedMemberId(null)}
               aria-label="Back to Active Members"
               title="Back to Active Members"
             >
               <ChevronLeft size={23} strokeWidth={1.75} />
             </button>
-            <h1 className="page-title">{user.name}</h1>
+            <h1 className="m-0 text-[20px] font-semibold leading-[1.25] tracking-[-0.025em] text-text-primary">
+              {user.name}
+            </h1>
           </div>
         </div>
 
-        <div className="org-detail-stack">
-          <div className="detail-section">
-            <h2 className="detail-section-title">Account Details</h2>
-            <div className="surface-card detail-card-pad account-details-card">
-              <div className="account-details-fields-grid">
-                <div className="meta-item">
-                  <span className="meta-label">Full name</span>
-                  <span className="meta-value">{user.name}</span>
+        <div className="flex flex-col gap-[18px]">
+          <div className="flex flex-col gap-2">
+            <h2 className="m-0 text-[13px] font-semibold text-text-primary">
+              Account Details
+            </h2>
+            <div className="flex items-stretch justify-between gap-6 rounded-[var(--radius-lg)] border-0 bg-surface px-[22px] py-[18px] shadow-[var(--shadow-card)] max-[1024px]:flex-col max-[1024px]:gap-4">
+              <div className="grid min-w-0 flex-1 grid-cols-3 content-center gap-x-7 gap-y-4 max-[960px]:grid-cols-2 max-[960px]:gap-x-8 max-[960px]:gap-y-3 max-md:grid-cols-1 max-md:gap-3">
+                <div className="flex min-w-0 flex-col gap-[2px]">
+                  <span className="text-[11px] text-text-muted">Full name</span>
+                  <span className="truncate text-[12.5px] font-medium text-text-primary">
+                    {user.name}
+                  </span>
                 </div>
-                <div className="meta-item">
-                  <span className="meta-label">Email</span>
-                  <span className="meta-value">{user.email}</span>
+                <div className="flex min-w-0 flex-col gap-[2px]">
+                  <span className="text-[11px] text-text-muted">Email</span>
+                  <span className="truncate text-[12.5px] font-medium text-text-primary">
+                    {user.email}
+                  </span>
                 </div>
-                <div className="meta-item">
-                  <span className="meta-label">Designation</span>
-                  <span className="meta-value">{user.role}</span>
+                <div className="flex min-w-0 flex-col gap-[2px]">
+                  <span className="text-[11px] text-text-muted">
+                    Designation
+                  </span>
+                  <span className="truncate text-[12.5px] font-medium text-text-primary">
+                    {user.role}
+                  </span>
                 </div>
-                <div className="meta-item">
-                  <span className="meta-label">Organization</span>
-                  <span className="meta-value">{organization.name}</span>
+                <div className="flex min-w-0 flex-col gap-[2px]">
+                  <span className="text-[11px] text-text-muted">
+                    Organization
+                  </span>
+                  <span className="truncate text-[12.5px] font-medium text-text-primary">
+                    {organization.name}
+                  </span>
                 </div>
-                <div className="meta-item">
-                  <span className="meta-label">Location</span>
-                  <span className="meta-value">{user.location}</span>
+                <div className="flex min-w-0 flex-col gap-[2px]">
+                  <span className="text-[11px] text-text-muted">Location</span>
+                  <span className="truncate text-[12.5px] font-medium text-text-primary">
+                    {user.location}
+                  </span>
                 </div>
-                <div className="meta-item">
-                  <span className="meta-label">Last Active</span>
-                  <span className="meta-value">{user.lastActive}</span>
+                <div className="flex min-w-0 flex-col gap-[2px]">
+                  <span className="text-[11px] text-text-muted">
+                    Last Active
+                  </span>
+                  <span className="truncate text-[12.5px] font-medium text-text-primary">
+                    {user.lastActive}
+                  </span>
                 </div>
               </div>
 
-              <div className="account-details-divider" aria-hidden="true" />
+              <div
+                className="w-px shrink-0 bg-border-subtle max-[1024px]:h-px max-[1024px]:w-full"
+                aria-hidden="true"
+              />
 
               <TokenUsageChartCard
                 usedTokens={user.usedTokens}
@@ -95,10 +125,10 @@ export function ActiveMembersView({ organizations }: ActiveMembersViewProps) {
             </div>
           </div>
 
-          <div className="detail-section">
-            <div className="user-section-tabs-row">
+          <div className="flex flex-col gap-2">
+            <div className="flex items-center">
               <div
-                className="segmented-tabs"
+                className="inline-flex h-auto items-center gap-[2px] rounded-full border border-border-subtle bg-subtle p-[3px]"
                 role="tablist"
                 aria-label="Member documents"
               >
@@ -106,8 +136,10 @@ export function ActiveMembersView({ organizations }: ActiveMembersViewProps) {
                   type="button"
                   role="tab"
                   aria-selected={activeTab === 'knowledge-packs'}
-                  className={`segmented-tab ${
-                    activeTab === 'knowledge-packs' ? 'active' : ''
+                  className={`inline-flex h-8 cursor-pointer items-center gap-[5px] whitespace-nowrap rounded-full border-0 px-[14px] text-[12.5px] font-medium hover:text-text-primary ${
+                    activeTab === 'knowledge-packs'
+                      ? 'bg-surface text-text-primary'
+                      : 'bg-transparent text-text-muted'
                   }`}
                   onClick={() => setActiveTab('knowledge-packs')}
                 >
@@ -117,8 +149,10 @@ export function ActiveMembersView({ organizations }: ActiveMembersViewProps) {
                   type="button"
                   role="tab"
                   aria-selected={activeTab === 'library'}
-                  className={`segmented-tab ${
-                    activeTab === 'library' ? 'active' : ''
+                  className={`inline-flex h-8 cursor-pointer items-center gap-[5px] whitespace-nowrap rounded-full border-0 px-[14px] text-[12.5px] font-medium hover:text-text-primary ${
+                    activeTab === 'library'
+                      ? 'bg-surface text-text-primary'
+                      : 'bg-transparent text-text-muted'
                   }`}
                   onClick={() => setActiveTab('library')}
                 >
@@ -128,8 +162,10 @@ export function ActiveMembersView({ organizations }: ActiveMembersViewProps) {
                   type="button"
                   role="tab"
                   aria-selected={activeTab === 'saved-items'}
-                  className={`segmented-tab ${
-                    activeTab === 'saved-items' ? 'active' : ''
+                  className={`inline-flex h-8 cursor-pointer items-center gap-[5px] whitespace-nowrap rounded-full border-0 px-[14px] text-[12.5px] font-medium hover:text-text-primary ${
+                    activeTab === 'saved-items'
+                      ? 'bg-surface text-text-primary'
+                      : 'bg-transparent text-text-muted'
                   }`}
                   onClick={() => setActiveTab('saved-items')}
                 >
@@ -139,24 +175,28 @@ export function ActiveMembersView({ organizations }: ActiveMembersViewProps) {
             </div>
 
             {activeTab === 'knowledge-packs' && (
-              <div className="list-card">
+              <div className={listCardCls}>
                 {user.purchasedPacks.length === 0 ? (
-                  <div className="empty-state">
+                  <div className="px-6 py-12 text-center text-[13.5px] text-text-muted">
                     No knowledge packs purchased by this member yet.
                   </div>
                 ) : (
                   user.purchasedPacks.map((pack) => (
-                    <div key={pack.id} className="list-row pack-row">
-                      <div className="pack-left">
+                    <div key={pack.id} className={packRowCls}>
+                      <div className="flex min-w-0 items-center gap-[14px]">
                         <PdfFileIcon />
-                        <div className="pack-info">
-                          <span className="pack-title">{pack.title}</span>
-                          <span className="pack-description">
+                        <div className="flex min-w-0 flex-col gap-[2px]">
+                          <span className="text-[14px] font-semibold leading-[1.45] text-text-primary">
+                            {pack.title}
+                          </span>
+                          <span className="text-[12.5px] font-medium leading-[1.45] text-text-primary">
                             {pack.description}
                           </span>
                         </div>
                       </div>
-                      <span className="pack-pages">{pack.pages} pages</span>
+                      <span className="shrink-0 whitespace-nowrap text-[12px] text-text-muted tabular-nums max-md:self-end">
+                        {pack.pages} pages
+                      </span>
                     </div>
                   ))
                 )}
@@ -164,26 +204,32 @@ export function ActiveMembersView({ organizations }: ActiveMembersViewProps) {
             )}
 
             {activeTab === 'library' && (
-              <div className="list-card">
+              <div className={listCardCls}>
                 {user.libraryItems.length === 0 ? (
-                  <div className="empty-state">
+                  <div className="px-6 py-12 text-center text-[13.5px] text-text-muted">
                     No library PDFs generated by this member yet.
                   </div>
                 ) : (
                   user.libraryItems.map((item) => (
-                    <div key={item.id} className="list-row pack-row">
-                      <div className="pack-left">
+                    <div key={item.id} className={packRowCls}>
+                      <div className="flex min-w-0 items-center gap-[14px]">
                         <PdfFileIcon />
-                        <div className="pack-info">
-                          <span className="pack-title">{item.title}</span>
-                          <span className="pack-description">
+                        <div className="flex min-w-0 flex-col gap-[2px]">
+                          <span className="text-[14px] font-semibold leading-[1.45] text-text-primary">
+                            {item.title}
+                          </span>
+                          <span className="text-[12.5px] font-medium leading-[1.45] text-text-primary">
                             {item.category} | {item.pages} pages
                           </span>
                         </div>
                       </div>
-                      <div className="meta-item library-generated">
-                        <span className="meta-label">Generated</span>
-                        <span className="meta-value">{item.generatedAt}</span>
+                      <div className="flex min-w-0 shrink-0 flex-col items-end gap-[2px] text-right max-md:self-end">
+                        <span className="text-[11px] text-text-muted">
+                          Generated
+                        </span>
+                        <span className="truncate text-[12.5px] font-medium text-text-primary">
+                          {item.generatedAt}
+                        </span>
                       </div>
                     </div>
                   ))
@@ -192,17 +238,17 @@ export function ActiveMembersView({ organizations }: ActiveMembersViewProps) {
             )}
 
             {activeTab === 'saved-items' && (
-              <div className="list-card">
+              <div className={listCardCls}>
                 {user.savedItems.length === 0 ? (
-                  <div className="empty-state">
+                  <div className="px-6 py-12 text-center text-[13.5px] text-text-muted">
                     No saved items for this member yet.
                   </div>
                 ) : (
                   user.savedItems.map((item) => (
-                    <div key={item.id} className="list-row pack-row">
-                      <div className="pack-left">
+                    <div key={item.id} className={packRowCls}>
+                      <div className="flex min-w-0 items-center gap-[14px]">
                         <span
-                          className="saved-bookmark-icon"
+                          className="inline-flex w-[30px] shrink-0 items-center justify-center text-brand"
                           aria-hidden="true"
                         >
                           <Bookmark
@@ -211,14 +257,18 @@ export function ActiveMembersView({ organizations }: ActiveMembersViewProps) {
                             fill="currentColor"
                           />
                         </span>
-                        <div className="pack-info">
-                          <span className="pack-title">{item.title}</span>
-                          <span className="pack-description">
+                        <div className="flex min-w-0 flex-col gap-[2px]">
+                          <span className="text-[14px] font-semibold leading-[1.45] text-text-primary">
+                            {item.title}
+                          </span>
+                          <span className="text-[12.5px] font-medium leading-[1.45] text-text-primary">
                             {item.description}
                           </span>
                         </div>
                       </div>
-                      <span className="pack-pages">{item.savedAt}</span>
+                      <span className="shrink-0 whitespace-nowrap text-[12px] text-text-muted tabular-nums max-md:self-end">
+                        {item.savedAt}
+                      </span>
                     </div>
                   ))
                 )}
@@ -252,18 +302,21 @@ export function ActiveMembersView({ organizations }: ActiveMembersViewProps) {
 
   return (
     <section>
-      <div className="page-header">
+      <div className="mb-4 flex min-h-8 flex-wrap items-center justify-between gap-x-5 gap-y-3">
         <div>
-          <h1 className="page-title">Active Members</h1>
+          <h1 className="m-0 text-[20px] font-semibold leading-[1.25] tracking-[-0.025em] text-text-primary">
+            Active Members
+          </h1>
         </div>
 
-        <div className="page-header-actions">
-          <div className="header-search">
+        <div className="ml-auto flex flex-wrap items-center justify-end gap-2 max-md:ml-0 max-md:w-full max-md:justify-start">
+          <div className="w-[220px] shrink-0 max-md:w-full">
             <SearchInput
               id="active-members-search"
               value={searchQuery}
               onChange={setSearchQuery}
               placeholder="Search members by name, email, org..."
+              variant="header"
             />
           </div>
 
@@ -279,9 +332,9 @@ export function ActiveMembersView({ organizations }: ActiveMembersViewProps) {
         </div>
       </div>
 
-      <div className="list-card">
+      <div className="overflow-hidden rounded-[var(--radius-lg)] border-0 bg-surface shadow-[var(--shadow-card)]">
         {visibleMembers.length === 0 ? (
-          <div className="empty-state">
+          <div className="px-6 py-12 text-center text-[13.5px] text-text-muted">
             {activeMembers.length === 0
               ? 'No active members found.'
               : 'No matching active members found.'}
@@ -291,42 +344,60 @@ export function ActiveMembersView({ organizations }: ActiveMembersViewProps) {
             <button
               key={user.id}
               type="button"
-              className="list-row clickable-row"
+              className="group/row flex w-full cursor-pointer items-center justify-between gap-[18px] border-x-0 border-t-0 border-b border-border-subtle bg-transparent px-[18px] py-[14px] text-left transition-colors duration-150 last:border-b-0 hover:bg-[oklch(97.8%_0.01_255)] max-md:flex-col max-md:items-stretch"
               onClick={() => {
                 setSelectedMemberId(user.id);
                 setActiveTab('knowledge-packs');
               }}
             >
-              <div className="request-info">
-                <div className="active-member-row-grid">
-                  <div className="member-header-stack">
-                    <span className="request-name">{user.name}</span>
-                    <span className="request-role">{user.role}</span>
+              <div className="min-w-0 flex-1">
+                <div className="grid max-w-[920px] grid-cols-[minmax(0,1.15fr)_minmax(0,1.45fr)_minmax(0,1.15fr)_minmax(0,0.95fr)] items-center gap-x-5 gap-y-3 max-[1024px]:grid-cols-2 max-[1024px]:gap-x-8 max-[1024px]:gap-y-3 max-md:grid-cols-1 max-md:gap-3">
+                  <div className="flex min-w-0 flex-col items-start gap-[2px]">
+                    <span className="max-w-full truncate text-[14px] font-semibold leading-[1.45] text-text-primary">
+                      {user.name}
+                    </span>
+                    <span className="max-w-full truncate text-[11px] font-normal leading-[1.45] text-text-muted">
+                      {user.role}
+                    </span>
                   </div>
 
-                  <div className="meta-item">
-                    <span className="meta-label">Email</span>
-                    <span className="meta-value">{user.email}</span>
+                  <div className="flex min-w-0 flex-col gap-[2px]">
+                    <span className="whitespace-nowrap text-[11px] text-text-muted">
+                      Email
+                    </span>
+                    <span className="truncate text-[12.5px] font-medium text-text-primary">
+                      {user.email}
+                    </span>
                   </div>
-                  <div className="meta-item">
-                    <span className="meta-label">Organization</span>
-                    <span className="meta-value">{organization.name}</span>
+                  <div className="flex min-w-0 flex-col gap-[2px]">
+                    <span className="whitespace-nowrap text-[11px] text-text-muted">
+                      Organization
+                    </span>
+                    <span className="truncate text-[12.5px] font-medium text-text-primary">
+                      {organization.name}
+                    </span>
                   </div>
-                  <div className="meta-item">
-                    <span className="meta-label">Last active</span>
-                    <span className="meta-value">{user.lastActive}</span>
+                  <div className="flex min-w-0 flex-col gap-[2px]">
+                    <span className="whitespace-nowrap text-[11px] text-text-muted">
+                      Last active
+                    </span>
+                    <span className="truncate text-[12.5px] font-medium text-text-primary">
+                      {user.lastActive}
+                    </span>
                   </div>
                 </div>
               </div>
 
-              <div className="member-tokens-box">
-                <span className="meta-label">Used tokens</span>
-                <span className="meta-value member-tokens-value">
+              <div className="ml-auto flex min-w-[108px] shrink-0 flex-col items-start gap-[2px] rounded-[var(--radius-md)] border border-[#dbe7fb] bg-[#f4f8ff] px-[14px] py-[9px] text-left transition-[background-color,border-color] duration-150 group-hover/row:border-[#bfd7fc] group-hover/row:bg-[#ebf3ff] max-md:ml-0">
+                <span className="whitespace-nowrap text-[11px] text-text-muted">
+                  Used tokens
+                </span>
+                <span className="truncate text-[13.5px] font-semibold text-[#0b66e4] tabular-nums">
                   {user.usedTokens}
                 </span>
               </div>
 
-              <span className="row-chevron-action">
+              <span className="inline-flex shrink-0 items-center gap-[6px] whitespace-nowrap text-[13px] font-semibold text-brand group-hover/row:text-[oklch(34%_0.12_258)]">
                 <span>View details</span>
                 <ChevronRight size={15} strokeWidth={1.75} />
               </span>

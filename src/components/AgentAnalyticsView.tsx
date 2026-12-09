@@ -278,14 +278,25 @@ export function AgentAnalyticsView({
   const contextTokens = Math.round((totalTokensBurned * contextShare) / 100);
   const outputTokens = Math.max(0, totalTokensBurned - promptTokens - contextTokens);
 
+  const panelCls =
+    'flex flex-col gap-4 rounded-[var(--radius-lg)] border-0 bg-surface px-5 py-[18px] shadow-[var(--shadow-card)]';
+  const kpiCardCls =
+    'flex flex-col gap-[6px] rounded-[var(--radius-lg)] border-0 bg-surface px-[18px] py-4 shadow-[var(--shadow-card)]';
+  const segTabsCls =
+    'inline-flex h-8 items-center gap-[2px] rounded-full border border-border-subtle bg-subtle p-[2px]';
+  const segTabCls = (active: boolean) =>
+    `inline-flex h-full cursor-pointer items-center gap-[5px] whitespace-nowrap rounded-full border-0 px-3 text-[12.5px] font-medium hover:text-text-primary ${
+      active ? 'bg-surface text-text-primary' : 'bg-transparent text-text-muted'
+    }`;
+
   return (
-    <section className="agent-analytics-root">
+    <section className="flex flex-col gap-4">
       {/* Page Header */}
-      <div className="page-header">
-        <div className="agent-analytics-title-group">
+      <div className="mb-4 flex min-h-8 flex-wrap items-center justify-between gap-x-5 gap-y-3">
+        <div className="flex min-w-0 items-center gap-3">
           <button
             type="button"
-            className="back-chevron-btn"
+            className="-ml-1 inline-flex shrink-0 cursor-pointer items-center justify-center border-0 bg-transparent p-0 text-text-secondary transition-colors duration-150 hover:text-text-primary"
             onClick={onBack}
             aria-label="Back to Agents"
             title="Back to Agents"
@@ -301,23 +312,30 @@ export function AgentAnalyticsView({
             size={40}
           />
 
-          <div className="agent-analytics-heading-copy">
-            <div className="agent-analytics-heading-row">
-              <h1 className="page-title">{agent.name}</h1>
-              <span
-                className={`agent-status-pill ${agentStatus === 'published' ? 'published' : 'draft'}`}
-              >
+          <div className="flex min-w-0 flex-col gap-[3px]">
+            <div className="flex flex-wrap items-center gap-[10px]">
+              <h1 className="m-0 text-[20px] font-semibold leading-[1.25] tracking-[-0.025em] text-text-primary">
+                {agent.name}
+              </h1>
+              <span className="inline-flex items-center gap-[6px] rounded-[6px] border border-border-default bg-surface px-[9px] py-[2px] text-[11.5px] font-medium leading-[1.45] text-text-primary">
+                <span
+                  className={`h-[6px] w-[6px] shrink-0 rounded-full ${
+                    agentStatus === 'published'
+                      ? 'bg-[#16a34a]'
+                      : 'bg-[#d97706]'
+                  }`}
+                />
                 {agentStatus === 'published' ? 'Published' : 'Draft'}
               </span>
             </div>
-            <span className="agent-analytics-meta-line">
+            <span className="text-[12px] capitalize text-text-muted">
               {agent.category ?? 'General Copilot'} · {modelName} ·{' '}
               {agent.visibility ?? 'team'} visibility
             </span>
           </div>
         </div>
 
-        <div className="page-header-actions">
+        <div className="ml-auto flex flex-wrap items-center justify-end gap-2 max-md:ml-0 max-md:w-full max-md:justify-start">
           <FilterSelect
             ariaLabel="Analytics time range"
             value={range}
@@ -330,7 +348,7 @@ export function AgentAnalyticsView({
 
           <button
             type="button"
-            className="btn btn-secondary"
+            className="inline-flex h-8 min-h-8 cursor-pointer items-center justify-center gap-[6px] whitespace-nowrap rounded-[var(--radius-md)] border border-border-default bg-surface px-3 py-0 text-[13px] font-medium leading-none text-text-primary"
             onClick={onConfigure}
           >
             <Settings2 size={14} strokeWidth={1.85} />
@@ -340,79 +358,87 @@ export function AgentAnalyticsView({
       </div>
 
       {/* KPI Cards */}
-      <div className="agent-kpi-grid">
-        <div className="surface-card agent-kpi-card">
-          <div className="agent-kpi-top">
-            <span className="meta-label">Total Runs</span>
-            <span className="agent-kpi-icon blue">
+      <div className="grid grid-cols-4 gap-[14px] max-[1024px]:grid-cols-2 max-md:grid-cols-1">
+        <div className={kpiCardCls}>
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-[11px] text-text-muted">Total Runs</span>
+            <span className="inline-flex h-[26px] w-[26px] items-center justify-center rounded-[7px] bg-[#eaf2ff] text-[#0b66e4]">
               <Activity size={14} strokeWidth={1.9} />
             </span>
           </div>
-          <div className="agent-kpi-value">{totalRuns.toLocaleString()}</div>
-          <div className="agent-kpi-sub">
-            <span className="agent-kpi-delta positive">+12.4%</span> vs prior
-            period
+          <div className="text-[22px] font-semibold leading-[1.2] tracking-[-0.025em] text-text-primary tabular-nums">
+            {totalRuns.toLocaleString()}
+          </div>
+          <div className="text-[11.5px] text-text-muted">
+            <span className="font-semibold text-[#16a34a]">+12.4%</span> vs
+            prior period
           </div>
         </div>
 
-        <div className="surface-card agent-kpi-card">
-          <div className="agent-kpi-top">
-            <span className="meta-label">Success Rate</span>
-            <span className="agent-kpi-icon green">
+        <div className={kpiCardCls}>
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-[11px] text-text-muted">Success Rate</span>
+            <span className="inline-flex h-[26px] w-[26px] items-center justify-center rounded-[7px] bg-[#eafaf1] text-[#16a34a]">
               <CheckCircle2 size={14} strokeWidth={1.9} />
             </span>
           </div>
-          <div className="agent-kpi-value">{successRate}%</div>
-          <div className="agent-kpi-sub">
+          <div className="text-[22px] font-semibold leading-[1.2] tracking-[-0.025em] text-text-primary tabular-nums">
+            {successRate}%
+          </div>
+          <div className="text-[11.5px] text-text-muted">
             {totalIssues} issue{totalIssues === 1 ? '' : 's'} flagged in{' '}
             {range}
           </div>
         </div>
 
-        <div className="surface-card agent-kpi-card">
-          <div className="agent-kpi-top">
-            <span className="meta-label">Avg. Latency</span>
-            <span className="agent-kpi-icon navy">
+        <div className={kpiCardCls}>
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-[11px] text-text-muted">Avg. Latency</span>
+            <span className="inline-flex h-[26px] w-[26px] items-center justify-center rounded-[7px] bg-subtle text-navy">
               <Clock size={14} strokeWidth={1.9} />
             </span>
           </div>
-          <div className="agent-kpi-value">
+          <div className="text-[22px] font-semibold leading-[1.2] tracking-[-0.025em] text-text-primary tabular-nums">
             {(avgLatencyMs / 1000).toFixed(2)}s
           </div>
-          <div className="agent-kpi-sub">
+          <div className="text-[11.5px] text-text-muted">
             P95: {(p95LatencyMs / 1000).toFixed(2)}s · Streaming{' '}
             {agent.modelConfig?.streaming === false ? 'Off' : 'On'}
           </div>
         </div>
 
-        <div className="surface-card agent-kpi-card">
-          <div className="agent-kpi-top">
-            <span className="meta-label">Tokens Burned</span>
-            <span className="agent-kpi-icon amber">
+        <div className={kpiCardCls}>
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-[11px] text-text-muted">Tokens Burned</span>
+            <span className="inline-flex h-[26px] w-[26px] items-center justify-center rounded-[7px] bg-[#fef3c7] text-[#d97706]">
               <Flame size={14} strokeWidth={1.9} />
             </span>
           </div>
-          <div className="agent-kpi-value">
+          <div className="text-[22px] font-semibold leading-[1.2] tracking-[-0.025em] text-text-primary tabular-nums">
             {totalTokensBurned.toLocaleString()}
           </div>
-          <div className="agent-kpi-sub">
-            Est. cost <strong>${estimatedSpend}</strong> ({modelName})
+          <div className="text-[11.5px] text-text-muted">
+            Est. cost{' '}
+            <strong className="font-semibold text-text-primary">
+              ${estimatedSpend}
+            </strong>{' '}
+            ({modelName})
           </div>
         </div>
       </div>
 
       {/* Charts Row */}
-      <div className="agent-analytics-charts-grid">
+      <div className="grid grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)] items-stretch gap-4 max-[1024px]:grid-cols-1">
         {/* Main Telemetry Bar Chart */}
-        <div className="surface-card agent-analytics-panel">
-          <div className="agent-analytics-panel-header">
+        <div className={panelCls}>
+          <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
-              <h2 className="agent-analytics-panel-title">
+              <h2 className="m-0 text-[14.5px] font-semibold text-text-primary">
                 Usage &amp; Tokens Burned
               </h2>
-              <p className="agent-analytics-panel-subtitle">
+              <p className="mt-[3px] mb-0 text-[12px] text-text-muted">
                 {activeHoverPoint.fullDate}:{' '}
-                <strong>
+                <strong className="font-semibold text-text-primary">
                   {metricTab === 'tokens'
                     ? `${activeHoverPoint.tokens.toLocaleString()} tokens`
                     : metricTab === 'runs'
@@ -422,7 +448,7 @@ export function AgentAnalyticsView({
               </p>
             </div>
 
-            <div className="segmented-tabs" role="tablist">
+            <div className={segTabsCls} role="tablist">
               {(
                 [
                   { id: 'tokens', label: 'Tokens' },
@@ -435,7 +461,7 @@ export function AgentAnalyticsView({
                   type="button"
                   role="tab"
                   aria-selected={metricTab === tab.id}
-                  className={`segmented-tab ${metricTab === tab.id ? 'active' : ''}`}
+                  className={segTabCls(metricTab === tab.id)}
                   onClick={() => setMetricTab(tab.id)}
                 >
                   {tab.label}
@@ -445,10 +471,13 @@ export function AgentAnalyticsView({
           </div>
 
           <div
-            className="agent-analytics-bar-plot"
+            className="flex h-[184px] items-stretch gap-3 pt-[6px]"
             onMouseLeave={() => setHoveredBarIdx(null)}
           >
-            <div className="agent-analytics-y-axis" aria-hidden="true">
+            <div
+              className="flex min-w-[44px] flex-col justify-between pb-5 text-right text-[11px] text-text-muted tabular-nums"
+              aria-hidden="true"
+            >
               <span>
                 {metricTab === 'latency'
                   ? `${maxMetricVal}ms`
@@ -462,15 +491,18 @@ export function AgentAnalyticsView({
               <span>0</span>
             </div>
 
-            <div className="agent-analytics-bars-wrap">
-              <div className="agent-analytics-gridlines" aria-hidden="true">
-                <span />
-                <span />
-                <span />
+            <div className="relative flex min-w-0 flex-1 flex-col">
+              <div
+                className="pointer-events-none absolute inset-x-0 top-0 bottom-5 flex flex-col justify-between"
+                aria-hidden="true"
+              >
+                <span className="w-full border-b border-dashed border-border-subtle" />
+                <span className="w-full border-b border-dashed border-border-subtle" />
+                <span className="w-full border-b border-dashed border-border-subtle" />
               </div>
 
               <div
-                className="agent-analytics-bars"
+                className="relative z-1 grid flex-1 gap-2"
                 style={{
                   gridTemplateColumns: `repeat(${series.length}, minmax(0, 1fr))`,
                 }}
@@ -490,18 +522,26 @@ export function AgentAnalyticsView({
                   return (
                     <div
                       key={`${range}-${point.fullDate}`}
-                      className="agent-analytics-bar-col"
+                      className="flex min-w-0 cursor-pointer flex-col items-center gap-[6px]"
                       onMouseEnter={() => setHoveredBarIdx(idx)}
                       title={`${point.fullDate}: ${val.toLocaleString()}`}
                     >
-                      <div className="agent-analytics-bar-track">
+                      <div className="flex w-full flex-1 items-end justify-center">
                         <div
-                          className={`agent-analytics-bar ${isHighlighted ? 'active' : ''}`}
+                          className={`w-full max-w-[30px] rounded-t-[6px] rounded-b-[2px] transition-[background-color,height] duration-140 ${
+                            isHighlighted
+                              ? 'bg-gradient-to-b from-[#0b66e4] to-navy'
+                              : 'bg-[#dbeafe]'
+                          }`}
                           style={{ height: `${pct}%` }}
                         />
                       </div>
                       <span
-                        className={`agent-analytics-x-label ${isHighlighted ? 'active' : ''}`}
+                        className={`h-[14px] whitespace-nowrap text-[10.5px] leading-[14px] ${
+                          isHighlighted
+                            ? 'font-semibold text-text-primary'
+                            : 'text-text-muted'
+                        }`}
                       >
                         {series.length <= 8 || idx % 3 === 0 || idx === series.length - 1
                           ? point.label
@@ -516,17 +556,17 @@ export function AgentAnalyticsView({
         </div>
 
         {/* Performance & Token Breakdown */}
-        <div className="surface-card agent-analytics-panel">
-          <div className="agent-analytics-panel-header">
+        <div className={panelCls}>
+          <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
-              <h2 className="agent-analytics-panel-title">
+              <h2 className="m-0 text-[14.5px] font-semibold text-text-primary">
                 Reliability &amp; Token Mix
               </h2>
             </div>
           </div>
 
-          <div className="agent-donut-row">
-            <div className="agent-donut-wrap">
+          <div className="flex items-center gap-[18px]">
+            <div className="relative h-[116px] w-[116px] shrink-0">
               <svg width="116" height="116" viewBox="0 0 116 116" aria-hidden="true">
                 <circle
                   cx="58"
@@ -574,100 +614,125 @@ export function AgentAnalyticsView({
                   />
                 )}
               </svg>
-              <div className="agent-donut-center">
-                <span className="agent-donut-pct">{successRate}%</span>
-                <span className="agent-donut-cap">Healthy</span>
+              <div className="absolute inset-0 flex flex-col items-center justify-center gap-[1px]">
+                <span className="text-[18px] font-semibold leading-[1.1] tracking-[-0.02em] text-text-primary tabular-nums">
+                  {successRate}%
+                </span>
+                <span className="text-[10.5px] font-semibold text-[#16a34a]">
+                  Healthy
+                </span>
               </div>
             </div>
 
-            <div className="agent-reliability-legend">
-              <div className="agent-legend-item">
-                <span className="agent-legend-dot blue" />
-                <span className="agent-legend-label">Succeeded</span>
-                <span className="agent-legend-pct">{succeededPct}%</span>
-                <span className="agent-legend-val">
+            <div className="flex min-w-0 flex-1 flex-col gap-[7px]">
+              <div className="flex items-center gap-2 rounded-[8px] border border-border-subtle bg-[var(--bg-sidebar)] px-[10px] py-[7px] text-[12px]">
+                <span className="h-2 w-2 shrink-0 rounded-full bg-[#0b66e4]" />
+                <span className="min-w-0 flex-1 truncate font-medium text-text-secondary">
+                  Succeeded
+                </span>
+                <span className="text-[11px] text-text-muted tabular-nums">
+                  {succeededPct}%
+                </span>
+                <span className="min-w-[30px] text-right font-semibold text-text-primary tabular-nums">
                   {succeededCount.toLocaleString()}
                 </span>
               </div>
-              <div className="agent-legend-item">
-                <span className="agent-legend-dot amber" />
-                <span className="agent-legend-label">Retries / Warnings</span>
-                <span className="agent-legend-pct">{retryPct}%</span>
-                <span className="agent-legend-val">
+              <div className="flex items-center gap-2 rounded-[8px] border border-border-subtle bg-[var(--bg-sidebar)] px-[10px] py-[7px] text-[12px]">
+                <span className="h-2 w-2 shrink-0 rounded-full bg-[#f59e0b]" />
+                <span className="min-w-0 flex-1 truncate font-medium text-text-secondary">
+                  Retries / Warnings
+                </span>
+                <span className="text-[11px] text-text-muted tabular-nums">
+                  {retryPct}%
+                </span>
+                <span className="min-w-[30px] text-right font-semibold text-text-primary tabular-nums">
                   {retryCount.toLocaleString()}
                 </span>
               </div>
-              <div className="agent-legend-item">
-                <span className="agent-legend-dot red" />
-                <span className="agent-legend-label">Failed Calls</span>
-                <span className="agent-legend-pct">{failedPct}%</span>
-                <span className="agent-legend-val">
+              <div className="flex items-center gap-2 rounded-[8px] border border-border-subtle bg-[var(--bg-sidebar)] px-[10px] py-[7px] text-[12px]">
+                <span className="h-2 w-2 shrink-0 rounded-full bg-[#ef4444]" />
+                <span className="min-w-0 flex-1 truncate font-medium text-text-secondary">
+                  Failed Calls
+                </span>
+                <span className="text-[11px] text-text-muted tabular-nums">
+                  {failedPct}%
+                </span>
+                <span className="min-w-[30px] text-right font-semibold text-text-primary tabular-nums">
                   {failedCount.toLocaleString()}
                 </span>
               </div>
             </div>
           </div>
 
-          <div className="agent-token-mix-block">
-            <div className="agent-token-mix-header">
-              <span className="agent-token-mix-heading">
+          <div className="mt-auto flex flex-col gap-[10px] border-t border-border-subtle pt-[14px]">
+            <div className="flex items-center justify-between">
+              <span className="text-[12.5px] font-semibold text-text-primary">
                 Token Burn Breakdown
               </span>
-              <span className="agent-token-mix-total">
+              <span className="rounded-[6px] border border-[#dbe7fb] bg-[#f4f8ff] px-2 py-[2px] text-[11.5px] font-semibold text-[#0b66e4] tabular-nums">
                 {totalTokensBurned.toLocaleString()} total
               </span>
             </div>
 
-            <div className="agent-token-mix-bar" aria-hidden="true">
+            <div
+              className="flex h-[10px] gap-[3px] overflow-hidden rounded-full"
+              aria-hidden="true"
+            >
               <span
-                className="seg-input"
+                className="rounded-l-full rounded-r-[2px] bg-navy"
                 style={{ width: `${inputShare}%` }}
                 title={`Prompt: ${promptTokens.toLocaleString()} tokens (${inputShare}%)`}
               />
               <span
-                className="seg-context"
+                className="rounded-[2px] bg-[#0b66e4]"
                 style={{ width: `${contextShare}%` }}
                 title={`Knowledge: ${contextTokens.toLocaleString()} tokens (${contextShare}%)`}
               />
               <span
-                className="seg-output"
+                className="rounded-l-[2px] rounded-r-full bg-[#60a5fa]"
                 style={{ width: `${outputShare}%` }}
                 title={`Output: ${outputTokens.toLocaleString()} tokens (${outputShare}%)`}
               />
             </div>
 
-            <div className="agent-token-mix-cards">
-              <div className="agent-token-mix-card">
-                <div className="agent-token-mix-card-top">
-                  <span className="agent-token-swatch input" />
-                  <span className="meta-label">Prompt</span>
+            <div className="grid grid-cols-3 gap-2">
+              <div className="flex flex-col gap-[2px] rounded-[8px] border border-border-subtle bg-[var(--bg-sidebar)] px-[10px] py-2">
+                <div className="flex items-center gap-[6px]">
+                  <span className="h-[7px] w-[7px] shrink-0 rounded-full bg-navy" />
+                  <span className="text-[11px] text-text-muted">Prompt</span>
                 </div>
-                <div className="agent-token-mix-card-val">
+                <div className="text-[13px] font-semibold text-text-primary tabular-nums">
                   {promptTokens.toLocaleString()}
                 </div>
-                <div className="agent-token-mix-card-pct">{inputShare}%</div>
+                <div className="text-[11px] text-text-muted tabular-nums">
+                  {inputShare}%
+                </div>
               </div>
 
-              <div className="agent-token-mix-card">
-                <div className="agent-token-mix-card-top">
-                  <span className="agent-token-swatch context" />
-                  <span className="meta-label">Knowledge</span>
+              <div className="flex flex-col gap-[2px] rounded-[8px] border border-border-subtle bg-[var(--bg-sidebar)] px-[10px] py-2">
+                <div className="flex items-center gap-[6px]">
+                  <span className="h-[7px] w-[7px] shrink-0 rounded-full bg-[#0b66e4]" />
+                  <span className="text-[11px] text-text-muted">Knowledge</span>
                 </div>
-                <div className="agent-token-mix-card-val">
+                <div className="text-[13px] font-semibold text-text-primary tabular-nums">
                   {contextTokens.toLocaleString()}
                 </div>
-                <div className="agent-token-mix-card-pct">{contextShare}%</div>
+                <div className="text-[11px] text-text-muted tabular-nums">
+                  {contextShare}%
+                </div>
               </div>
 
-              <div className="agent-token-mix-card">
-                <div className="agent-token-mix-card-top">
-                  <span className="agent-token-swatch output" />
-                  <span className="meta-label">Output</span>
+              <div className="flex flex-col gap-[2px] rounded-[8px] border border-border-subtle bg-[var(--bg-sidebar)] px-[10px] py-2">
+                <div className="flex items-center gap-[6px]">
+                  <span className="h-[7px] w-[7px] shrink-0 rounded-full bg-[#60a5fa]" />
+                  <span className="text-[11px] text-text-muted">Output</span>
                 </div>
-                <div className="agent-token-mix-card-val">
+                <div className="text-[13px] font-semibold text-text-primary tabular-nums">
                   {outputTokens.toLocaleString()}
                 </div>
-                <div className="agent-token-mix-card-pct">{outputShare}%</div>
+                <div className="text-[11px] text-text-muted tabular-nums">
+                  {outputShare}%
+                </div>
               </div>
             </div>
           </div>
@@ -675,22 +740,22 @@ export function AgentAnalyticsView({
       </div>
 
       {/* Tools & Organization Usage */}
-      <div className="agent-analytics-two-col">
-        <div className="surface-card agent-analytics-panel">
-          <div className="agent-analytics-panel-header">
+      <div className="grid grid-cols-2 items-stretch gap-4 max-[1024px]:grid-cols-1">
+        <div className={panelCls}>
+          <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
-              <h2 className="agent-analytics-panel-title">
+              <h2 className="m-0 text-[14.5px] font-semibold text-text-primary">
                 Tool Performance
               </h2>
             </div>
           </div>
 
           {enabledTools.length === 0 ? (
-            <div className="agent-analytics-empty-inline">
+            <div className="py-5 text-[12.5px] text-text-muted">
               No external tools enabled on this agent.
             </div>
           ) : (
-            <div className="agent-analytics-list">
+            <div className="flex flex-col">
               {enabledTools.map((tool, i) => {
                 const calls = Math.round(
                   totalRuns * (0.42 - i * 0.11 > 0.12 ? 0.42 - i * 0.11 : 0.18),
@@ -698,25 +763,28 @@ export function AgentAnalyticsView({
                 const toolLatency = 290 + ((seed + i * 73) % 310);
                 const toolOkRate = (98.2 + ((seed + i) % 14) * 0.1).toFixed(1);
                 return (
-                  <div key={tool.id} className="agent-analytics-list-row">
-                    <div className="agent-analytics-row-left">
-                      <span className="agent-analytics-row-icon">
+                  <div
+                    key={tool.id}
+                    className="flex items-center justify-between gap-3 border-b border-border-subtle py-[10px] first:pt-0 last:border-b-0 last:pb-0"
+                  >
+                    <div className="flex min-w-0 items-center gap-[10px]">
+                      <span className="inline-flex h-[30px] w-[30px] shrink-0 items-center justify-center rounded-[8px] bg-[#f4f8ff] text-[#0b66e4]">
                         <Wrench size={14} strokeWidth={1.8} />
                       </span>
                       <div>
-                        <div className="agent-analytics-row-title">
+                        <div className="text-[13px] font-semibold text-text-primary">
                           {tool.name}
                         </div>
-                        <div className="agent-analytics-row-sub">
+                        <div className="text-[11.5px] text-text-muted">
                           {tool.scope ?? 'Default scope'} · {toolLatency}ms avg
                         </div>
                       </div>
                     </div>
-                    <div className="agent-analytics-row-right">
-                      <span className="agent-analytics-row-stat">
+                    <div className="flex shrink-0 flex-col items-end gap-[2px]">
+                      <span className="text-[12.5px] font-semibold text-text-primary tabular-nums">
                         {calls.toLocaleString()} calls
                       </span>
-                      <span className="agent-analytics-row-sub">
+                      <span className="text-[11.5px] text-text-muted">
                         {toolOkRate}% ok
                       </span>
                     </div>
@@ -727,26 +795,31 @@ export function AgentAnalyticsView({
           )}
         </div>
 
-        <div className="surface-card agent-analytics-panel">
-          <div className="agent-analytics-panel-header">
+        <div className={panelCls}>
+          <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
-              <h2 className="agent-analytics-panel-title">
+              <h2 className="m-0 text-[14.5px] font-semibold text-text-primary">
                 Top Consuming Organizations
               </h2>
             </div>
           </div>
 
-          <div className="agent-analytics-list">
+          <div className="flex flex-col">
             {topOrgs.map((org) => (
-              <div key={org.name} className="agent-analytics-list-row">
+              <div
+                key={org.name}
+                className="flex items-center justify-between gap-3 border-b border-border-subtle py-[10px] first:pt-0 last:border-b-0 last:pb-0"
+              >
                 <div>
-                  <div className="agent-analytics-row-title">{org.name}</div>
-                  <div className="agent-analytics-row-sub">
+                  <div className="text-[13px] font-semibold text-text-primary">
+                    {org.name}
+                  </div>
+                  <div className="text-[11.5px] text-text-muted">
                     {org.plan} plan · {org.runs.toLocaleString()} runs
                   </div>
                 </div>
-                <div className="agent-analytics-row-right">
-                  <span className="agent-analytics-row-stat">
+                <div className="flex shrink-0 flex-col items-end gap-[2px]">
+                  <span className="text-[12.5px] font-semibold text-text-primary tabular-nums">
                     {org.tokens.toLocaleString()} tokens
                   </span>
                 </div>
@@ -757,15 +830,15 @@ export function AgentAnalyticsView({
       </div>
 
       {/* Issues & Alerts Table */}
-      <div className="surface-card agent-analytics-panel">
-        <div className="agent-analytics-panel-header">
+      <div className={panelCls}>
+        <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
-            <h2 className="agent-analytics-panel-title">
+            <h2 className="m-0 text-[14.5px] font-semibold text-text-primary">
               Issues &amp; Guardrail Events
             </h2>
           </div>
 
-          <div className="segmented-tabs" role="tablist">
+          <div className={segTabsCls} role="tablist">
             {(
               [
                 { id: 'all', label: 'All' },
@@ -778,7 +851,7 @@ export function AgentAnalyticsView({
                 type="button"
                 role="tab"
                 aria-selected={issueFilter === tab.id}
-                className={`segmented-tab ${issueFilter === tab.id ? 'active' : ''}`}
+                className={segTabCls(issueFilter === tab.id)}
                 onClick={() => setIssueFilter(tab.id)}
               >
                 {tab.label}
@@ -787,49 +860,73 @@ export function AgentAnalyticsView({
           </div>
         </div>
 
-        <div className="agent-issues-list">
+        <div className="flex flex-col gap-[10px]">
           {filteredIssues.map((issue) => (
-            <div key={issue.id} className="agent-issue-row">
-              <div className="agent-issue-main">
+            <div
+              key={issue.id}
+              className="grid grid-cols-[minmax(0,1fr)_530px] items-center gap-x-7 gap-y-4 rounded-[var(--radius-md)] border border-border-subtle bg-[var(--bg-sidebar)] px-[18px] py-4 max-[1024px]:grid-cols-1 max-[1024px]:gap-[14px]"
+            >
+              <div className="flex min-w-0 items-start gap-[14px]">
                 <span
-                  className={`agent-issue-icon ${issue.severity}`}
+                  className={`mt-[2px] inline-flex shrink-0 items-center justify-center ${
+                    issue.severity === 'error'
+                      ? 'text-[#dc2626]'
+                      : 'text-[#d97706]'
+                  }`}
                   aria-hidden="true"
                 >
                   <AlertTriangle size={16} strokeWidth={1.9} />
                 </span>
-                <div className="agent-issue-copy">
-                  <span className="agent-issue-title">{issue.title}</span>
-                  <p className="agent-issue-detail">{issue.detail}</p>
+                <div className="flex min-w-0 flex-col gap-[5px]">
+                  <span className="text-[13.5px] font-semibold leading-[1.4] text-text-primary">
+                    {issue.title}
+                  </span>
+                  <p className="m-0 max-w-[560px] text-[12.5px] leading-normal text-text-secondary">
+                    {issue.detail}
+                  </p>
                 </div>
               </div>
 
-              <div className="agent-issue-meta">
-                <div className="meta-item">
-                  <span className="meta-label">Organization</span>
-                  <span className="meta-value">{issue.organization}</span>
+              <div className="grid w-[530px] shrink-0 grid-cols-[145px_98px_116px_124px] items-center gap-x-4 gap-y-3 max-[1024px]:w-full max-[1024px]:grid-cols-4 max-md:grid-cols-2">
+                <div className="flex min-w-0 flex-col gap-[2px]">
+                  <span className="whitespace-nowrap text-[11px] text-text-muted">
+                    Organization
+                  </span>
+                  <span className="truncate text-[12.5px] font-medium text-text-primary">
+                    {issue.organization}
+                  </span>
                 </div>
-                <div className="meta-item">
-                  <span className="meta-label">Tokens burned</span>
-                  <span className="meta-value">
+                <div className="flex min-w-0 flex-col gap-[2px]">
+                  <span className="whitespace-nowrap text-[11px] text-text-muted">
+                    Tokens burned
+                  </span>
+                  <span className="truncate text-[12.5px] font-medium text-text-primary">
                     {issue.tokensBurned.toLocaleString()}
                   </span>
                 </div>
-                <div className="meta-item">
-                  <span className="meta-label">Status</span>
-                  <span
-                    className={`agent-issue-status-tag ${
-                      issue.statusLabel === 'Resolved' ||
-                      issue.statusLabel === 'Auto-retried'
-                        ? 'ok'
-                        : 'pending'
-                    }`}
-                  >
+                <div className="flex min-w-0 flex-col gap-[2px]">
+                  <span className="whitespace-nowrap text-[11px] text-text-muted">
+                    Status
+                  </span>
+                  <span className="inline-flex w-fit items-center gap-[6px] rounded-[6px] border border-border-default bg-surface px-2 py-[2px] text-[11.5px] font-medium text-text-primary">
+                    <span
+                      className={`h-[6px] w-[6px] shrink-0 rounded-full ${
+                        issue.statusLabel === 'Resolved' ||
+                        issue.statusLabel === 'Auto-retried'
+                          ? 'bg-[#16a34a]'
+                          : 'bg-[#d97706]'
+                      }`}
+                    />
                     {issue.statusLabel}
                   </span>
                 </div>
-                <div className="meta-item">
-                  <span className="meta-label">Occurred</span>
-                  <span className="meta-value">{issue.occurredAt}</span>
+                <div className="flex min-w-0 flex-col gap-[2px]">
+                  <span className="whitespace-nowrap text-[11px] text-text-muted">
+                    Occurred
+                  </span>
+                  <span className="truncate text-[12.5px] font-medium text-text-primary">
+                    {issue.occurredAt}
+                  </span>
                 </div>
               </div>
             </div>

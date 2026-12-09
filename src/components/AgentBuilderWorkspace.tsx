@@ -858,92 +858,115 @@ export function AgentBuilderWorkspace({
   const editingTool = tools.find((t) => t.id === editingToolId) ?? null;
 
   return (
-    <section className="agent-studio-root">
-      <div className="agent-studio-sticky-bar">
+    <section className="flex flex-col gap-[16px] min-h-[calc(100vh-108px)] max-md:min-h-0">
+      <div className="sticky top-[60px] z-[20] -mt-[20px] pt-[20px] pb-[4px] -mb-[4px] flex flex-col gap-[10px] bg-[linear-gradient(180deg,#edf2fb_0%,#eef3fc_84%,rgba(238,243,252,0)_100%)] max-md:static max-md:m-0 max-md:p-0 max-md:bg-none">
         {/* Studio Top Bar */}
-        <div className="agent-studio-header surface-card">
-        <div className="agent-studio-header-left">
-          <button
-            type="button"
-            className="back-chevron-btn"
-            onClick={onBack}
-            aria-label="Back to Agents"
-            title="Back to Agents"
-          >
-            <ChevronLeft size={21} strokeWidth={1.75} />
-          </button>
+        <div className="py-[16px] px-[22px] flex items-center justify-between gap-[16px] flex-wrap bg-[var(--bg-surface)] border-0 rounded-[var(--radius-lg)] shadow-[var(--shadow-card)]">
+          <div className="flex items-center gap-[10px] min-w-0 flex-1">
+            <button
+              type="button"
+              className="p-0 border-0 bg-transparent text-[var(--text-secondary)] inline-flex items-center justify-center shrink-0 cursor-pointer -ml-1 transition-colors duration-150 hover:text-[var(--text-primary)]"
+              onClick={onBack}
+              aria-label="Back to Agents"
+              title="Back to Agents"
+            >
+              <ChevronLeft size={21} strokeWidth={1.75} />
+            </button>
 
-          <div className="agent-studio-title-wrap">
-            <div className="agent-studio-title-row">
-              <h1 className="agent-studio-title">
-                {name.trim() || 'Create Agent'}
-              </h1>
-              <span
-                className={`agent-status-pill ${status === 'published' ? 'published' : 'draft'}`}
-              >
-                {status === 'published' ? 'Published' : 'Draft'}
-              </span>
-            </div>
-
-            <div className="agent-studio-progress-row">
-              <div
-                className="agent-studio-progress-track"
-                role="progressbar"
-                aria-valuenow={completionPercent}
-                aria-valuemin={0}
-                aria-valuemax={100}
-              >
-                <div
-                  className="agent-studio-progress-fill"
-                  style={{ width: `${completionPercent}%` }}
-                />
+            <div className="flex flex-col gap-[6px] min-w-0">
+              <div className="flex items-center gap-[10px] flex-wrap">
+                <h1 className="m-0 text-[18px] font-semibold tracking-[-0.02em] text-[var(--text-primary)] leading-[1.25]">
+                  {name.trim() || 'Create Agent'}
+                </h1>
+                <span
+                  className={`inline-flex items-center gap-[6px] py-[2px] px-[9px] rounded-[6px] border border-[var(--border-default)] bg-[var(--bg-surface)] text-[var(--text-primary)] text-[11.5px] font-medium leading-[1.45] before:content-[''] before:w-[6px] before:h-[6px] before:rounded-full before:shrink-0 ${
+                    status === 'published'
+                      ? 'before:bg-[#16a34a]'
+                      : 'before:bg-[#d97706]'
+                  }`}
+                >
+                  {status === 'published' ? 'Published' : 'Draft'}
+                </span>
               </div>
-              <span className="agent-studio-progress-label">
-                {completionPercent}% configured ({completedCount}/
-                {STUDIO_SECTIONS.length})
-              </span>
+
+              <div className="flex items-center gap-[10px]">
+                <div
+                  className="w-[150px] h-[6px] rounded-full bg-[var(--bg-subtle)] overflow-hidden"
+                  role="progressbar"
+                  aria-valuenow={completionPercent}
+                  aria-valuemin={0}
+                  aria-valuemax={100}
+                >
+                  <div
+                    className="h-full rounded-full bg-[linear-gradient(90deg,var(--navy)_0%,#0b66e4_100%)] transition-[width] duration-200"
+                    style={{ width: `${completionPercent}%` }}
+                  />
+                </div>
+                <span className="text-[11.5px] font-medium text-[var(--text-muted)]">
+                  {completionPercent}% configured ({completedCount}/
+                  {STUDIO_SECTIONS.length})
+                </span>
+              </div>
             </div>
+          </div>
+
+          <div className="flex items-center gap-[8px] flex-wrap">
+            {saveNotice && (
+              <span className="inline-flex items-center gap-[5px] text-[12px] font-medium text-[#15803d] px-[6px]">
+                <Check size={13} strokeWidth={2.2} />
+                {saveNotice}
+              </span>
+            )}
+            <button
+              type="button"
+              className={`inline-flex items-center justify-center gap-[6px] min-h-[32px] py-[6px] px-[12px] rounded-[var(--radius-sm)] text-[12px] font-medium leading-none cursor-pointer border whitespace-nowrap border-[var(--border-default)] bg-[var(--bg-surface)] text-[var(--text-primary)] ${
+                savingAction === 'draft'
+                  ? 'opacity-85 cursor-wait'
+                  : 'disabled:bg-[var(--bg-subtle)] disabled:text-[#8c8c94] disabled:border-[var(--border-default)] disabled:cursor-not-allowed'
+              }`}
+              disabled={savingAction !== null}
+              onClick={() => handleSaveOrPublish('draft')}
+            >
+              {savingAction === 'draft' && (
+                <Loader2
+                  size={13}
+                  strokeWidth={2}
+                  className="animate-[btnSpin_0.75s_linear_infinite] shrink-0"
+                />
+              )}
+              Save
+            </button>
+            <button
+              type="button"
+              className={`inline-flex items-center justify-center gap-[6px] min-h-[32px] py-[6px] px-[12px] rounded-[var(--radius-sm)] text-[12px] font-medium leading-none cursor-pointer border whitespace-nowrap bg-[var(--accent-primary)] text-[var(--navy-foreground)] border-[var(--accent-primary)] ${
+                savingAction === 'publish'
+                  ? 'opacity-85 cursor-wait'
+                  : 'disabled:bg-[var(--bg-subtle)] disabled:text-[#8c8c94] disabled:border-[var(--border-default)] disabled:cursor-not-allowed'
+              }`}
+              disabled={savingAction !== null}
+              onClick={() => handleSaveOrPublish('published')}
+            >
+              {savingAction === 'publish' && (
+                <Loader2
+                  size={13}
+                  strokeWidth={2}
+                  className="animate-[btnSpin_0.75s_linear_infinite] shrink-0"
+                />
+              )}
+              Publish
+            </button>
           </div>
         </div>
 
-        <div className="agent-studio-header-actions">
-          {saveNotice && (
-            <span className="agent-studio-save-notice">
-              <Check size={13} strokeWidth={2.2} />
-              {saveNotice}
-            </span>
-          )}
-          <button
-            type="button"
-            className={`btn btn-secondary btn-sm ${savingAction === 'draft' ? 'is-loading' : ''}`}
-            disabled={savingAction !== null}
-            onClick={() => handleSaveOrPublish('draft')}
-          >
-            {savingAction === 'draft' && (
-              <Loader2 size={13} strokeWidth={2} className="btn-spinner" />
-            )}
-            Save
-          </button>
-          <button
-            type="button"
-            className={`btn btn-primary btn-sm ${savingAction === 'publish' ? 'is-loading' : ''}`}
-            disabled={savingAction !== null}
-            onClick={() => handleSaveOrPublish('published')}
-          >
-            {savingAction === 'publish' && (
-              <Loader2 size={13} strokeWidth={2} className="btn-spinner" />
-            )}
-            Publish
-          </button>
-        </div>
-      </div>
-
         {validationError && (
-          <div className="agent-studio-alert" role="alert">
+          <div
+            className="flex items-center justify-between gap-[12px] py-[10px] px-[14px] rounded-[var(--radius-md)] bg-[#fef2f2] border border-[#fecaca] text-[#b91c1c] text-[12.5px] font-medium"
+            role="alert"
+          >
             <span>{validationError}</span>
             <button
               type="button"
-              className="icon-btn"
+              className="inline-flex items-center justify-center w-[32px] h-[32px] rounded-[var(--radius-sm)] border border-[var(--border-default)] bg-[var(--bg-surface)] text-[var(--text-muted)] cursor-pointer shrink-0 transition-colors duration-150 hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)]"
               onClick={() => setValidationError('')}
               aria-label="Dismiss error"
             >
@@ -954,14 +977,16 @@ export function AgentBuilderWorkspace({
       </div>
 
       {/* 3-Panel Body */}
-      <div className="agent-studio-grid">
+      <div className="grid grid-cols-[244px_minmax(0,1fr)_340px] gap-[16px] items-stretch h-[calc(100vh-202px)] min-h-[480px] max-[1024px]:grid-cols-[215px_minmax(0,1fr)] max-[1024px]:h-auto max-[1024px]:min-h-0 max-md:grid-cols-1 max-md:h-auto max-md:min-h-0">
         {/* Left Vertical Navigation */}
         <aside
-          className="surface-card agent-studio-sidebar"
+          className="bg-[var(--bg-surface)] border-0 rounded-[var(--radius-lg)] shadow-[var(--shadow-card)] h-full min-h-0 overflow-y-auto py-[14px] px-[10px] flex flex-col gap-[8px] max-[1024px]:h-auto max-[1024px]:overflow-y-visible max-md:static max-md:h-auto max-md:max-h-none max-md:overflow-y-visible"
           aria-label="Agent configuration steps"
         >
-          <div className="agent-studio-nav-heading">Configuration</div>
-          <nav className="agent-studio-nav">
+          <div className="pt-[2px] px-[10px] pb-[4px] text-[11px] font-semibold uppercase tracking-[0.05em] text-[var(--text-muted)]">
+            Configuration
+          </div>
+          <nav className="flex flex-col gap-[3px]">
             {STUDIO_SECTIONS.map((sec) => {
               const isActive = sec.id === activeSection;
               const isDone = completionMap[sec.id];
@@ -969,19 +994,31 @@ export function AgentBuilderWorkspace({
                 <button
                   key={sec.id}
                   type="button"
-                  className={`agent-studio-nav-item ${isActive ? 'active' : ''}`}
+                  className={`w-full flex items-center gap-[10px] py-[9px] px-[10px] border-0 rounded-[var(--radius-sm)] text-[13px] text-left cursor-pointer transition-colors duration-140 ${
+                    isActive
+                      ? 'bg-[var(--bg-sky-active)] text-[var(--navy)] font-semibold'
+                      : 'bg-transparent text-[var(--text-secondary)] font-medium hover:bg-[var(--bg-sidebar)] hover:text-[var(--text-primary)]'
+                  }`}
                   aria-current={isActive ? 'page' : undefined}
                   onClick={() => {
                     setActiveSection(sec.id);
                     setValidationError('');
                   }}
                 >
-                  <span className="agent-studio-nav-icon">
+                  <span
+                    className={`inline-flex items-center justify-center shrink-0 ${
+                      isActive ? 'text-[#0b66e4]' : 'text-[var(--text-muted)]'
+                    }`}
+                  >
                     {renderSectionNavIcon(sec.id)}
                   </span>
-                  <span className="agent-studio-nav-label">{sec.label}</span>
+                  <span className="flex-1 min-w-0">{sec.label}</span>
                   <span
-                    className={`agent-studio-nav-check ${isDone ? 'done' : ''}`}
+                    className={`w-[18px] h-[18px] rounded-full inline-flex items-center justify-center shrink-0 ${
+                      isDone
+                        ? 'bg-[#eafaf1] text-[#16a34a]'
+                        : 'text-[var(--border-strong)]'
+                    }`}
                     title={isDone ? 'Completed' : 'Pending'}
                   >
                     {isDone ? (
@@ -997,36 +1034,39 @@ export function AgentBuilderWorkspace({
         </aside>
 
         {/* Center Focused Section Page */}
-        <div className="surface-card agent-studio-editor">
-          <div className="agent-studio-editor-header">
-            <h2 className="agent-studio-section-title">
+        <div className="bg-[var(--bg-surface)] border-0 rounded-[var(--radius-lg)] shadow-[var(--shadow-card)] flex flex-col h-full min-h-0 min-w-0 overflow-hidden max-[1024px]:h-auto max-[1024px]:overflow-y-visible max-md:static max-md:h-auto max-md:max-h-none max-md:overflow-y-visible">
+          <div className="pt-[24px] px-[28px] pb-[18px] border-b border-[var(--border-subtle)] shrink-0 max-md:px-[18px]">
+            <h2 className="m-0 text-[17px] font-semibold tracking-[-0.02em] text-[var(--text-primary)]">
               {currentSectionMeta.label}
             </h2>
-            <p className="agent-studio-section-subtitle">
+            <p className="mt-[4px] mx-0 mb-0 text-[12.5px] text-[var(--text-muted)]">
               {currentSectionMeta.subtitle}
             </p>
           </div>
 
-          <div className="agent-studio-editor-body">
+          <div className="flex-1 min-h-0 overflow-y-auto py-[26px] px-[28px] max-[1024px]:h-auto max-[1024px]:overflow-y-visible max-md:static max-md:h-auto max-md:max-h-none max-md:overflow-y-visible max-md:px-[18px]">
             {/* 1. GENERAL */}
             {activeSection === 'general' && (
-              <div className="agent-studio-section-fields">
-                <div className="form-field">
-                  <label className="form-label" htmlFor="studio-agent-name">
+              <div className="flex flex-col gap-[24px]">
+                <div className="flex flex-col gap-[6px]">
+                  <label
+                    className="text-[13px] font-medium text-[var(--text-primary)]"
+                    htmlFor="studio-agent-name"
+                  >
                     Agent Name
                   </label>
-                  <div className="agent-modern-input-wrap">
+                  <div className="relative flex items-center">
                     <input
                       id="studio-agent-name"
                       type="text"
-                      className="agent-modern-input"
+                      className="w-full py-[10px] pr-[32px] pl-[2px] border-0 border-b-[1.5px] border-b-[var(--border-default)] rounded-none bg-transparent text-[var(--text-primary)] text-[15px] font-medium outline-none transition-[border-color] duration-150 focus:border-b-[#0b66e4] placeholder:text-[oklch(68%_0.025_258)] placeholder:font-normal"
                       value={name}
                       onChange={(e) => setName(e.target.value)}
                       placeholder="e.g. Market Entry Analyst"
                     />
                     {name.trim().length > 0 && (
                       <span
-                        className="agent-input-valid-check"
+                        className="absolute right-[4px] text-[#16a34a] inline-flex items-center"
                         aria-hidden="true"
                       >
                         <Check size={14} strokeWidth={2.4} />
@@ -1035,34 +1075,42 @@ export function AgentBuilderWorkspace({
                   </div>
                 </div>
 
-                <div className="form-field">
-                  <label className="form-label" htmlFor="studio-agent-desc">
+                <div className="flex flex-col gap-[6px]">
+                  <label
+                    className="text-[13px] font-medium text-[var(--text-primary)]"
+                    htmlFor="studio-agent-desc"
+                  >
                     Description
                   </label>
                   <textarea
                     id="studio-agent-desc"
-                    className="form-textarea agent-modern-textarea"
+                    className="w-full py-[9px] px-[12px] rounded-[var(--radius-sm)] border border-[var(--border-default)] text-[var(--text-primary)] text-[13.5px] outline-none transition-[border-color] duration-150 focus:border-[var(--brand)] placeholder:text-[oklch(68%_0.025_258)] min-h-[88px] resize-y leading-[1.5] bg-[var(--bg-sidebar)]"
                     value={description}
                     onChange={(e) => setDescription(e.target.value)}
                     placeholder="Researches regional demand, competitor presence, and launch readiness..."
                   />
                 </div>
 
-                <div className="agent-studio-two-col">
-                  <div className="form-field">
-                    <label className="form-label">Category</label>
+                <div className="grid grid-cols-2 gap-[20px] items-start max-md:grid-cols-1 max-md:h-auto max-md:min-h-0">
+                  <div className="flex flex-col gap-[6px]">
+                    <label className="text-[13px] font-medium text-[var(--text-primary)]">
+                      Category
+                    </label>
                     <FilterSelect
                       ariaLabel="Agent category"
                       value={category}
                       options={CATEGORY_OPTIONS}
+                      className="agent-category-select"
                       onChange={(val) => {
                         setCategory(val);
                       }}
                     />
                   </div>
 
-                  <div className="form-field">
-                    <label className="form-label">Avatar</label>
+                  <div className="flex flex-col gap-[6px]">
+                    <label className="text-[13px] font-medium text-[var(--text-primary)]">
+                      Avatar
+                    </label>
                     <input
                       ref={avatarInputRef}
                       type="file"
@@ -1070,16 +1118,16 @@ export function AgentBuilderWorkspace({
                       onChange={handleAvatarUpload}
                       style={{ display: 'none' }}
                     />
-                    <div className="agent-avatar-picker">
-                      <div className="agent-avatar-presets">
+                    <div className="flex items-center justify-between flex-wrap gap-[10px]">
+                      <div className="flex items-center gap-[6px]">
                         {[0, 1, 2, 3, 4, 5].map((variantIdx) => (
                           <button
                             key={variantIdx}
                             type="button"
-                            className={`agent-avatar-preset-btn ${
+                            className={`p-[2px] rounded-[12px] border-2 bg-transparent cursor-pointer inline-flex items-center justify-center transition-[border-color] duration-140 ${
                               !avatarUrl && avatarVariant === variantIdx
-                                ? 'active'
-                                : ''
+                                ? 'border-[#0b66e4]'
+                                : 'border-transparent'
                             }`}
                             onClick={() => {
                               setAvatarUrl(undefined);
@@ -1095,10 +1143,10 @@ export function AgentBuilderWorkspace({
                           </button>
                         ))}
                       </div>
-                      <div className="agent-avatar-upload-actions">
+                      <div className="flex items-center gap-[6px]">
                         <button
                           type="button"
-                          className="btn btn-secondary btn-sm"
+                          className="inline-flex items-center justify-center gap-[6px] min-h-[32px] py-[6px] px-[12px] rounded-[var(--radius-sm)] text-[12px] font-medium leading-none cursor-pointer border border-[var(--border-default)] bg-[var(--bg-surface)] text-[var(--text-primary)] whitespace-nowrap"
                           onClick={() => avatarInputRef.current?.click()}
                         >
                           <Upload size={13} strokeWidth={1.75} />
@@ -1107,7 +1155,7 @@ export function AgentBuilderWorkspace({
                         {avatarUrl && (
                           <button
                             type="button"
-                            className="btn btn-ghost btn-sm"
+                            className="inline-flex items-center justify-center gap-[6px] min-h-[32px] py-[6px] px-[12px] rounded-[var(--radius-sm)] text-[12px] font-medium leading-none cursor-pointer border border-transparent bg-transparent text-[var(--text-muted)] whitespace-nowrap"
                             onClick={() => setAvatarUrl(undefined)}
                           >
                             Reset
@@ -1118,9 +1166,11 @@ export function AgentBuilderWorkspace({
                   </div>
                 </div>
 
-                <div className="form-field">
-                  <label className="form-label">Visibility</label>
-                  <div className="agent-choice-cards-3">
+                <div className="flex flex-col gap-[6px]">
+                  <label className="text-[13px] font-medium text-[var(--text-primary)]">
+                    Visibility
+                  </label>
+                  <div className="grid grid-cols-3 gap-[12px] max-md:grid-cols-1 max-md:h-auto max-md:min-h-0">
                     {(
                       [
                         {
@@ -1142,28 +1192,41 @@ export function AgentBuilderWorkspace({
                           icon: <Globe size={15} strokeWidth={1.75} />,
                         },
                       ] as const
-                    ).map((option) => (
-                      <button
-                        key={option.value}
-                        type="button"
-                        className={`agent-choice-card ${visibility === option.value ? 'active' : ''}`}
-                        onClick={() => {
-                          setVisibility(option.value);
-                        }}
-                      >
-                        <div className="agent-choice-card-top">
-                          <span className="agent-choice-card-icon">
-                            {option.icon}
+                    ).map((option) => {
+                      const isActive = visibility === option.value;
+                      return (
+                        <button
+                          key={option.value}
+                          type="button"
+                          className={`p-[14px] rounded-[var(--radius-md)] border text-left flex flex-col gap-[6px] cursor-pointer transition-colors duration-150 ${
+                            isActive
+                              ? 'border-[#0b66e4] bg-[#f4f8ff]'
+                              : 'border-[var(--border-default)] bg-[var(--bg-surface)] hover:bg-[var(--bg-sidebar)]'
+                          }`}
+                          onClick={() => {
+                            setVisibility(option.value);
+                          }}
+                        >
+                          <div className="flex items-center gap-[7px]">
+                            <span
+                              className={`inline-flex ${
+                                isActive
+                                  ? 'text-[#0b66e4]'
+                                  : 'text-[var(--text-secondary)]'
+                              }`}
+                            >
+                              {option.icon}
+                            </span>
+                            <span className="text-[13px] font-semibold text-[var(--text-primary)]">
+                              {option.label}
+                            </span>
+                          </div>
+                          <span className="text-[11.5px] text-[var(--text-muted)] leading-[1.4]">
+                            {option.desc}
                           </span>
-                          <span className="agent-choice-card-title">
-                            {option.label}
-                          </span>
-                        </div>
-                        <span className="agent-choice-card-desc">
-                          {option.desc}
-                        </span>
-                      </button>
-                    ))}
+                        </button>
+                      );
+                    })}
                   </div>
                 </div>
               </div>
@@ -1171,27 +1234,33 @@ export function AgentBuilderWorkspace({
 
             {/* 2. INSTRUCTIONS */}
             {activeSection === 'instructions' && (
-              <div className="agent-studio-section-fields">
-                <div className="form-field">
-                  <label className="form-label" htmlFor="studio-role">
+              <div className="flex flex-col gap-[24px]">
+                <div className="flex flex-col gap-[6px]">
+                  <label
+                    className="text-[13px] font-medium text-[var(--text-primary)]"
+                    htmlFor="studio-role"
+                  >
                     Role
                   </label>
                   <textarea
                     id="studio-role"
-                    className="form-textarea"
+                    className="w-full py-[9px] px-[12px] rounded-[var(--radius-sm)] border border-[var(--border-default)] bg-[var(--bg-surface)] text-[var(--text-primary)] text-[13.5px] outline-none transition-[border-color] duration-150 focus:border-[var(--brand)] placeholder:text-[oklch(68%_0.025_258)] min-h-[84px] resize-y leading-[1.5]"
                     value={role}
                     onChange={(e) => setRole(e.target.value)}
                     placeholder="e.g. Senior Expansion Strategist advising leadership teams on South Asia market entry."
                   />
                 </div>
 
-                <div className="form-field">
-                  <label className="form-label" htmlFor="studio-goal">
+                <div className="flex flex-col gap-[6px]">
+                  <label
+                    className="text-[13px] font-medium text-[var(--text-primary)]"
+                    htmlFor="studio-goal"
+                  >
                     Goal
                   </label>
                   <textarea
                     id="studio-goal"
-                    className="form-textarea"
+                    className="w-full py-[9px] px-[12px] rounded-[var(--radius-sm)] border border-[var(--border-default)] bg-[var(--bg-surface)] text-[var(--text-primary)] text-[13.5px] outline-none transition-[border-color] duration-150 focus:border-[var(--brand)] placeholder:text-[oklch(68%_0.025_258)] min-h-[84px] resize-y leading-[1.5]"
                     value={goal}
                     onChange={(e) => setGoal(e.target.value)}
                     placeholder="e.g. Deliver clear launch plans, distributor shortlists, and risk mitigation tables."
@@ -1223,23 +1292,23 @@ export function AgentBuilderWorkspace({
 
             {/* 3. KNOWLEDGE */}
             {activeSection === 'knowledge' && (
-              <div className="agent-studio-section-fields">
+              <div className="flex flex-col gap-[24px]">
                 {knowledgeSources.length === 0 ? (
-                  <div className="agent-studio-empty-box">
-                    <div className="agent-studio-empty-icon">
+                  <div className="py-[26px] px-[20px] rounded-[var(--radius-md)] border border-dashed border-[var(--border-default)] bg-[var(--bg-sidebar)] flex flex-col items-center text-center gap-[8px]">
+                    <div className="w-[40px] h-[40px] rounded-[12px] bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-[#0b66e4] inline-flex items-center justify-center mb-[2px]">
                       <FileText size={20} strokeWidth={1.6} />
                     </div>
-                    <h3 className="agent-studio-empty-title">
+                    <h3 className="m-0 text-[14px] font-semibold text-[var(--text-primary)]">
                       No knowledge added yet
                     </h3>
-                    <p className="agent-studio-empty-desc">
+                    <p className="m-0 text-[12.5px] text-[var(--text-muted)]">
                       Upload playbooks or connect an external knowledge source
                       below.
                     </p>
-                    <div className="agent-studio-empty-actions">
+                    <div className="flex items-center gap-[8px] mt-[6px]">
                       <button
                         type="button"
-                        className="btn btn-primary btn-sm"
+                        className="inline-flex items-center justify-center gap-[6px] min-h-[32px] py-[6px] px-[12px] rounded-[var(--radius-sm)] text-[12px] font-medium leading-none cursor-pointer border border-[var(--accent-primary)] bg-[var(--accent-primary)] text-[var(--navy-foreground)] whitespace-nowrap"
                         onClick={() => openKnowledgeModal('files')}
                       >
                         <Upload size={13} strokeWidth={1.75} />
@@ -1247,7 +1316,7 @@ export function AgentBuilderWorkspace({
                       </button>
                       <button
                         type="button"
-                        className="btn btn-secondary btn-sm"
+                        className="inline-flex items-center justify-center gap-[6px] min-h-[32px] py-[6px] px-[12px] rounded-[var(--radius-sm)] text-[12px] font-medium leading-none cursor-pointer border border-[var(--border-default)] bg-[var(--bg-surface)] text-[var(--text-primary)] whitespace-nowrap"
                         onClick={() => openKnowledgeModal('website')}
                       >
                         <Globe size={13} strokeWidth={1.75} />
@@ -1256,18 +1325,21 @@ export function AgentBuilderWorkspace({
                     </div>
                   </div>
                 ) : (
-                  <div className="agent-knowledge-list">
+                  <div className="flex flex-col gap-[8px]">
                     {knowledgeSources.map((src) => (
-                      <div key={src.id} className="agent-knowledge-item">
-                        <div className="agent-knowledge-item-left">
-                          <span className="agent-knowledge-item-icon">
+                      <div
+                        key={src.id}
+                        className="flex items-center justify-between gap-[12px] py-[12px] px-[14px] rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-sidebar)]"
+                      >
+                        <div className="flex items-center gap-[11px] min-w-0">
+                          <span className="w-[32px] h-[32px] rounded-[8px] bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-[#0b66e4] inline-flex items-center justify-center shrink-0">
                             {renderKnowledgeIcon(src.type)}
                           </span>
-                          <div className="agent-knowledge-item-copy">
-                            <div className="agent-knowledge-item-name">
+                          <div className="min-w-0">
+                            <div className="text-[13px] font-semibold text-[var(--text-primary)] whitespace-nowrap overflow-hidden text-ellipsis">
                               {src.name}
                             </div>
-                            <div className="agent-knowledge-item-meta">
+                            <div className="text-[11.5px] text-[var(--text-muted)] whitespace-nowrap overflow-hidden text-ellipsis">
                               {src.detail}
                               {src.sizeLabel ? ` · ${src.sizeLabel}` : ''}
                             </div>
@@ -1275,7 +1347,7 @@ export function AgentBuilderWorkspace({
                         </div>
                         <button
                           type="button"
-                          className="icon-btn"
+                          className="inline-flex items-center justify-center w-[32px] h-[32px] rounded-[var(--radius-sm)] border border-[var(--border-default)] bg-[var(--bg-surface)] text-[var(--text-muted)] cursor-pointer shrink-0 transition-colors duration-150 hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)]"
                           onClick={() => removeKnowledgeSource(src.id)}
                           aria-label={`Remove ${src.name}`}
                           title="Remove source"
@@ -1287,26 +1359,28 @@ export function AgentBuilderWorkspace({
                   </div>
                 )}
 
-                <div className="form-field">
-                  <label className="form-label">Choose Knowledge Source</label>
-                  <div className="agent-connector-grid">
+                <div className="flex flex-col gap-[6px]">
+                  <label className="text-[13px] font-medium text-[var(--text-primary)]">
+                    Choose Knowledge Source
+                  </label>
+                  <div className="grid grid-cols-3 gap-[12px] max-[1024px]:grid-cols-2 max-md:grid-cols-1 max-md:h-auto max-md:min-h-0">
                     {KNOWLEDGE_CONNECTORS.map((connector) => (
                       <button
                         key={connector.type}
                         type="button"
-                        className="agent-connector-card"
+                        className="p-[16px] rounded-[var(--radius-md)] border border-[var(--border-default)] bg-[var(--bg-surface)] text-left flex flex-col gap-[6px] cursor-pointer transition-colors duration-140 hover:border-[#91c0fa] hover:bg-[#f8fbff]"
                         onClick={() => openKnowledgeModal(connector.type)}
                       >
-                        <div className="agent-connector-card-top">
-                          <span className="agent-connector-icon">
+                        <div className="flex items-center justify-between mb-[4px]">
+                          <span className="w-[30px] h-[30px] rounded-[8px] bg-[var(--bg-sky-active)] text-[var(--navy)] inline-flex items-center justify-center">
                             {renderKnowledgeIcon(connector.type)}
                           </span>
                           <Plus size={14} strokeWidth={1.9} color="#64748b" />
                         </div>
-                        <span className="agent-connector-title">
+                        <span className="text-[13px] font-semibold text-[var(--text-primary)]">
                           {connector.label}
                         </span>
-                        <span className="agent-connector-desc">
+                        <span className="text-[11.5px] text-[var(--text-muted)] leading-[1.4]">
                           {connector.description}
                         </span>
                       </button>
@@ -1318,38 +1392,56 @@ export function AgentBuilderWorkspace({
 
             {/* 4. TOOLS */}
             {activeSection === 'tools' && (
-              <div className="agent-studio-section-fields">
-                <div className="agent-tools-summary-bar">
-                  <span className="form-hint">
+              <div className="flex flex-col gap-[24px]">
+                <div className="flex items-center justify-between gap-[12px] flex-wrap">
+                  <span className="text-[12px] text-[var(--text-muted)]">
                     Click any tool card to toggle availability and configure
                     runtime limits.
                   </span>
-                  <span className="agent-tools-count-pill">
+                  <span className="py-[3px] px-[10px] rounded-full bg-[var(--bg-sky-active)] text-[#0b66e4] text-[11.5px] font-semibold">
                     {enabledTools.length} of {tools.length} enabled
                   </span>
                 </div>
 
-                <div className="agent-tools-grid">
+                <div className="grid grid-cols-2 gap-[12px] max-md:grid-cols-1 max-md:h-auto max-md:min-h-0">
                   {tools.map((tool) => (
                     <button
                       key={tool.id}
                       type="button"
-                      className={`agent-tool-card ${tool.enabled ? 'enabled' : ''}`}
+                      className={`py-[16px] px-[18px] rounded-[var(--radius-md)] border text-left flex flex-col gap-[7px] cursor-pointer transition-colors duration-150 ${
+                        tool.enabled
+                          ? 'border-[#91c0fa] bg-[#f4f8ff]'
+                          : 'border-[var(--border-default)] bg-[var(--bg-surface)] hover:bg-[var(--bg-sidebar)]'
+                      }`}
                       onClick={() => openToolConfigModal(tool)}
                     >
-                      <div className="agent-tool-card-top">
-                        <span className="agent-tool-icon">
+                      <div className="flex items-center justify-between gap-[8px]">
+                        <span
+                          className={`w-[32px] h-[32px] rounded-[8px] inline-flex items-center justify-center ${
+                            tool.enabled
+                              ? 'bg-[#dbeafe] text-[#0b66e4]'
+                              : 'bg-[var(--bg-subtle)] text-[var(--navy)]'
+                          }`}
+                        >
                           {renderToolIcon(tool.id)}
                         </span>
                         <span
-                          className={`agent-tool-status-pill ${tool.enabled ? 'enabled' : 'disabled'}`}
+                          className={`py-[2px] px-[8px] rounded-full text-[11px] font-semibold ${
+                            tool.enabled
+                              ? 'bg-[#eafaf1] text-[#15803d]'
+                              : 'bg-[var(--bg-subtle)] text-[var(--text-muted)]'
+                          }`}
                         >
                           {tool.enabled ? 'Enabled' : 'Disabled'}
                         </span>
                       </div>
-                      <div className="agent-tool-name">{tool.name}</div>
-                      <div className="agent-tool-desc">{tool.description}</div>
-                      <div className="agent-tool-meta">
+                      <div className="text-[13.5px] font-semibold text-[var(--text-primary)]">
+                        {tool.name}
+                      </div>
+                      <div className="text-[12px] text-[var(--text-secondary)] leading-[1.45]">
+                        {tool.description}
+                      </div>
+                      <div className="text-[11.5px] text-[var(--text-muted)] mt-[2px]">
                         {tool.enabled
                           ? `${tool.scope ?? 'Default scope'} · ${tool.rateLimit ?? 'Standard'}`
                           : 'Click to configure'}
@@ -1362,14 +1454,14 @@ export function AgentBuilderWorkspace({
 
             {/* 5. MEMORY */}
             {activeSection === 'memory' && (
-              <div className="agent-studio-section-fields">
-                <div className="agent-toggle-list">
-                  <div className="agent-toggle-row">
-                    <div className="agent-toggle-copy">
-                      <span className="agent-toggle-title">
+              <div className="flex flex-col gap-[24px]">
+                <div className="flex flex-col gap-[10px]">
+                  <div className="flex items-center justify-between gap-[16px] py-[14px] px-[16px] rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-sidebar)]">
+                    <div className="flex flex-col gap-[2px] min-w-0">
+                      <span className="text-[13px] font-semibold text-[var(--text-primary)]">
                         Remember Conversations
                       </span>
-                      <span className="agent-toggle-desc">
+                      <span className="text-[12px] text-[var(--text-muted)] leading-[1.45]">
                         Retain thread history across follow-up coaching
                         sessions.
                       </span>
@@ -1378,7 +1470,11 @@ export function AgentBuilderWorkspace({
                       type="button"
                       role="switch"
                       aria-checked={memory.rememberConversations}
-                      className={`agent-switch ${memory.rememberConversations ? 'on' : ''}`}
+                      className={`w-[40px] h-[22px] p-[2px] rounded-full border-0 inline-flex items-center cursor-pointer shrink-0 transition-colors duration-160 ${
+                        memory.rememberConversations
+                          ? 'bg-[var(--navy)]'
+                          : 'bg-[var(--border-strong)]'
+                      }`}
                       onClick={() => {
                         setMemory((prev) => ({
                           ...prev,
@@ -1386,16 +1482,20 @@ export function AgentBuilderWorkspace({
                         }));
                       }}
                     >
-                      <span className="agent-switch-thumb" />
+                      <span
+                        className={`w-[18px] h-[18px] rounded-full bg-white transition-transform duration-160 ${
+                          memory.rememberConversations ? 'translate-x-[18px]' : ''
+                        }`}
+                      />
                     </button>
                   </div>
 
-                  <div className="agent-toggle-row">
-                    <div className="agent-toggle-copy">
-                      <span className="agent-toggle-title">
+                  <div className="flex items-center justify-between gap-[16px] py-[14px] px-[16px] rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-sidebar)]">
+                    <div className="flex flex-col gap-[2px] min-w-0">
+                      <span className="text-[13px] font-semibold text-[var(--text-primary)]">
                         Remember User Preferences
                       </span>
-                      <span className="agent-toggle-desc">
+                      <span className="text-[12px] text-[var(--text-muted)] leading-[1.45]">
                         Adapt tone, region focus, and formatting automatically.
                       </span>
                     </div>
@@ -1403,7 +1503,11 @@ export function AgentBuilderWorkspace({
                       type="button"
                       role="switch"
                       aria-checked={memory.rememberUserPreferences}
-                      className={`agent-switch ${memory.rememberUserPreferences ? 'on' : ''}`}
+                      className={`w-[40px] h-[22px] p-[2px] rounded-full border-0 inline-flex items-center cursor-pointer shrink-0 transition-colors duration-160 ${
+                        memory.rememberUserPreferences
+                          ? 'bg-[var(--navy)]'
+                          : 'bg-[var(--border-strong)]'
+                      }`}
                       onClick={() => {
                         setMemory((prev) => ({
                           ...prev,
@@ -1412,14 +1516,22 @@ export function AgentBuilderWorkspace({
                         }));
                       }}
                     >
-                      <span className="agent-switch-thumb" />
+                      <span
+                        className={`w-[18px] h-[18px] rounded-full bg-white transition-transform duration-160 ${
+                          memory.rememberUserPreferences
+                            ? 'translate-x-[18px]'
+                            : ''
+                        }`}
+                      />
                     </button>
                   </div>
 
-                  <div className="agent-toggle-row">
-                    <div className="agent-toggle-copy">
-                      <span className="agent-toggle-title">Session Only</span>
-                      <span className="agent-toggle-desc">
+                  <div className="flex items-center justify-between gap-[16px] py-[14px] px-[16px] rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-sidebar)]">
+                    <div className="flex flex-col gap-[2px] min-w-0">
+                      <span className="text-[13px] font-semibold text-[var(--text-primary)]">
+                        Session Only
+                      </span>
+                      <span className="text-[12px] text-[var(--text-muted)] leading-[1.45]">
                         Clear temporary memory immediately once the chat closes.
                       </span>
                     </div>
@@ -1427,7 +1539,11 @@ export function AgentBuilderWorkspace({
                       type="button"
                       role="switch"
                       aria-checked={memory.sessionOnly}
-                      className={`agent-switch ${memory.sessionOnly ? 'on' : ''}`}
+                      className={`w-[40px] h-[22px] p-[2px] rounded-full border-0 inline-flex items-center cursor-pointer shrink-0 transition-colors duration-160 ${
+                        memory.sessionOnly
+                          ? 'bg-[var(--navy)]'
+                          : 'bg-[var(--border-strong)]'
+                      }`}
                       onClick={() => {
                         setMemory((prev) => ({
                           ...prev,
@@ -1435,38 +1551,48 @@ export function AgentBuilderWorkspace({
                         }));
                       }}
                     >
-                      <span className="agent-switch-thumb" />
+                      <span
+                        className={`w-[18px] h-[18px] rounded-full bg-white transition-transform duration-160 ${
+                          memory.sessionOnly ? 'translate-x-[18px]' : ''
+                        }`}
+                      />
                     </button>
                   </div>
                 </div>
 
-                <div className="form-field">
-                  <label className="form-label">Retention Period</label>
-                  <div className="agent-retention-grid">
-                    {RETENTION_OPTIONS.map((opt) => (
-                      <button
-                        key={opt.value}
-                        type="button"
-                        disabled={memory.sessionOnly}
-                        className={`agent-retention-card ${
-                          !memory.sessionOnly &&
-                          memory.retentionDays === opt.value
-                            ? 'active'
-                            : ''
-                        }`}
-                        onClick={() => {
-                          setMemory((prev) => ({
-                            ...prev,
-                            retentionDays: opt.value,
-                          }));
-                        }}
-                      >
-                        {opt.label}
-                      </button>
-                    ))}
+                <div className="flex flex-col gap-[6px]">
+                  <label className="text-[13px] font-medium text-[var(--text-primary)]">
+                    Retention Period
+                  </label>
+                  <div className="grid grid-cols-4 gap-[10px] max-md:grid-cols-2">
+                    {RETENTION_OPTIONS.map((opt) => {
+                      const isActive =
+                        !memory.sessionOnly &&
+                        memory.retentionDays === opt.value;
+                      return (
+                        <button
+                          key={opt.value}
+                          type="button"
+                          disabled={memory.sessionOnly}
+                          className={`h-[40px] rounded-[var(--radius-sm)] border text-[12.5px] cursor-pointer transition-colors duration-140 disabled:opacity-50 disabled:cursor-not-allowed ${
+                            isActive
+                              ? 'border-[#0b66e4] bg-[#f4f8ff] text-[var(--navy)] font-semibold'
+                              : 'border-[var(--border-default)] bg-[var(--bg-surface)] text-[var(--text-secondary)] font-medium'
+                          }`}
+                          onClick={() => {
+                            setMemory((prev) => ({
+                              ...prev,
+                              retentionDays: opt.value,
+                            }));
+                          }}
+                        >
+                          {opt.label}
+                        </button>
+                      );
+                    })}
                   </div>
                   {memory.sessionOnly && (
-                    <span className="form-hint">
+                    <span className="text-[12px] text-[var(--text-muted)]">
                       Retention is disabled while Session Only mode is active.
                     </span>
                   )}
@@ -1476,17 +1602,23 @@ export function AgentBuilderWorkspace({
 
             {/* 6. MODEL */}
             {activeSection === 'model' && (
-              <div className="agent-studio-section-fields">
-                <div className="form-field">
-                  <label className="form-label">Foundation Model</label>
-                  <div className="agent-model-grid">
+              <div className="flex flex-col gap-[24px]">
+                <div className="flex flex-col gap-[6px]">
+                  <label className="text-[13px] font-medium text-[var(--text-primary)]">
+                    Foundation Model
+                  </label>
+                  <div className="grid grid-cols-2 gap-[12px] max-md:grid-cols-1 max-md:h-auto max-md:min-h-0">
                     {MODEL_CATALOG.map((item) => {
                       const isSelected = modelConfig.model === item.id;
                       return (
                         <button
                           key={item.id}
                           type="button"
-                          className={`agent-model-card ${isSelected ? 'active' : ''}`}
+                          className={`py-[14px] px-[16px] rounded-[var(--radius-md)] border text-left flex flex-col gap-[5px] cursor-pointer transition-colors duration-150 ${
+                            isSelected
+                              ? 'border-[#0b66e4] bg-[#f4f8ff]'
+                              : 'border-[var(--border-default)] bg-[var(--bg-surface)]'
+                          }`}
                           onClick={() => {
                             setModelConfig((prev) => ({
                               ...prev,
@@ -1494,18 +1626,18 @@ export function AgentBuilderWorkspace({
                             }));
                           }}
                         >
-                          <div className="agent-model-card-top">
-                            <span className="agent-model-name">
+                          <div className="flex items-center justify-between gap-[8px]">
+                            <span className="text-[13.5px] font-semibold text-[var(--text-primary)]">
                               {item.name}
                             </span>
-                            <span className="agent-model-badge">
+                            <span className="py-[2px] px-[7px] rounded-full bg-[var(--bg-sky-active)] text-[#0b66e4] text-[10.5px] font-semibold">
                               {item.badge}
                             </span>
                           </div>
-                          <span className="agent-model-summary">
+                          <span className="text-[12px] text-[var(--text-secondary)] leading-[1.4]">
                             {item.summary}
                           </span>
-                          <span className="agent-model-cost">
+                          <span className="text-[11.5px] font-medium text-[var(--text-muted)]">
                             ~${item.baseCost.toFixed(3)}/req · {item.baseLatency}
                             s avg
                           </span>
@@ -1515,15 +1647,15 @@ export function AgentBuilderWorkspace({
                   </div>
                 </div>
 
-                <div className="form-field">
-                  <div className="agent-slider-header">
+                <div className="flex flex-col gap-[6px]">
+                  <div className="flex items-center justify-between">
                     <label
-                      className="form-label"
+                      className="text-[13px] font-medium text-[var(--text-primary)]"
                       htmlFor="studio-temperature-slider"
                     >
                       Temperature
                     </label>
-                    <span className="agent-slider-value">
+                    <span className="text-[12.5px] font-semibold text-[var(--navy)] tabular-nums">
                       {modelConfig.temperature.toFixed(1)}
                     </span>
                   </div>
@@ -1533,7 +1665,7 @@ export function AgentBuilderWorkspace({
                     min="0"
                     max="1"
                     step="0.1"
-                    className="agent-range-slider"
+                    className="w-full accent-[var(--navy)] cursor-pointer"
                     value={modelConfig.temperature}
                     onChange={(e) =>
                       setModelConfig((prev) => ({
@@ -1542,43 +1674,51 @@ export function AgentBuilderWorkspace({
                       }))
                     }
                   />
-                  <div className="agent-slider-presets">
+                  <div className="flex items-center flex-wrap gap-[8px]">
                     {[
                       { label: 'Precise (0.2)', val: 0.2 },
                       { label: 'Balanced (0.5)', val: 0.5 },
                       { label: 'Creative (0.8)', val: 0.8 },
-                    ].map((preset) => (
-                      <button
-                        key={preset.label}
-                        type="button"
-                        className={`agent-preset-pill ${
-                          Math.abs(modelConfig.temperature - preset.val) < 0.05
-                            ? 'active'
-                            : ''
-                        }`}
-                        onClick={() =>
-                          setModelConfig((prev) => ({
-                            ...prev,
-                            temperature: preset.val,
-                          }))
-                        }
-                      >
-                        {preset.label}
-                      </button>
-                    ))}
+                    ].map((preset) => {
+                      const isActive =
+                        Math.abs(modelConfig.temperature - preset.val) < 0.05;
+                      return (
+                        <button
+                          key={preset.label}
+                          type="button"
+                          className={`py-[5px] px-[11px] rounded-full border text-[12px] font-medium cursor-pointer ${
+                            isActive
+                              ? 'border-[#91c0fa] bg-[#f4f8ff] text-[#0b66e4]'
+                              : 'border-[var(--border-default)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:border-[#91c0fa] hover:bg-[#f4f8ff] hover:text-[#0b66e4]'
+                          }`}
+                          onClick={() =>
+                            setModelConfig((prev) => ({
+                              ...prev,
+                              temperature: preset.val,
+                            }))
+                          }
+                        >
+                          {preset.label}
+                        </button>
+                      );
+                    })}
                   </div>
                 </div>
 
-                <div className="agent-studio-two-col">
-                  <div className="form-field">
-                    <label className="form-label">Reasoning Depth</label>
-                    <div className="segmented-tabs">
+                <div className="grid grid-cols-2 gap-[20px] items-start max-md:grid-cols-1 max-md:h-auto max-md:min-h-0">
+                  <div className="flex flex-col gap-[6px]">
+                    <label className="text-[13px] font-medium text-[var(--text-primary)]">
+                      Reasoning Depth
+                    </label>
+                    <div className="h-[32px] inline-flex items-center gap-[2px] p-[2px] bg-[var(--bg-subtle)] border border-[var(--border-subtle)] rounded-full">
                       {(['low', 'medium', 'high'] as const).map((level) => (
                         <button
                           key={level}
                           type="button"
-                          className={`segmented-tab ${
-                            modelConfig.reasoning === level ? 'active' : ''
+                          className={`h-full inline-flex items-center gap-[5px] px-[12px] rounded-full border-0 text-[12.5px] font-medium cursor-pointer transition-colors duration-150 ${
+                            modelConfig.reasoning === level
+                              ? 'bg-[var(--bg-surface)] text-[var(--text-primary)]'
+                              : 'bg-transparent text-[var(--text-muted)] hover:text-[var(--text-primary)]'
                           }`}
                           onClick={() =>
                             setModelConfig((prev) => ({
@@ -1593,14 +1733,20 @@ export function AgentBuilderWorkspace({
                     </div>
                   </div>
 
-                  <div className="form-field">
-                    <label className="form-label">Response Streaming</label>
-                    <div className="agent-toggle-inline">
+                  <div className="flex flex-col gap-[6px]">
+                    <label className="text-[13px] font-medium text-[var(--text-primary)]">
+                      Response Streaming
+                    </label>
+                    <div className="flex items-center gap-[10px] min-h-[32px]">
                       <button
                         type="button"
                         role="switch"
                         aria-checked={modelConfig.streaming}
-                        className={`agent-switch ${modelConfig.streaming ? 'on' : ''}`}
+                        className={`w-[40px] h-[22px] p-[2px] rounded-full border-0 inline-flex items-center cursor-pointer shrink-0 transition-colors duration-160 ${
+                          modelConfig.streaming
+                            ? 'bg-[var(--navy)]'
+                            : 'bg-[var(--border-strong)]'
+                        }`}
                         onClick={() =>
                           setModelConfig((prev) => ({
                             ...prev,
@@ -1608,10 +1754,16 @@ export function AgentBuilderWorkspace({
                           }))
                         }
                       >
-                        <span className="agent-switch-thumb" />
+                        <span
+                          className={`w-[18px] h-[18px] rounded-full bg-white transition-transform duration-160 ${
+                            modelConfig.streaming ? 'translate-x-[18px]' : ''
+                          }`}
+                        />
                       </button>
-                      <span className="form-hint">
-                        {modelConfig.streaming ? 'Enabled (token stream)' : 'Buffered'}
+                      <span className="text-[12px] text-[var(--text-muted)]">
+                        {modelConfig.streaming
+                          ? 'Enabled (token stream)'
+                          : 'Buffered'}
                       </span>
                     </div>
                   </div>
@@ -1621,17 +1773,23 @@ export function AgentBuilderWorkspace({
 
             {/* 7. PERMISSIONS */}
             {activeSection === 'permissions' && (
-              <div className="agent-studio-section-fields">
-                <div className="form-field">
-                  <label className="form-label">Allowed Workspace Roles</label>
-                  <div className="agent-role-pills">
+              <div className="flex flex-col gap-[24px]">
+                <div className="flex flex-col gap-[6px]">
+                  <label className="text-[13px] font-medium text-[var(--text-primary)]">
+                    Allowed Workspace Roles
+                  </label>
+                  <div className="flex flex-wrap gap-[8px]">
                     {ROLE_ACCESS_OPTIONS.map((roleName) => {
                       const active = permissions.allowedRoles.includes(roleName);
                       return (
                         <button
                           key={roleName}
                           type="button"
-                          className={`agent-role-pill ${active ? 'active' : ''}`}
+                          className={`inline-flex items-center gap-[6px] py-[7px] px-[13px] rounded-full border text-[12.5px] cursor-pointer ${
+                            active
+                              ? 'border-[#0b66e4] bg-[#f4f8ff] text-[var(--navy)] font-semibold'
+                              : 'border-[var(--border-default)] bg-[var(--bg-surface)] text-[var(--text-secondary)] font-medium'
+                          }`}
                           onClick={() => toggleAllowedRole(roleName)}
                         >
                           {active && <Check size={13} strokeWidth={2.2} />}
@@ -1642,9 +1800,11 @@ export function AgentBuilderWorkspace({
                   </div>
                 </div>
 
-                <div className="form-field">
-                  <label className="form-label">Data Access Scope</label>
-                  <div className="agent-choice-cards-3">
+                <div className="flex flex-col gap-[6px]">
+                  <label className="text-[13px] font-medium text-[var(--text-primary)]">
+                    Data Access Scope
+                  </label>
+                  <div className="grid grid-cols-3 gap-[12px] max-md:grid-cols-1 max-md:h-auto max-md:min-h-0">
                     {(
                       [
                         {
@@ -1663,40 +1823,43 @@ export function AgentBuilderWorkspace({
                           desc: 'Combine workspace data with live tools',
                         },
                       ] as const
-                    ).map((opt) => (
-                      <button
-                        key={opt.value}
-                        type="button"
-                        className={`agent-choice-card ${
-                          permissions.dataAccessScope === opt.value
-                            ? 'active'
-                            : ''
-                        }`}
-                        onClick={() =>
-                          setPermissions((prev) => ({
-                            ...prev,
-                            dataAccessScope: opt.value,
-                          }))
-                        }
-                      >
-                        <span className="agent-choice-card-title">
-                          {opt.label}
-                        </span>
-                        <span className="agent-choice-card-desc">
-                          {opt.desc}
-                        </span>
-                      </button>
-                    ))}
+                    ).map((opt) => {
+                      const isActive = permissions.dataAccessScope === opt.value;
+                      return (
+                        <button
+                          key={opt.value}
+                          type="button"
+                          className={`p-[14px] rounded-[var(--radius-md)] border text-left flex flex-col gap-[6px] cursor-pointer transition-colors duration-150 ${
+                            isActive
+                              ? 'border-[#0b66e4] bg-[#f4f8ff]'
+                              : 'border-[var(--border-default)] bg-[var(--bg-surface)] hover:bg-[var(--bg-sidebar)]'
+                          }`}
+                          onClick={() =>
+                            setPermissions((prev) => ({
+                              ...prev,
+                              dataAccessScope: opt.value,
+                            }))
+                          }
+                        >
+                          <span className="text-[13px] font-semibold text-[var(--text-primary)]">
+                            {opt.label}
+                          </span>
+                          <span className="text-[11.5px] text-[var(--text-muted)] leading-[1.4]">
+                            {opt.desc}
+                          </span>
+                        </button>
+                      );
+                    })}
                   </div>
                 </div>
 
-                <div className="agent-toggle-list">
-                  <div className="agent-toggle-row">
-                    <div className="agent-toggle-copy">
-                      <span className="agent-toggle-title">
+                <div className="flex flex-col gap-[10px]">
+                  <div className="flex items-center justify-between gap-[16px] py-[14px] px-[16px] rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-sidebar)]">
+                    <div className="flex flex-col gap-[2px] min-w-0">
+                      <span className="text-[13px] font-semibold text-[var(--text-primary)]">
                         Human Approval for External Actions
                       </span>
-                      <span className="agent-toggle-desc">
+                      <span className="text-[12px] text-[var(--text-muted)] leading-[1.45]">
                         Require confirmation before sending Slack or Email
                         actions.
                       </span>
@@ -1705,7 +1868,11 @@ export function AgentBuilderWorkspace({
                       type="button"
                       role="switch"
                       aria-checked={permissions.requireHumanApproval}
-                      className={`agent-switch ${permissions.requireHumanApproval ? 'on' : ''}`}
+                      className={`w-[40px] h-[22px] p-[2px] rounded-full border-0 inline-flex items-center cursor-pointer shrink-0 transition-colors duration-160 ${
+                        permissions.requireHumanApproval
+                          ? 'bg-[var(--navy)]'
+                          : 'bg-[var(--border-strong)]'
+                      }`}
                       onClick={() =>
                         setPermissions((prev) => ({
                           ...prev,
@@ -1713,16 +1880,22 @@ export function AgentBuilderWorkspace({
                         }))
                       }
                     >
-                      <span className="agent-switch-thumb" />
+                      <span
+                        className={`w-[18px] h-[18px] rounded-full bg-white transition-transform duration-160 ${
+                          permissions.requireHumanApproval
+                            ? 'translate-x-[18px]'
+                            : ''
+                        }`}
+                      />
                     </button>
                   </div>
 
-                  <div className="agent-toggle-row">
-                    <div className="agent-toggle-copy">
-                      <span className="agent-toggle-title">
+                  <div className="flex items-center justify-between gap-[16px] py-[14px] px-[16px] rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-sidebar)]">
+                    <div className="flex flex-col gap-[2px] min-w-0">
+                      <span className="text-[13px] font-semibold text-[var(--text-primary)]">
                         Audit &amp; Compliance Logging
                       </span>
-                      <span className="agent-toggle-desc">
+                      <span className="text-[12px] text-[var(--text-muted)] leading-[1.45]">
                         Record tool invocations and citations in admin logs.
                       </span>
                     </div>
@@ -1730,7 +1903,11 @@ export function AgentBuilderWorkspace({
                       type="button"
                       role="switch"
                       aria-checked={permissions.auditLogging}
-                      className={`agent-switch ${permissions.auditLogging ? 'on' : ''}`}
+                      className={`w-[40px] h-[22px] p-[2px] rounded-full border-0 inline-flex items-center cursor-pointer shrink-0 transition-colors duration-160 ${
+                        permissions.auditLogging
+                          ? 'bg-[var(--navy)]'
+                          : 'bg-[var(--border-strong)]'
+                      }`}
                       onClick={() =>
                         setPermissions((prev) => ({
                           ...prev,
@@ -1738,7 +1915,11 @@ export function AgentBuilderWorkspace({
                         }))
                       }
                     >
-                      <span className="agent-switch-thumb" />
+                      <span
+                        className={`w-[18px] h-[18px] rounded-full bg-white transition-transform duration-160 ${
+                          permissions.auditLogging ? 'translate-x-[18px]' : ''
+                        }`}
+                      />
                     </button>
                   </div>
                 </div>
@@ -1747,12 +1928,12 @@ export function AgentBuilderWorkspace({
 
             {/* 8. TESTING */}
             {activeSection === 'testing' && (
-              <div className="agent-studio-section-fields">
-                <div className="agent-test-sandbox">
-                  <div className="agent-test-prompts">
+              <div className="flex flex-col gap-[24px]">
+                <div className="rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-sidebar)] p-[16px] flex flex-col gap-[12px]">
+                  <div className="flex flex-wrap gap-[8px]">
                     <button
                       type="button"
-                      className="agent-preset-pill"
+                      className="py-[5px] px-[11px] rounded-full border border-[var(--border-default)] bg-[var(--bg-surface)] text-[var(--text-secondary)] text-[12px] font-medium cursor-pointer hover:border-[#91c0fa] hover:bg-[#f4f8ff] hover:text-[#0b66e4]"
                       onClick={() =>
                         handleSendTestMessage(samplePromptForCategory)
                       }
@@ -1761,9 +1942,9 @@ export function AgentBuilderWorkspace({
                     </button>
                   </div>
 
-                  <div className="agent-test-thread">
+                  <div className="min-h-[170px] max-h-[260px] overflow-y-auto flex flex-col gap-[10px] py-[4px]">
                     {testMessages.length === 0 ? (
-                      <div className="agent-test-empty">
+                      <div className="m-auto max-w-[340px] text-center text-[12.5px] text-[var(--text-muted)] leading-[1.5]">
                         Send a test prompt to verify instructions, knowledge
                         retrieval, and enabled tools.
                       </div>
@@ -1771,29 +1952,33 @@ export function AgentBuilderWorkspace({
                       testMessages.map((msg) => (
                         <div
                           key={msg.id}
-                          className={`agent-test-bubble ${msg.sender}`}
+                          className={`py-[10px] px-[14px] rounded-[var(--radius-md)] flex flex-col gap-[4px] max-w-[90%] ${
+                            msg.sender === 'user'
+                              ? 'self-end bg-[var(--navy)] text-[var(--navy-foreground)]'
+                              : 'self-start bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-[var(--text-primary)]'
+                          }`}
                         >
-                          <div className="agent-test-bubble-role">
+                          <div className="text-[11px] font-semibold opacity-[0.78]">
                             {msg.sender === 'user'
                               ? 'You'
                               : name.trim() || 'Agent'}
                           </div>
-                          <div className="agent-test-bubble-text">
+                          <div className="text-[12.5px] leading-[1.55] whitespace-pre-line">
                             {msg.text}
                           </div>
                         </div>
                       ))
                     )}
                     {isTestingReply && (
-                      <div className="agent-test-bubble agent">
-                        <div className="agent-test-bubble-role">
+                      <div className="py-[10px] px-[14px] rounded-[var(--radius-md)] flex flex-col gap-[4px] max-w-[90%] self-start bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-[var(--text-primary)]">
+                        <div className="text-[11px] font-semibold opacity-[0.78]">
                           {name.trim() || 'Agent'}
                         </div>
-                        <div className="agent-test-typing">
+                        <div className="inline-flex items-center gap-[7px] text-[12.5px] text-[var(--text-muted)]">
                           <Loader2
                             size={13}
                             strokeWidth={2}
-                            className="btn-spinner"
+                            className="animate-[btnSpin_0.75s_linear_infinite] shrink-0"
                           />
                           Running {modelConfig.model}...
                         </div>
@@ -1802,7 +1987,7 @@ export function AgentBuilderWorkspace({
                   </div>
 
                   <form
-                    className="agent-test-composer"
+                    className="flex items-center gap-[8px]"
                     onSubmit={(e) => {
                       e.preventDefault();
                       handleSendTestMessage();
@@ -1810,14 +1995,14 @@ export function AgentBuilderWorkspace({
                   >
                     <input
                       type="text"
-                      className="form-input"
+                      className="w-full py-[9px] px-[12px] rounded-[var(--radius-sm)] border border-[var(--border-default)] bg-[var(--bg-surface)] text-[var(--text-primary)] text-[13.5px] outline-none transition-[border-color] duration-150 focus:border-[var(--brand)] placeholder:text-[oklch(68%_0.025_258)]"
                       value={testInput}
                       onChange={(e) => setTestInput(e.target.value)}
                       placeholder="Type message..."
                     />
                     <button
                       type="submit"
-                      className="btn btn-primary"
+                      className="inline-flex items-center justify-center gap-[6px] min-h-[36px] py-[8px] px-[14px] rounded-[var(--radius-md)] text-[13px] font-medium leading-none cursor-pointer border border-[var(--accent-primary)] bg-[var(--accent-primary)] text-[var(--navy-foreground)] whitespace-nowrap disabled:bg-[var(--bg-subtle)] disabled:text-[#8c8c94] disabled:border-[var(--border-default)] disabled:cursor-not-allowed"
                       disabled={!testInput.trim() || isTestingReply}
                     >
                       <Send size={14} strokeWidth={1.75} />
@@ -1827,16 +2012,22 @@ export function AgentBuilderWorkspace({
                 </div>
 
                 {/* Test Run Logs */}
-                <div className="agent-test-logs-card">
-                  <div className="agent-test-logs-header">
-                    <span className="agent-test-logs-title">Run Logs</span>
-                    <div className="segmented-tabs">
+                <div className="rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] overflow-hidden">
+                  <div className="py-[10px] px-[14px] border-b border-[var(--border-subtle)] bg-[var(--bg-sidebar)] flex items-center justify-between gap-[12px] flex-wrap">
+                    <span className="text-[12px] font-semibold text-[var(--text-primary)]">
+                      Run Logs
+                    </span>
+                    <div className="h-[32px] inline-flex items-center gap-[2px] p-[2px] bg-[var(--bg-subtle)] border border-[var(--border-subtle)] rounded-full">
                       {(['reasoning', 'tools', 'response'] as const).map(
                         (tab) => (
                           <button
                             key={tab}
                             type="button"
-                            className={`segmented-tab ${activeLogTab === tab ? 'active' : ''}`}
+                            className={`h-full inline-flex items-center gap-[5px] px-[12px] rounded-full border-0 text-[12.5px] font-medium cursor-pointer transition-colors duration-150 ${
+                              activeLogTab === tab
+                                ? 'bg-[var(--bg-surface)] text-[var(--text-primary)]'
+                                : 'bg-transparent text-[var(--text-muted)] hover:text-[var(--text-primary)]'
+                            }`}
                             onClick={() => setActiveLogTab(tab)}
                           >
                             {tab === 'reasoning'
@@ -1849,24 +2040,24 @@ export function AgentBuilderWorkspace({
                       )}
                     </div>
                   </div>
-                  <div className="agent-test-logs-body">
+                  <div className="py-[12px] px-[14px]">
                     {!latestAgentTestTurn ? (
-                      <span className="form-hint">
+                      <span className="text-[12px] text-[var(--text-muted)]">
                         Run a test message above to inspect reasoning, tool
                         invocations, and latency.
                       </span>
                     ) : activeLogTab === 'reasoning' ? (
-                      <p className="agent-test-log-text">
+                      <p className="m-0 text-[12.5px] text-[var(--text-secondary)] leading-[1.5]">
                         {latestAgentTestTurn.reasoning}
                       </p>
                     ) : activeLogTab === 'tools' ? (
-                      <ul className="agent-test-log-list">
+                      <ul className="m-0 pl-[18px] text-[12.5px] text-[var(--text-secondary)] leading-[1.6]">
                         {(latestAgentTestTurn.toolCalls ?? []).map((item) => (
                           <li key={item}>{item}</li>
                         ))}
                       </ul>
                     ) : (
-                      <p className="agent-test-log-text">
+                      <p className="m-0 text-[12.5px] text-[var(--text-secondary)] leading-[1.5]">
                         Latency: {latestAgentTestTurn.latency} · Estimated Cost:{' '}
                         {latestAgentTestTurn.cost} · Streaming:{' '}
                         {modelConfig.streaming ? 'ON' : 'OFF'}
@@ -1879,8 +2070,8 @@ export function AgentBuilderWorkspace({
 
             {/* 9. PUBLISH */}
             {activeSection === 'publish' && (
-              <div className="agent-studio-section-fields">
-                <div className="agent-publish-checklist">
+              <div className="flex flex-col gap-[24px]">
+                <div className="flex flex-col border border-[var(--border-subtle)] rounded-[var(--radius-md)] overflow-hidden">
                   {STUDIO_SECTIONS.filter((s) => s.id !== 'publish').map(
                     (sec) => {
                       const done = completionMap[sec.id];
@@ -1888,12 +2079,16 @@ export function AgentBuilderWorkspace({
                         <button
                           key={sec.id}
                           type="button"
-                          className="agent-publish-check-row"
+                          className="flex items-center justify-between gap-[12px] py-[11px] px-[14px] border-0 border-b border-b-[var(--border-subtle)] last:border-b-0 bg-[var(--bg-surface)] cursor-pointer text-left hover:bg-[var(--bg-sidebar)]"
                           onClick={() => setActiveSection(sec.id)}
                         >
-                          <div className="agent-publish-check-left">
+                          <div className="flex items-center gap-[10px]">
                             <span
-                              className={`agent-studio-nav-check ${done ? 'done' : ''}`}
+                              className={`w-[18px] h-[18px] rounded-full inline-flex items-center justify-center shrink-0 ${
+                                done
+                                  ? 'bg-[#eafaf1] text-[#16a34a]'
+                                  : 'text-[var(--border-strong)]'
+                              }`}
                             >
                               {done ? (
                                 <Check size={11} strokeWidth={2.5} />
@@ -1901,11 +2096,11 @@ export function AgentBuilderWorkspace({
                                 <Circle size={11} strokeWidth={1.75} />
                               )}
                             </span>
-                            <span className="agent-publish-check-label">
+                            <span className="text-[13px] font-medium text-[var(--text-primary)]">
                               {sec.label}
                             </span>
                           </div>
-                          <span className="agent-publish-check-status">
+                          <span className="text-[11.5px] text-[var(--text-muted)]">
                             {done ? 'Ready' : 'Optional / Incomplete'}
                           </span>
                         </button>
@@ -1914,22 +2109,22 @@ export function AgentBuilderWorkspace({
                   )}
                 </div>
 
-                <div className="agent-publish-summary-card">
+                <div className="p-[18px] rounded-[var(--radius-md)] bg-[linear-gradient(180deg,#f4f8ff_0%,#ffffff_100%)] border border-[#dbe7fb] flex items-center justify-between gap-[16px] flex-wrap">
                   <div>
-                    <h3 className="agent-publish-summary-title">
+                    <h3 className="m-0 text-[14.5px] font-semibold text-[var(--text-primary)]">
                       Ready to deploy {name.trim() || 'this agent'}?
                     </h3>
-                    <p className="agent-publish-summary-desc">
+                    <p className="mt-[4px] mx-0 mb-0 text-[12.5px] text-[var(--text-secondary)]">
                       Visibility: <strong>{visibility}</strong> · Model:{' '}
                       <strong>{modelConfig.model}</strong> ·{' '}
                       {knowledgeSources.length} knowledge source(s) ·{' '}
                       {enabledTools.length} tool(s) enabled.
                     </p>
                   </div>
-                  <div className="agent-publish-summary-actions">
+                  <div className="flex items-center gap-[8px]">
                     <button
                       type="button"
-                      className="btn btn-secondary"
+                      className="inline-flex items-center justify-center gap-[6px] min-h-[36px] py-[8px] px-[14px] rounded-[var(--radius-md)] text-[13px] font-medium leading-none cursor-pointer border border-[var(--border-default)] bg-[var(--bg-surface)] text-[var(--text-primary)] whitespace-nowrap disabled:bg-[var(--bg-subtle)] disabled:text-[#8c8c94] disabled:border-[var(--border-default)] disabled:cursor-not-allowed"
                       disabled={savingAction !== null}
                       onClick={() => handleSaveOrPublish('draft')}
                     >
@@ -1937,7 +2132,7 @@ export function AgentBuilderWorkspace({
                     </button>
                     <button
                       type="button"
-                      className="btn btn-primary"
+                      className="inline-flex items-center justify-center gap-[6px] min-h-[36px] py-[8px] px-[14px] rounded-[var(--radius-md)] text-[13px] font-medium leading-none cursor-pointer border border-[var(--accent-primary)] bg-[var(--accent-primary)] text-[var(--navy-foreground)] whitespace-nowrap disabled:bg-[var(--bg-subtle)] disabled:text-[#8c8c94] disabled:border-[var(--border-default)] disabled:cursor-not-allowed"
                       disabled={savingAction !== null}
                       onClick={() => handleSaveOrPublish('published')}
                     >
@@ -1951,11 +2146,11 @@ export function AgentBuilderWorkspace({
           </div>
 
           {/* Section Step Footer */}
-          <div className="agent-studio-editor-footer">
+          <div className="py-[14px] px-[28px] border-t border-[var(--border-subtle)] bg-[var(--bg-surface)] flex items-center justify-between gap-[12px] shrink-0 max-md:px-[18px]">
             {prevSection ? (
               <button
                 type="button"
-                className="btn btn-secondary btn-sm"
+                className="inline-flex items-center justify-center gap-[6px] min-h-[32px] py-[6px] px-[12px] rounded-[var(--radius-sm)] text-[12px] font-medium leading-none cursor-pointer border border-[var(--border-default)] bg-[var(--bg-surface)] text-[var(--text-primary)] whitespace-nowrap"
                 onClick={() => setActiveSection(prevSection.id)}
               >
                 <ChevronLeft size={14} strokeWidth={1.75} />
@@ -1968,7 +2163,7 @@ export function AgentBuilderWorkspace({
             {nextSection && (
               <button
                 type="button"
-                className="btn btn-primary btn-sm"
+                className="inline-flex items-center justify-center gap-[6px] min-h-[32px] py-[6px] px-[12px] rounded-[var(--radius-sm)] text-[12px] font-medium leading-none cursor-pointer border border-[var(--accent-primary)] bg-[var(--accent-primary)] text-[var(--navy-foreground)] whitespace-nowrap"
                 onClick={() => setActiveSection(nextSection.id)}
               >
                 Next: {nextSection.label}
@@ -1980,29 +2175,40 @@ export function AgentBuilderWorkspace({
 
         {/* Right Sticky Live Preview */}
         <aside
-          className="surface-card agent-studio-preview"
+          className="bg-[var(--bg-surface)] border-0 rounded-[var(--radius-lg)] shadow-[var(--shadow-card)] h-full min-h-0 overflow-y-auto p-[20px] flex flex-col gap-[18px] max-[1024px]:col-span-full max-[1024px]:static max-[1024px]:h-auto max-[1024px]:max-h-none max-[1024px]:overflow-y-visible max-md:static max-md:h-auto max-md:max-h-none max-md:overflow-y-visible"
           aria-label="Live agent preview"
         >
-          <div className="agent-preview-header">
-            <span className="agent-preview-eyebrow">Live Preview</span>
-            <span className="agent-preview-live-dot" aria-hidden="true" />
+          <div className="flex items-center justify-between">
+            <span className="text-[11px] font-semibold uppercase tracking-[0.05em] text-[var(--text-muted)]">
+              Live Preview
+            </span>
+            <span
+              className="w-[8px] h-[8px] rounded-full bg-[#22c55e]"
+              aria-hidden="true"
+            />
           </div>
 
-          <div className="agent-preview-identity-card">
+          <div className="flex items-center gap-[12px] p-[14px] rounded-[var(--radius-md)] bg-[var(--bg-sidebar)] border border-[var(--border-subtle)]">
             <AgentAvatar
               name={name || 'New Agent'}
               variant={avatarVariant}
               avatarUrl={avatarUrl}
               size={44}
             />
-            <div className="agent-preview-identity-copy">
-              <div className="agent-preview-name">
+            <div className="min-w-0 flex flex-col gap-[5px]">
+              <div className="text-[14.5px] font-semibold text-[var(--text-primary)] whitespace-nowrap overflow-hidden text-ellipsis">
                 {name.trim() || 'Untitled Agent'}
               </div>
-              <div className="agent-preview-badges">
-                <span className="agent-preview-category-pill">{category}</span>
+              <div className="flex items-center flex-wrap gap-[6px]">
+                <span className="py-[2px] px-[9px] rounded-[6px] bg-[var(--bg-surface)] border border-[var(--border-default)] text-[11.5px] font-medium leading-[1.45] text-[var(--text-secondary)]">
+                  {category}
+                </span>
                 <span
-                  className={`agent-status-pill ${status === 'published' ? 'published' : 'draft'}`}
+                  className={`inline-flex items-center gap-[6px] py-[2px] px-[9px] rounded-[6px] border border-[var(--border-default)] bg-[var(--bg-surface)] text-[var(--text-primary)] text-[11.5px] font-medium leading-[1.45] before:content-[''] before:w-[6px] before:h-[6px] before:rounded-full before:shrink-0 ${
+                    status === 'published'
+                      ? 'before:bg-[#16a34a]'
+                      : 'before:bg-[#d97706]'
+                  }`}
                 >
                   {status === 'published' ? 'Published' : 'Draft'}
                 </span>
@@ -2010,37 +2216,44 @@ export function AgentBuilderWorkspace({
             </div>
           </div>
 
-          <div className="agent-preview-specs">
-            <div className="agent-preview-spec-row">
-              <span className="meta-label">Knowledge</span>
-              <span className="agent-preview-spec-value">
+          <div className="flex flex-col gap-[14px]">
+            <div className="flex flex-col gap-[5px]">
+              <span className="text-[11px] text-[var(--text-muted)]">
+                Knowledge
+              </span>
+              <span className="text-[12.5px] font-semibold text-[var(--text-primary)]">
                 {knowledgeSources.length > 0
                   ? `${knowledgeSources.length} Source${knowledgeSources.length === 1 ? '' : 's'}`
                   : 'None added'}
               </span>
             </div>
 
-            <div className="agent-preview-spec-row">
-              <span className="meta-label">Tools</span>
+            <div className="flex flex-col gap-[5px]">
+              <span className="text-[11px] text-[var(--text-muted)]">Tools</span>
               {enabledTools.length > 0 ? (
-                <div className="agent-preview-tool-pills">
+                <div className="flex flex-wrap gap-[6px]">
                   {enabledTools.map((tool) => (
-                    <span key={tool.id} className="agent-name-tag">
+                    <span
+                      key={tool.id}
+                      className="inline-flex items-center py-[5px] px-[11px] rounded-full border-0 bg-[rgba(11,102,228,0.08)] text-[12px] font-medium text-[#0b66e4]"
+                    >
                       {tool.name}
                     </span>
                   ))}
                 </div>
               ) : (
-                <span className="agent-preview-spec-value">
+                <span className="text-[12.5px] font-semibold text-[var(--text-primary)]">
                   No tools enabled
                 </span>
               )}
             </div>
 
-            <div className="agent-preview-spec-grid">
-              <div className="agent-preview-metric">
-                <span className="meta-label">Memory</span>
-                <span className="agent-preview-spec-value">
+            <div className="grid grid-cols-2 gap-[12px] pt-[12px] border-t border-[var(--border-subtle)]">
+              <div className="flex flex-col gap-[3px]">
+                <span className="text-[11px] text-[var(--text-muted)]">
+                  Memory
+                </span>
+                <span className="text-[12.5px] font-semibold text-[var(--text-primary)]">
                   {memory.sessionOnly
                     ? 'Session Only'
                     : memory.rememberConversations
@@ -2049,42 +2262,61 @@ export function AgentBuilderWorkspace({
                 </span>
               </div>
 
-              <div className="agent-preview-metric">
-                <span className="meta-label">Model</span>
-                <span className="agent-preview-spec-value">
+              <div className="flex flex-col gap-[3px]">
+                <span className="text-[11px] text-[var(--text-muted)]">
+                  Model
+                </span>
+                <span className="text-[12.5px] font-semibold text-[var(--text-primary)]">
                   {modelConfig.model}
                 </span>
               </div>
 
-              <div className="agent-preview-metric">
-                <span className="meta-label">Estimated Cost</span>
-                <span className="agent-preview-spec-value">{estimatedCost}</span>
+              <div className="flex flex-col gap-[3px]">
+                <span className="text-[11px] text-[var(--text-muted)]">
+                  Estimated Cost
+                </span>
+                <span className="text-[12.5px] font-semibold text-[var(--text-primary)]">
+                  {estimatedCost}
+                </span>
               </div>
 
-              <div className="agent-preview-metric">
-                <span className="meta-label">Latency</span>
-                <span className="agent-preview-spec-value">
+              <div className="flex flex-col gap-[3px]">
+                <span className="text-[11px] text-[var(--text-muted)]">
+                  Latency
+                </span>
+                <span className="text-[12.5px] font-semibold text-[var(--text-primary)]">
                   {estimatedLatency}
                 </span>
               </div>
             </div>
           </div>
 
-          <div className="agent-preview-conversation">
-            <span className="meta-label">Example Conversation</span>
-            <div className="agent-preview-chat-box">
-              <div className="agent-preview-chat-user">
-                <span className="agent-preview-chat-tag">User</span>
-                <p>{samplePromptForCategory}</p>
+          <div className="flex flex-col gap-[7px] pt-[12px] border-t border-[var(--border-subtle)]">
+            <span className="text-[11px] text-[var(--text-muted)]">
+              Example Conversation
+            </span>
+            <div className="p-[12px] rounded-[var(--radius-md)] bg-[var(--bg-sidebar)] border border-[var(--border-subtle)] flex flex-col gap-[8px]">
+              <div>
+                <span className="text-[10.5px] font-semibold uppercase tracking-[0.04em] text-[var(--text-muted)]">
+                  User
+                </span>
+                <p className="mt-[3px] mx-0 mb-0 text-[12px] leading-[1.45] text-[var(--text-primary)]">
+                  {samplePromptForCategory}
+                </p>
               </div>
-              <div className="agent-preview-chat-arrow" aria-hidden="true">
+              <div
+                className="text-[11px] text-[var(--text-muted)] text-center leading-none"
+                aria-hidden="true"
+              >
                 ↓
               </div>
-              <div className="agent-preview-chat-agent">
-                <span className="agent-preview-chat-tag">
+              <div>
+                <span className="text-[10.5px] font-semibold uppercase tracking-[0.04em] text-[var(--text-muted)]">
                   {name.trim() || 'Agent'}
                 </span>
-                <p>{liveSampleReply}</p>
+                <p className="mt-[3px] mx-0 mb-0 text-[12px] leading-[1.45] text-[var(--text-primary)]">
+                  {liveSampleReply}
+                </p>
               </div>
             </div>
           </div>
@@ -2094,20 +2326,26 @@ export function AgentBuilderWorkspace({
       {/* Knowledge Source Modal */}
       {activeModalConnector && (
         <div
-          className="confirm-backdrop"
+          className="fixed inset-0 bg-[oklch(20%_0.04_255/0.28)] z-[60] flex items-center justify-center p-[20px]"
           role="dialog"
           aria-modal="true"
           aria-labelledby="knowledge-modal-title"
           onClick={() => setActiveConnectorModal(null)}
         >
-          <div className="confirm-card" onClick={(e) => e.stopPropagation()}>
-            <div className="confirm-header">
-              <h2 id="knowledge-modal-title" className="confirm-title">
+          <div
+            className="w-full max-w-[440px] bg-[var(--bg-surface)] border border-[var(--border-default)] rounded-[var(--radius-lg)] shadow-[var(--shadow-popover)] overflow-hidden animate-[confirmPop_0.16s_ease-out]"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between gap-[12px] py-[18px] px-[22px] border-b border-[var(--border-subtle)]">
+              <h2
+                id="knowledge-modal-title"
+                className="m-0 text-[15.5px] font-semibold tracking-[-0.015em] text-[var(--text-primary)]"
+              >
                 Add {activeModalConnector.label}
               </h2>
               <button
                 type="button"
-                className="icon-btn"
+                className="inline-flex items-center justify-center w-[32px] h-[32px] rounded-[var(--radius-sm)] border border-[var(--border-default)] bg-[var(--bg-surface)] text-[var(--text-muted)] cursor-pointer shrink-0 transition-colors duration-150 hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)]"
                 onClick={() => setActiveConnectorModal(null)}
                 aria-label="Close modal"
               >
@@ -2116,10 +2354,12 @@ export function AgentBuilderWorkspace({
             </div>
 
             <form onSubmit={handleAddKnowledgeSource}>
-              <div className="confirm-body">
+              <div className="py-[18px] px-[22px] flex flex-col gap-[14px]">
                 {activeModalConnector.type === 'files' && (
-                  <div className="form-field">
-                    <label className="form-label">Select File</label>
+                  <div className="flex flex-col gap-[6px]">
+                    <label className="text-[13px] font-medium text-[var(--text-primary)]">
+                      Select File
+                    </label>
                     <input
                       ref={knowledgeFileInputRef}
                       type="file"
@@ -2129,7 +2369,7 @@ export function AgentBuilderWorkspace({
                     />
                     <button
                       type="button"
-                      className="btn btn-secondary"
+                      className="inline-flex items-center justify-center gap-[6px] min-h-[36px] py-[8px] px-[14px] rounded-[var(--radius-md)] text-[13px] font-medium leading-none cursor-pointer border border-[var(--border-default)] bg-[var(--bg-surface)] text-[var(--text-primary)] whitespace-nowrap"
                       onClick={() => knowledgeFileInputRef.current?.click()}
                     >
                       <Upload size={14} strokeWidth={1.75} />
@@ -2138,14 +2378,17 @@ export function AgentBuilderWorkspace({
                   </div>
                 )}
 
-                <div className="form-field">
-                  <label className="form-label" htmlFor="knowledge-source-name">
+                <div className="flex flex-col gap-[6px]">
+                  <label
+                    className="text-[13px] font-medium text-[var(--text-primary)]"
+                    htmlFor="knowledge-source-name"
+                  >
                     Source Label
                   </label>
                   <input
                     id="knowledge-source-name"
                     type="text"
-                    className="form-input"
+                    className="w-full py-[9px] px-[12px] rounded-[var(--radius-sm)] border border-[var(--border-default)] bg-[var(--bg-surface)] text-[var(--text-primary)] text-[13.5px] outline-none transition-[border-color] duration-150 focus:border-[var(--brand)] placeholder:text-[oklch(68%_0.025_258)]"
                     value={connectorTitle}
                     onChange={(e) => setConnectorTitle(e.target.value)}
                     placeholder={`e.g. ${activeModalConnector.label} Playbook`}
@@ -2153,9 +2396,9 @@ export function AgentBuilderWorkspace({
                 </div>
 
                 {activeModalConnector.type !== 'files' && (
-                  <div className="form-field">
+                  <div className="flex flex-col gap-[6px]">
                     <label
-                      className="form-label"
+                      className="text-[13px] font-medium text-[var(--text-primary)]"
                       htmlFor="knowledge-source-detail"
                     >
                       {activeModalConnector.fieldLabel}
@@ -2163,7 +2406,7 @@ export function AgentBuilderWorkspace({
                     <input
                       id="knowledge-source-detail"
                       type="text"
-                      className="form-input"
+                      className="w-full py-[9px] px-[12px] rounded-[var(--radius-sm)] border border-[var(--border-default)] bg-[var(--bg-surface)] text-[var(--text-primary)] text-[13.5px] outline-none transition-[border-color] duration-150 focus:border-[var(--brand)] placeholder:text-[oklch(68%_0.025_258)]"
                       value={connectorDetail}
                       onChange={(e) => setConnectorDetail(e.target.value)}
                       placeholder={activeModalConnector.placeholder}
@@ -2172,19 +2415,24 @@ export function AgentBuilderWorkspace({
                 )}
 
                 {connectorError && (
-                  <p className="form-error">{connectorError}</p>
+                  <p className="m-0 text-[12.5px] text-[#b91c1c]">
+                    {connectorError}
+                  </p>
                 )}
               </div>
 
-              <div className="confirm-footer">
+              <div className="py-[14px] px-[22px] border-t border-[var(--border-subtle)] bg-[var(--bg-surface)] flex items-center justify-end gap-[10px]">
                 <button
                   type="button"
-                  className="btn btn-secondary"
+                  className="inline-flex items-center justify-center gap-[6px] min-h-[36px] py-[8px] px-[14px] rounded-[var(--radius-md)] text-[13px] font-medium leading-none cursor-pointer border border-[var(--border-default)] bg-[var(--bg-surface)] text-[var(--text-primary)] whitespace-nowrap"
                   onClick={() => setActiveConnectorModal(null)}
                 >
                   Cancel
                 </button>
-                <button type="submit" className="btn btn-primary">
+                <button
+                  type="submit"
+                  className="inline-flex items-center justify-center gap-[6px] min-h-[36px] py-[8px] px-[14px] rounded-[var(--radius-md)] text-[13px] font-medium leading-none cursor-pointer border border-[var(--accent-primary)] bg-[var(--accent-primary)] text-[var(--navy-foreground)] whitespace-nowrap"
+                >
                   Add Knowledge
                 </button>
               </div>
@@ -2196,20 +2444,26 @@ export function AgentBuilderWorkspace({
       {/* Tool Configuration Modal */}
       {editingTool && (
         <div
-          className="confirm-backdrop"
+          className="fixed inset-0 bg-[oklch(20%_0.04_255/0.28)] z-[60] flex items-center justify-center p-[20px]"
           role="dialog"
           aria-modal="true"
           aria-labelledby="tool-modal-title"
           onClick={() => setEditingToolId(null)}
         >
-          <div className="confirm-card" onClick={(e) => e.stopPropagation()}>
-            <div className="confirm-header">
-              <h2 id="tool-modal-title" className="confirm-title">
+          <div
+            className="w-full max-w-[440px] bg-[var(--bg-surface)] border border-[var(--border-default)] rounded-[var(--radius-lg)] shadow-[var(--shadow-popover)] overflow-hidden animate-[confirmPop_0.16s_ease-out]"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between gap-[12px] py-[18px] px-[22px] border-b border-[var(--border-subtle)]">
+              <h2
+                id="tool-modal-title"
+                className="m-0 text-[15.5px] font-semibold tracking-[-0.015em] text-[var(--text-primary)]"
+              >
                 Configure {editingTool.name}
               </h2>
               <button
                 type="button"
-                className="icon-btn"
+                className="inline-flex items-center justify-center w-[32px] h-[32px] rounded-[var(--radius-sm)] border border-[var(--border-default)] bg-[var(--bg-surface)] text-[var(--text-muted)] cursor-pointer shrink-0 transition-colors duration-150 hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)]"
                 onClick={() => setEditingToolId(null)}
                 aria-label="Close modal"
               >
@@ -2218,13 +2472,13 @@ export function AgentBuilderWorkspace({
             </div>
 
             <form onSubmit={handleSaveToolConfig}>
-              <div className="confirm-body">
-                <div className="agent-toggle-row">
-                  <div className="agent-toggle-copy">
-                    <span className="agent-toggle-title">
+              <div className="py-[18px] px-[22px] flex flex-col gap-[14px]">
+                <div className="flex items-center justify-between gap-[16px] py-[14px] px-[16px] rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-sidebar)]">
+                  <div className="flex flex-col gap-[2px] min-w-0">
+                    <span className="text-[13px] font-semibold text-[var(--text-primary)]">
                       Enable {editingTool.name}
                     </span>
-                    <span className="agent-toggle-desc">
+                    <span className="text-[12px] text-[var(--text-muted)] leading-[1.45]">
                       {editingTool.description}
                     </span>
                   </div>
@@ -2232,31 +2486,42 @@ export function AgentBuilderWorkspace({
                     type="button"
                     role="switch"
                     aria-checked={toolDraftEnabled}
-                    className={`agent-switch ${toolDraftEnabled ? 'on' : ''}`}
+                    className={`w-[40px] h-[22px] p-[2px] rounded-full border-0 inline-flex items-center cursor-pointer shrink-0 transition-colors duration-160 ${
+                      toolDraftEnabled
+                        ? 'bg-[var(--navy)]'
+                        : 'bg-[var(--border-strong)]'
+                    }`}
                     onClick={() => setToolDraftEnabled((prev) => !prev)}
                   >
-                    <span className="agent-switch-thumb" />
+                    <span
+                      className={`w-[18px] h-[18px] rounded-full bg-white transition-transform duration-160 ${
+                        toolDraftEnabled ? 'translate-x-[18px]' : ''
+                      }`}
+                    />
                   </button>
                 </div>
 
-                <div className="form-field">
-                  <label className="form-label" htmlFor="tool-scope-input">
+                <div className="flex flex-col gap-[6px]">
+                  <label
+                    className="text-[13px] font-medium text-[var(--text-primary)]"
+                    htmlFor="tool-scope-input"
+                  >
                     Access Scope / Channel
                   </label>
                   <input
                     id="tool-scope-input"
                     type="text"
-                    className="form-input"
+                    className="w-full py-[9px] px-[12px] rounded-[var(--radius-sm)] border border-[var(--border-default)] bg-[var(--bg-surface)] text-[var(--text-primary)] text-[13.5px] outline-none transition-[border-color] duration-150 focus:border-[var(--brand)] placeholder:text-[oklch(68%_0.025_258)]"
                     value={toolDraftScope}
                     onChange={(e) => setToolDraftScope(e.target.value)}
                     placeholder="e.g. Approved workspace channels"
                   />
                 </div>
 
-                <div className="form-row-2">
-                  <div className="form-field">
+                <div className="grid grid-cols-2 gap-[12px] max-md:grid-cols-1">
+                  <div className="flex flex-col gap-[6px]">
                     <label
-                      className="form-label"
+                      className="text-[13px] font-medium text-[var(--text-primary)]"
                       htmlFor="tool-endpoint-input"
                     >
                       Endpoint
@@ -2264,20 +2529,23 @@ export function AgentBuilderWorkspace({
                     <input
                       id="tool-endpoint-input"
                       type="text"
-                      className="form-input"
+                      className="w-full py-[9px] px-[12px] rounded-[var(--radius-sm)] border border-[var(--border-default)] bg-[var(--bg-surface)] text-[var(--text-primary)] text-[13.5px] outline-none transition-[border-color] duration-150 focus:border-[var(--brand)] placeholder:text-[oklch(68%_0.025_258)]"
                       value={toolDraftEndpoint}
                       onChange={(e) => setToolDraftEndpoint(e.target.value)}
                     />
                   </div>
 
-                  <div className="form-field">
-                    <label className="form-label" htmlFor="tool-rate-input">
+                  <div className="flex flex-col gap-[6px]">
+                    <label
+                      className="text-[13px] font-medium text-[var(--text-primary)]"
+                      htmlFor="tool-rate-input"
+                    >
                       Rate Limit
                     </label>
                     <input
                       id="tool-rate-input"
                       type="text"
-                      className="form-input"
+                      className="w-full py-[9px] px-[12px] rounded-[var(--radius-sm)] border border-[var(--border-default)] bg-[var(--bg-surface)] text-[var(--text-primary)] text-[13.5px] outline-none transition-[border-color] duration-150 focus:border-[var(--brand)] placeholder:text-[oklch(68%_0.025_258)]"
                       value={toolDraftRateLimit}
                       onChange={(e) => setToolDraftRateLimit(e.target.value)}
                     />
@@ -2285,15 +2553,18 @@ export function AgentBuilderWorkspace({
                 </div>
               </div>
 
-              <div className="confirm-footer">
+              <div className="py-[14px] px-[22px] border-t border-[var(--border-subtle)] bg-[var(--bg-surface)] flex items-center justify-end gap-[10px]">
                 <button
                   type="button"
-                  className="btn btn-secondary"
+                  className="inline-flex items-center justify-center gap-[6px] min-h-[36px] py-[8px] px-[14px] rounded-[var(--radius-md)] text-[13px] font-medium leading-none cursor-pointer border border-[var(--border-default)] bg-[var(--bg-surface)] text-[var(--text-primary)] whitespace-nowrap"
                   onClick={() => setEditingToolId(null)}
                 >
                   Cancel
                 </button>
-                <button type="submit" className="btn btn-primary">
+                <button
+                  type="submit"
+                  className="inline-flex items-center justify-center gap-[6px] min-h-[36px] py-[8px] px-[14px] rounded-[var(--radius-md)] text-[13px] font-medium leading-none cursor-pointer border border-[var(--accent-primary)] bg-[var(--accent-primary)] text-[var(--navy-foreground)] whitespace-nowrap"
+                >
                   Save Tool
                 </button>
               </div>

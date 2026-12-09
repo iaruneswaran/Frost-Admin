@@ -146,44 +146,62 @@ export function LoginView({
   };
 
   return (
-    <div className="coach-login-page">
-      <header className="coach-login-topbar">
+    <div className="flex min-h-screen flex-col bg-[var(--bg-canvas)]">
+      <header className="flex h-[58px] shrink-0 items-center border-b border-white/[0.08] bg-navy px-9">
         <img
           src={connectedCeoLogo}
           alt="Connected CEO"
-          className="sidebar-logo"
+          className="block h-[14px] w-auto max-w-full object-contain"
         />
       </header>
 
-      <main className="coach-login-main">
-        <div className="surface-card coach-login-card">
-          <div className="coach-login-header">
-            <h1 className="coach-login-title">{copy.title}</h1>
-            <p className="coach-login-subtitle">{copy.subtitle}</p>
+      <main className="flex flex-1 items-center justify-center bg-[var(--bg-sidebar)] px-5 pt-9 pb-14">
+        <div className="flex w-full max-w-[420px] flex-col gap-6 rounded-[var(--radius-lg)] border-0 bg-surface p-8 shadow-[var(--shadow-card)]">
+          <div className="flex flex-col gap-2">
+            <h1 className="m-0 text-[22px] font-semibold leading-[1.25] tracking-[-0.025em] text-text-primary">
+              {copy.title}
+            </h1>
+            <p className="m-0 text-[13.5px] leading-normal text-text-muted">
+              {copy.subtitle}
+            </p>
           </div>
 
           {notice && (
-            <div className="coach-login-notice" role="status">
-              <CheckCircle2 size={16} strokeWidth={2} />
+            <div
+              className="mb-4 flex items-start gap-2 rounded-[8px] border border-[#bbf7d0] bg-[#f0fdf4] px-3 py-[10px] text-[12.5px] leading-[1.45] text-[#166534]"
+              role="status"
+            >
+              <CheckCircle2
+                size={16}
+                strokeWidth={2}
+                className="mt-[1px] shrink-0"
+              />
               <span>{notice}</span>
             </div>
           )}
 
-          <form className="coach-login-form" onSubmit={handleSubmit} noValidate>
-            <div className="form-field">
-              <label htmlFor={emailId} className="form-label">
+          <form
+            className="flex flex-col gap-4"
+            onSubmit={handleSubmit}
+            noValidate
+          >
+            <div className="flex flex-col gap-[6px]">
+              <label
+                htmlFor={emailId}
+                className="text-[13px] font-medium text-text-primary"
+              >
                 Email address
               </label>
-              <div className="coach-input-wrap">
+              <div className="relative flex items-center">
                 <Mail
                   size={15}
                   strokeWidth={1.75}
-                  className="coach-input-icon"
+                  className="pointer-events-none absolute left-3 text-text-muted"
                 />
                 <input
                   id={emailId}
                   type="email"
-                  className="form-input coach-input-with-icon"
+                  className="w-full rounded-[8px] border border-border-default bg-surface py-[9px] pr-3 pl-9 text-[13.5px] text-text-primary outline-none transition-[border-color] duration-150 placeholder:text-[oklch(68%_0.025_258)] focus:border-brand disabled:cursor-default disabled:bg-[var(--bg-sidebar)] disabled:text-text-primary disabled:opacity-100"
                   placeholder={copy.emailPlaceholder}
                   autoComplete="email"
                   value={email}
@@ -195,20 +213,23 @@ export function LoginView({
               </div>
             </div>
 
-            <div className="form-field">
-              <label htmlFor={passwordId} className="form-label">
+            <div className="flex flex-col gap-[6px]">
+              <label
+                htmlFor={passwordId}
+                className="text-[13px] font-medium text-text-primary"
+              >
                 Password
               </label>
-              <div className="coach-input-wrap">
+              <div className="relative flex items-center">
                 <Lock
                   size={15}
                   strokeWidth={1.75}
-                  className="coach-input-icon"
+                  className="pointer-events-none absolute left-3 text-text-muted"
                 />
                 <input
                   id={passwordId}
                   type={showPassword ? 'text' : 'password'}
-                  className="form-input coach-input-with-icon coach-input-with-toggle"
+                  className="w-full rounded-[8px] border border-border-default bg-surface py-[9px] pr-[38px] pl-9 text-[13.5px] text-text-primary outline-none transition-[border-color] duration-150 placeholder:text-[oklch(68%_0.025_258)] focus:border-brand disabled:cursor-default disabled:bg-[var(--bg-sidebar)] disabled:text-text-primary disabled:opacity-100"
                   placeholder="Enter your password"
                   autoComplete="current-password"
                   value={password}
@@ -219,7 +240,7 @@ export function LoginView({
                 />
                 <button
                   type="button"
-                  className="coach-password-toggle"
+                  className="absolute right-2 inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-[6px] border-0 bg-transparent p-0 text-text-muted transition-[background-color,color] duration-150 hover:bg-subtle hover:text-text-primary"
                   aria-label={showPassword ? 'Hide password' : 'Show password'}
                   onClick={() => setShowPassword((prev) => !prev)}
                 >
@@ -233,15 +254,18 @@ export function LoginView({
             </div>
 
             {error && (
-              <div className="coach-login-error-row" role="alert">
-                <p className="form-error">{error}</p>
+              <div
+                className="flex flex-col items-start gap-[6px]"
+                role="alert"
+              >
+                <p className="m-0 text-[12.5px] text-[#b91c1c]">{error}</p>
                 {mode === 'coach' &&
                   matchedCoach?.passwordSetupStatus === 'pending' &&
                   matchedCoach.passwordResetToken &&
                   onOpenResetLink && (
                     <button
                       type="button"
-                      className="coach-inline-reset-link"
+                      className="cursor-pointer border-0 bg-transparent p-0 text-[12.5px] font-semibold text-[#0b66e4] underline underline-offset-[3px] hover:text-[#094fb3]"
                       onClick={() =>
                         onOpenResetLink(
                           matchedCoach.email ?? normalizedTypedEmail,
@@ -255,7 +279,10 @@ export function LoginView({
               </div>
             )}
 
-            <button type="submit" className="btn btn-primary coach-login-submit">
+            <button
+              type="submit"
+              className="mt-1 inline-flex h-10 w-full cursor-pointer items-center justify-center gap-[6px] whitespace-nowrap rounded-[var(--radius-md)] border border-navy bg-navy px-[14px] py-2 text-[13px] font-medium leading-none text-[var(--navy-foreground)]"
+            >
               Sign In
             </button>
           </form>

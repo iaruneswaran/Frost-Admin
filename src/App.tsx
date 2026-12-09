@@ -451,7 +451,7 @@ export function App() {
   }
 
   return (
-    <div className="app-shell">
+    <div className="flex min-h-screen w-full bg-[var(--bg-canvas)] max-md:flex-col">
       <Sidebar
         mode={dashboardMode}
         activeMenu={activeMenu}
@@ -465,7 +465,7 @@ export function App() {
         onNewChat={handleNewCoachChat}
       />
 
-      <div className="main-column">
+      <div className="flex w-full min-w-0 flex-1 flex-col bg-white">
         <TopHeader
           mode={dashboardMode}
           session={activeSession}
@@ -477,8 +477,8 @@ export function App() {
           }
         />
 
-        <main className="main-area">
-          <div className="main-container">
+        <main className="w-full min-w-0 flex-1 bg-gradient-to-b from-[#EDF2FB] to-[#F5F8FD] px-6 pt-5 pb-7 max-md:px-4 max-md:py-6">
+          <div className="w-full">
             {dashboardMode === 'coach' ? (
               <CoachRequestsView
                 messages={INITIAL_COACH_MESSAGES}

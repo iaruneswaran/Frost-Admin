@@ -140,21 +140,30 @@ export function TokenUsageChartCard({
 
   return (
     <div
-      className="token-inline-widget"
+      className="flex h-[128px] w-[340px] shrink-0 flex-col justify-between gap-2 max-[1024px]:w-full"
       onMouseLeave={() => setHoveredIndex(null)}
     >
-      <div className="token-inline-header">
-        <div className="token-inline-metrics">
-          <div className="meta-item">
-            <span className="meta-label">{totalLabel}</span>
-            <span className="token-inline-total">{resolvedTotalDisplay}</span>
+      <div className="flex h-9 shrink-0 items-start justify-between gap-3">
+        <div className="flex min-w-0 items-center gap-[14px]">
+          <div className="flex min-w-0 flex-col gap-[2px]">
+            <span className="whitespace-nowrap text-[11px] text-text-muted">
+              {totalLabel}
+            </span>
+            <span className="truncate whitespace-nowrap text-[16px] font-semibold leading-[1.25] text-text-primary tabular-nums">
+              {resolvedTotalDisplay}
+            </span>
           </div>
 
-          <div className="token-inline-metrics-divider" aria-hidden="true" />
+          <div
+            className="h-7 w-px shrink-0 bg-border-subtle"
+            aria-hidden="true"
+          />
 
-          <div className="meta-item">
-            <span className="meta-label">{periodLabel}</span>
-            <span className="token-inline-total">
+          <div className="flex min-w-0 flex-col gap-[2px]">
+            <span className="whitespace-nowrap text-[11px] text-text-muted">
+              {periodLabel}
+            </span>
+            <span className="truncate whitespace-nowrap text-[16px] font-semibold leading-[1.25] text-text-primary tabular-nums">
               {periodTokens.toLocaleString()}
             </span>
           </div>
@@ -172,18 +181,22 @@ export function TokenUsageChartCard({
         />
       </div>
 
-      <div className="token-inline-status-row">
+      <div className="flex h-[14px] shrink-0 items-center overflow-hidden leading-[14px]">
         {hoveredPoint && (
-          <span className="token-inline-hover-readout">
+          <span className="whitespace-nowrap text-[11px] font-medium text-[#0b66e4] tabular-nums">
             {hoveredPoint.fullDate} · {hoveredPoint.tokens.toLocaleString()}{' '}
             tokens
           </span>
         )}
       </div>
 
-      <div className="token-inline-chart-box">
+      <div className="flex h-[62px] shrink-0 flex-col justify-between">
         <div
-          className={`token-inline-bars ${range === '30d' ? 'range-30d' : ''}`}
+          className={`grid ${
+            range === '30d'
+              ? 'grid-cols-[repeat(30,minmax(0,1fr))] gap-[3px]'
+              : 'grid-cols-7 gap-[6px]'
+          }`}
           role="img"
           aria-label={`${range === '7d' ? '7-day' : '30-day'} token usage graph totaling ${periodTokens.toLocaleString()} tokens`}
         >
@@ -199,19 +212,31 @@ export function TokenUsageChartCard({
             return (
               <div
                 key={`${range}-${point.fullDate}`}
-                className="token-inline-bar-col"
+                className="flex min-w-0 cursor-pointer flex-col items-center gap-1"
                 title={`${point.fullDate}: ${point.tokens.toLocaleString()} tokens`}
                 onMouseEnter={() => setHoveredIndex(index)}
               >
-                <div className="token-inline-bar-track">
+                <div className="flex h-[44px] w-full items-end justify-center">
                   <div
-                    className={`token-inline-bar ${isHighlighted ? 'active' : ''}`}
+                    className={`w-full transition-[background-color,height] duration-150 ${
+                      range === '30d'
+                        ? 'max-w-[8px] rounded-t-[3px] rounded-b-[1px]'
+                        : 'max-w-[24px] rounded-t-[5px] rounded-b-[2px]'
+                    } ${
+                      isHighlighted
+                        ? 'bg-gradient-to-b from-[#0b66e4] to-navy'
+                        : 'bg-[#dbeafe]'
+                    }`}
                     style={{ height: `${heightPercent}%` }}
                   />
                 </div>
                 {range === '7d' && (
                   <span
-                    className={`token-inline-x-label ${isHighlighted ? 'active' : ''}`}
+                    className={`whitespace-nowrap text-[10px] ${
+                      isHighlighted
+                        ? 'font-semibold text-text-primary'
+                        : 'text-text-muted'
+                    }`}
                   >
                     {point.label}
                   </span>
@@ -222,11 +247,16 @@ export function TokenUsageChartCard({
         </div>
 
         {range === '30d' && (
-          <div className="token-inline-30d-axis" aria-hidden="true">
+          <div
+            className="flex h-[14px] items-center justify-between text-[10px] leading-[14px] text-text-muted"
+            aria-hidden="true"
+          >
             <span>{points[0]?.label}</span>
             <span>{points[10]?.label}</span>
             <span>{points[20]?.label}</span>
-            <span className="active">{points[29]?.label}</span>
+            <span className="font-semibold text-text-primary">
+              {points[29]?.label}
+            </span>
           </div>
         )}
       </div>

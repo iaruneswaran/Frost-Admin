@@ -5,6 +5,7 @@ interface SearchInputProps {
   value: string;
   onChange: (value: string) => void;
   placeholder?: string;
+  variant?: 'default' | 'header';
 }
 
 export function SearchInput({
@@ -12,14 +13,27 @@ export function SearchInput({
   value,
   onChange,
   placeholder = 'Search...',
+  variant = 'default',
 }: SearchInputProps) {
+  const isHeader = variant === 'header';
+
   return (
-    <div className="search-input-wrap">
-      <Search size={14} strokeWidth={1.75} className="search-input-icon" />
+    <div
+      className={`relative flex items-center ${isHeader ? 'mt-0' : 'mt-[2px]'}`}
+    >
+      <Search
+        size={14}
+        strokeWidth={1.75}
+        className="pointer-events-none absolute left-[11px] text-text-muted"
+      />
       <input
         id={id}
         type="text"
-        className="form-input search-input"
+        className={`w-full border border-border-default bg-surface text-text-primary outline-none transition-[border-color] duration-150 placeholder:text-[oklch(68%_0.025_258)] focus:border-brand disabled:cursor-default disabled:bg-[var(--bg-sidebar)] disabled:text-text-primary disabled:opacity-100 ${
+          isHeader
+            ? 'h-8 rounded-full px-8 py-0 text-[12.5px] shadow-[var(--shadow-xs)]'
+            : 'rounded-[8px] px-8 py-[9px] text-[13.5px]'
+        }`}
         value={value}
         onChange={(e) => onChange(e.target.value)}
         placeholder={placeholder}
@@ -27,7 +41,7 @@ export function SearchInput({
       {value && (
         <button
           type="button"
-          className="search-clear-btn"
+          className="absolute right-2 inline-flex h-[22px] w-[22px] cursor-pointer items-center justify-center rounded-[4px] border-0 bg-transparent p-0 text-text-muted hover:bg-subtle hover:text-text-primary"
           onClick={() => onChange('')}
           aria-label="Clear search"
         >

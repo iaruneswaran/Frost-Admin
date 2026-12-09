@@ -35,7 +35,7 @@ export function AgentAvatar({
       <img
         src={avatarUrl}
         alt={name || 'Agent avatar'}
-        className="agent-avatar-img"
+        className="block shrink-0 rounded-[10px] object-cover"
         style={{ width: size, height: size }}
       />
     );
@@ -51,7 +51,7 @@ export function AgentAvatar({
         viewBox="0 0 36 36"
         fill="none"
         aria-hidden="true"
-        className="agent-pixel-avatar"
+        className="block shrink-0 rounded-[10px] object-cover"
       >
         <rect width="36" height="36" rx="10" fill="#cff9ee" />
         <rect x="10" y="16" width="4" height="3.5" fill="#0d8b74" />
@@ -68,7 +68,7 @@ export function AgentAvatar({
         viewBox="0 0 36 36"
         fill="none"
         aria-hidden="true"
-        className="agent-pixel-avatar"
+        className="block shrink-0 rounded-[10px] object-cover"
       >
         <rect width="36" height="36" rx="10" fill="#e1f0fe" />
         <rect x="11" y="10" width="4" height="3.5" fill="#0274d8" />
@@ -88,7 +88,7 @@ export function AgentAvatar({
         viewBox="0 0 36 36"
         fill="none"
         aria-hidden="true"
-        className="agent-pixel-avatar"
+        className="block shrink-0 rounded-[10px] object-cover"
       >
         <rect width="36" height="36" rx="10" fill="#fbf1ca" />
         <rect x="14" y="11.5" width="8" height="4" fill="#df7208" />
@@ -105,7 +105,7 @@ export function AgentAvatar({
         viewBox="0 0 36 36"
         fill="none"
         aria-hidden="true"
-        className="agent-pixel-avatar"
+        className="block shrink-0 rounded-[10px] object-cover"
       >
         <rect width="36" height="36" rx="10" fill="#fde4ea" />
         <rect x="11" y="13" width="4" height="3.5" fill="#f0789a" />
@@ -123,7 +123,7 @@ export function AgentAvatar({
         viewBox="0 0 36 36"
         fill="none"
         aria-hidden="true"
-        className="agent-pixel-avatar"
+        className="block shrink-0 rounded-[10px] object-cover"
       >
         <rect width="36" height="36" rx="10" fill="#fbf1ca" />
         <rect x="14" y="10.5" width="8" height="3.5" fill="#e5a95e" />
@@ -141,7 +141,7 @@ export function AgentAvatar({
       viewBox="0 0 36 36"
       fill="none"
       aria-hidden="true"
-      className="agent-pixel-avatar"
+      className="block shrink-0 rounded-[10px] object-cover"
     >
       <rect width="36" height="36" rx="10" fill="#e1f0fe" />
       <rect x="10.5" y="9.5" width="3.5" height="3.5" fill="#0274d8" />

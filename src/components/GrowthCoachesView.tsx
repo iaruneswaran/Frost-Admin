@@ -454,28 +454,42 @@ export function GrowthCoachesView({
     }
   };
 
+  const btnPrimaryCls =
+    'inline-flex min-h-[36px] cursor-pointer items-center justify-center gap-[6px] whitespace-nowrap rounded-[var(--radius-md)] border border-navy bg-navy px-[14px] py-2 text-[13px] font-medium leading-none text-[var(--navy-foreground)]';
+  const btnSecondaryCls =
+    'inline-flex min-h-[36px] cursor-pointer items-center justify-center gap-[6px] whitespace-nowrap rounded-[var(--radius-md)] border border-border-default bg-surface px-[14px] py-2 text-[13px] font-medium leading-none text-text-primary';
+  const btnDangerCls =
+    'inline-flex min-h-[36px] cursor-pointer items-center justify-center gap-[6px] whitespace-nowrap rounded-[var(--radius-md)] border border-[oklch(53%_0.2_25)] bg-[oklch(53%_0.2_25)] px-[14px] py-2 text-[13px] font-medium leading-none text-white';
+  const btnSecondarySmCls =
+    'inline-flex min-h-[32px] cursor-pointer items-center justify-center gap-[6px] whitespace-nowrap rounded-[8px] border border-border-default bg-surface px-3 py-[6px] text-[12px] font-medium leading-none text-text-primary';
+  const formInputCls =
+    'w-full rounded-[8px] border border-border-default bg-surface px-3 py-[9px] text-[13.5px] text-text-primary outline-none transition-[border-color] duration-150 placeholder:text-[oklch(68%_0.025_258)] focus:border-brand disabled:cursor-default disabled:bg-[var(--bg-sidebar)] disabled:text-text-primary disabled:opacity-100';
+  const formLabelCls = 'text-[13px] font-medium text-text-primary';
+  const formHintCls = 'text-[12px] text-text-muted';
+
   if (isWizardOpen) {
     return (
       <section>
-        <div className="page-header">
+        <div className="mb-4 flex min-h-8 flex-wrap items-center justify-between gap-x-5 gap-y-3">
           <div>
-            <div className="page-title-row">
+            <div className="flex min-h-9 items-center gap-[6px]">
               <button
                 type="button"
-                className="back-chevron-btn"
+                className="-ml-1 inline-flex shrink-0 cursor-pointer items-center justify-center border-0 bg-transparent p-0 text-text-secondary transition-colors duration-150 hover:text-text-primary"
                 onClick={closeWizard}
                 aria-label="Back to Growth Coaches"
                 title="Back to Growth Coaches"
               >
                 <ChevronLeft size={23} strokeWidth={1.75} />
               </button>
-              <h1 className="page-title">
+              <h1 className="m-0 text-[20px] font-semibold leading-[1.25] tracking-[-0.025em] text-text-primary">
                 {isCreateMode ? 'Create Growth Coach' : selectedCoach.name}
               </h1>
               {!isCreateMode &&
                 selectedCoach &&
                 selectedCoach.status === 'deactivated' && (
-                  <span className="coach-header-deactivated-pill">
+                  <span className="inline-flex items-center gap-[6px] rounded-[6px] border border-border-default bg-surface px-[9px] py-[2px] text-[11.5px] font-medium leading-[1.45] text-text-primary">
+                    <span className="h-[6px] w-[6px] shrink-0 rounded-full bg-[#dc2626]" />
                     Account deactivated
                   </span>
                 )}
@@ -483,13 +497,13 @@ export function GrowthCoachesView({
           </div>
 
           {!isCreateMode && selectedCoach && (
-            <div className="page-header-actions">
+            <div className="ml-auto flex flex-wrap items-center justify-end gap-2 max-md:ml-0 max-md:w-full max-md:justify-start">
               {selectedCoach.status === 'deactivated' ? (
                 confirmStatusAction === 'active' ? (
-                  <div className="coach-header-action-group">
+                  <div className="flex items-center gap-2">
                     <button
                       type="button"
-                      className={`btn btn-primary ${loadingAction === 'reactivate' ? 'is-loading' : ''}`}
+                      className={`${btnPrimaryCls} h-8 min-h-8 px-3 py-0 ${loadingAction === 'reactivate' ? '!cursor-wait opacity-85' : ''}`}
                       disabled={loadingAction !== null}
                       onClick={() => handleConfirmStatusChange('active')}
                     >
@@ -498,7 +512,7 @@ export function GrowthCoachesView({
                           <Loader2
                             size={14}
                             strokeWidth={2}
-                            className="btn-spinner"
+                            className="shrink-0 animate-[btnSpin_0.75s_linear_infinite]"
                           />
                           Reactivating...
                         </>
@@ -508,7 +522,7 @@ export function GrowthCoachesView({
                     </button>
                     <button
                       type="button"
-                      className="btn btn-secondary"
+                      className={`${btnSecondaryCls} h-8 min-h-8 px-3 py-0 disabled:cursor-not-allowed disabled:bg-subtle disabled:text-[#8c8c94]`}
                       disabled={loadingAction !== null}
                       onClick={() => setConfirmStatusAction(null)}
                     >
@@ -518,7 +532,7 @@ export function GrowthCoachesView({
                 ) : (
                   <button
                     type="button"
-                    className="btn btn-secondary"
+                    className={`${btnSecondaryCls} h-8 min-h-8 px-3 py-0 disabled:cursor-not-allowed disabled:bg-subtle disabled:text-[#8c8c94]`}
                     disabled={loadingAction !== null}
                     title="Restore Coach Dashboard login access for this growth coach."
                     onClick={() => setConfirmStatusAction('active')}
@@ -528,10 +542,10 @@ export function GrowthCoachesView({
                   </button>
                 )
               ) : confirmStatusAction === 'deactivated' ? (
-                <div className="coach-header-action-group">
+                <div className="flex items-center gap-2">
                   <button
                     type="button"
-                    className={`btn btn-danger ${loadingAction === 'deactivate' ? 'is-loading' : ''}`}
+                    className={`${btnDangerCls} h-8 min-h-8 px-3 py-0 ${loadingAction === 'deactivate' ? '!cursor-wait opacity-85' : ''}`}
                     disabled={loadingAction !== null}
                     onClick={() => handleConfirmStatusChange('deactivated')}
                   >
@@ -540,7 +554,7 @@ export function GrowthCoachesView({
                         <Loader2
                           size={14}
                           strokeWidth={2}
-                          className="btn-spinner"
+                          className="shrink-0 animate-[btnSpin_0.75s_linear_infinite]"
                         />
                         Deactivating...
                       </>
@@ -550,7 +564,7 @@ export function GrowthCoachesView({
                   </button>
                   <button
                     type="button"
-                    className="btn btn-secondary"
+                    className={`${btnSecondaryCls} h-8 min-h-8 px-3 py-0 disabled:cursor-not-allowed disabled:bg-subtle disabled:text-[#8c8c94]`}
                     disabled={loadingAction !== null}
                     onClick={() => setConfirmStatusAction(null)}
                   >
@@ -560,7 +574,7 @@ export function GrowthCoachesView({
               ) : (
                 <button
                   type="button"
-                  className="btn btn-danger"
+                  className={`${btnDangerCls} h-8 min-h-8 px-3 py-0 disabled:cursor-not-allowed disabled:opacity-50`}
                   disabled={loadingAction !== null}
                   title="Disable Coach Dashboard login access while keeping their profile intact."
                   onClick={() => setConfirmStatusAction('deactivated')}
@@ -575,81 +589,103 @@ export function GrowthCoachesView({
 
         <form
           id="create-coach-wizard-form"
-          className="surface-card coach-wizard-card"
+          className="flex flex-col overflow-hidden rounded-[var(--radius-lg)] border-0 bg-surface shadow-[var(--shadow-card)]"
           onSubmit={handleFormSubmit}
           noValidate
         >
           <div
-            className="coach-wizard-stepper"
+            className="flex items-center gap-4 border-b border-border-subtle bg-[var(--bg-sidebar)] px-6 py-[18px] max-md:flex-col max-md:items-start max-md:gap-[10px] max-md:p-4"
             aria-label="Growth coach onboarding steps"
           >
             <div
               aria-current={step === 1 ? 'step' : undefined}
-              className={`coach-wizard-step ${step === 1 ? 'active' : 'completed'}`}
+              className="flex items-center gap-[11px] px-[10px] py-[6px]"
             >
-              <span className="coach-wizard-step-badge" aria-hidden="true">
+              <span
+                className={`inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full border-[1.5px] text-[12.5px] font-semibold transition-[background-color,border-color,color] duration-150 ${
+                  step === 1
+                    ? 'border-navy bg-navy text-white'
+                    : 'border-[#bfd7fc] bg-[#eaf2ff] text-[#0b66e4]'
+                }`}
+                aria-hidden="true"
+              >
                 {step === 2 ? <Check size={14} strokeWidth={2.5} /> : '1'}
               </span>
-              <span className="coach-wizard-step-text">
-                <span className="coach-wizard-step-title">Coach Profile</span>
-                <span className="coach-wizard-step-desc">
+              <span className="flex flex-col gap-[1px]">
+                <span className="text-[13px] font-semibold leading-[1.3] text-text-primary">
+                  Coach Profile
+                </span>
+                <span className="text-[11.5px] leading-[1.3] text-text-muted">
                   Photo, role, experience &amp; bio
                 </span>
               </span>
             </div>
 
             <div
-              className={`coach-wizard-connector ${step === 2 ? 'completed' : ''}`}
+              className={`h-[2px] min-w-[24px] max-w-[140px] flex-1 rounded-full transition-colors duration-200 max-md:hidden ${
+                step === 2 ? 'bg-[#bfd7fc]' : 'bg-border-subtle'
+              }`}
               aria-hidden="true"
             />
 
             <div
               aria-current={step === 2 ? 'step' : undefined}
-              className={`coach-wizard-step ${step === 2 ? 'active' : ''}`}
+              className="flex items-center gap-[11px] px-[10px] py-[6px]"
             >
-              <span className="coach-wizard-step-badge" aria-hidden="true">
+              <span
+                className={`inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full border-[1.5px] text-[12.5px] font-semibold transition-[background-color,border-color,color] duration-150 ${
+                  step === 2
+                    ? 'border-navy bg-navy text-white'
+                    : 'border-border-default bg-surface text-text-muted'
+                }`}
+                aria-hidden="true"
+              >
                 2
               </span>
-              <span className="coach-wizard-step-text">
-                <span className="coach-wizard-step-title">
+              <span className="flex flex-col gap-[1px]">
+                <span
+                  className={`text-[13px] font-semibold leading-[1.3] ${
+                    step === 2 ? 'text-text-primary' : 'text-text-muted'
+                  }`}
+                >
                   Fit &amp; Expertise
                 </span>
-                <span className="coach-wizard-step-desc">
+                <span className="text-[11.5px] leading-[1.3] text-text-muted">
                   Matching criteria, expertise &amp; password setup
                 </span>
               </span>
             </div>
           </div>
 
-          <div className="coach-wizard-body">
+          <div className="flex flex-col gap-[18px] p-6 max-md:px-4 max-md:py-[18px]">
             {step === 1 ? (
-              <div className="coach-wizard-fields">
-                <div className="form-field">
-                  <label className="form-label">Profile Photo</label>
+              <div className="flex flex-col gap-[18px]">
+                <div className="flex flex-col gap-[6px]">
+                  <label className={formLabelCls}>Profile Photo</label>
                   <input
                     ref={fileInputRef}
                     type="file"
                     accept="image/*"
                     onChange={handleAvatarChange}
-                    style={{ display: 'none' }}
+                    className="hidden"
                   />
-                  <div className="profile-upload-row">
-                    <div className="profile-upload-preview">
+                  <div className="flex items-center gap-[14px]">
+                    <div className="inline-flex h-[52px] w-[52px] shrink-0 items-center justify-center overflow-hidden rounded-full border border-border-default bg-subtle">
                       {avatarUrl ? (
                         <img
                           src={avatarUrl}
                           alt="Profile preview"
-                          className="coach-avatar-img"
+                          className="block h-full w-full object-cover"
                         />
                       ) : (
                         <User size={20} strokeWidth={1.6} color="#71717a" />
                       )}
                     </div>
-                    <div className="profile-upload-actions">
-                      <div className="profile-upload-buttons">
+                    <div className="flex flex-col gap-[5px]">
+                      <div className="flex items-center gap-2">
                         <button
                           type="button"
-                          className="btn btn-secondary btn-sm"
+                          className={btnSecondarySmCls}
                           onClick={() => fileInputRef.current?.click()}
                         >
                           <Upload size={13} strokeWidth={1.75} />
@@ -658,7 +694,7 @@ export function GrowthCoachesView({
                         {avatarUrl && (
                           <button
                             type="button"
-                            className="btn btn-ghost btn-sm"
+                            className="inline-flex min-h-[32px] cursor-pointer items-center justify-center gap-[6px] whitespace-nowrap rounded-[8px] border border-transparent bg-transparent px-3 py-[6px] text-[12px] font-medium leading-none text-text-muted"
                             onClick={removeAvatar}
                           >
                             <X size={13} strokeWidth={1.75} />
@@ -666,52 +702,55 @@ export function GrowthCoachesView({
                           </button>
                         )}
                       </div>
-                      <span className="form-hint">
+                      <span className={formHintCls}>
                         PNG, JPG or WEBP (max 2 MB)
                       </span>
                     </div>
                   </div>
                 </div>
 
-                <div className="coach-wizard-profile-grid">
-                  <div className="coach-wizard-profile-left">
-                    <div className="form-field">
-                      <label className="form-label" htmlFor="coach-name">
+                <div className="grid grid-cols-2 items-stretch gap-x-6 gap-y-[18px] max-md:grid-cols-1 max-md:gap-3">
+                  <div className="flex min-w-0 flex-col gap-4">
+                    <div className="flex flex-col gap-[6px]">
+                      <label className={formLabelCls} htmlFor="coach-name">
                         Name
                       </label>
                       <input
                         id="coach-name"
                         type="text"
-                        className="form-input"
+                        className={formInputCls}
                         value={name}
                         onChange={(e) => setName(e.target.value)}
                         placeholder="Priya Raman"
                       />
                     </div>
 
-                    <div className="form-field">
-                      <label className="form-label" htmlFor="coach-affiliation">
+                    <div className="flex flex-col gap-[6px]">
+                      <label
+                        className={formLabelCls}
+                        htmlFor="coach-affiliation"
+                      >
                         Headline / Affiliation
                       </label>
                       <input
                         id="coach-affiliation"
                         type="text"
-                        className="form-input"
+                        className={formInputCls}
                         value={affiliation}
                         onChange={(e) => setAffiliation(e.target.value)}
                         placeholder="Partner, South Asia growth"
                       />
                     </div>
 
-                    <div className="form-field">
-                      <label className="form-label" htmlFor="coach-years">
+                    <div className="flex flex-col gap-[6px]">
+                      <label className={formLabelCls} htmlFor="coach-years">
                         Years of experience
                       </label>
                       <input
                         id="coach-years"
                         type="number"
                         min="0"
-                        className="form-input"
+                        className={formInputCls}
                         value={yearsOfExperience}
                         onChange={(e) => setYearsOfExperience(e.target.value)}
                         placeholder="14"
@@ -719,19 +758,19 @@ export function GrowthCoachesView({
                     </div>
                   </div>
 
-                  <div className="form-field coach-wizard-profile-about">
-                    <label className="form-label" htmlFor="coach-about">
+                  <div className="flex h-full min-w-0 flex-col gap-[6px]">
+                    <label className={formLabelCls} htmlFor="coach-about">
                       About
                     </label>
                     <textarea
                       id="coach-about"
-                      className="form-textarea"
+                      className={`${formInputCls} min-h-[160px] flex-1 resize-y leading-normal`}
                       maxLength={MAX_ABOUT_CHARS}
                       value={about}
                       onChange={(e) => setAbout(e.target.value)}
                       placeholder="Has led market entry programmes across India, Bangladesh and Sri Lanka."
                     />
-                    <span className="form-hint">
+                    <span className={formHintCls}>
                       Maximum {MAX_ABOUT_CHARS} characters ({about.length}/
                       {MAX_ABOUT_CHARS})
                     </span>
@@ -739,8 +778,8 @@ export function GrowthCoachesView({
                 </div>
               </div>
             ) : (
-              <div className="coach-wizard-fields">
-                <div className="coach-wizard-lists">
+              <div className="flex flex-col gap-[18px]">
+                <div className="grid grid-cols-2 items-start gap-6 max-[960px]:grid-cols-1 max-[960px]:gap-5">
                   <DynamicStringList
                     label="A good fit when"
                     items={goodFitWhen}
@@ -772,24 +811,24 @@ export function GrowthCoachesView({
                   />
                 </div>
 
-                <hr className="plan-divider" />
+                <hr className="m-0 h-px border-0 bg-[rgba(15,23,42,0.07)]" />
 
-                <div className="coach-account-setup-layout">
-                  <div className="coach-credentials-col">
-                    <div className="form-field">
-                      <label className="form-label" htmlFor="coach-email">
+                <div className="grid grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] items-stretch gap-6 max-[960px]:grid-cols-1 max-[960px]:gap-5">
+                  <div className="flex flex-col gap-[14px]">
+                    <div className="flex flex-col gap-[6px]">
+                      <label className={formLabelCls} htmlFor="coach-email">
                         Coach Email ID
                       </label>
-                      <div className="coach-input-wrap">
+                      <div className="relative flex items-center">
                         <Mail
                           size={15}
                           strokeWidth={1.75}
-                          className="coach-input-icon"
+                          className="pointer-events-none absolute left-3 text-text-muted"
                         />
                         <input
                           id="coach-email"
                           type="email"
-                          className="form-input coach-input-with-icon"
+                          className={`${formInputCls} pl-9`}
                           value={email}
                           onChange={(e) => {
                             setEmail(e.target.value);
@@ -800,33 +839,33 @@ export function GrowthCoachesView({
                       </div>
                     </div>
 
-                    <div className="form-field">
-                      <div className="coach-password-label-row">
+                    <div className="flex flex-col gap-[6px]">
+                      <div className="flex items-center justify-between gap-3">
                         <label
-                          className="form-label"
+                          className={formLabelCls}
                           htmlFor="coach-password-setup"
                         >
                           Password setup
                         </label>
                         <button
                           type="button"
-                          className="coach-suggest-password-btn"
+                          className="inline-flex cursor-pointer items-center gap-[5px] rounded-[6px] border border-[#d5e2f4] bg-[#f4f8ff] px-2 py-[2px] text-[11.5px] font-semibold text-[#0b66e4] transition-[background-color,border-color] duration-140 hover:border-[#b8d1f5] hover:bg-[#e6f0ff]"
                           onClick={handleSuggestStrongPassword}
                         >
                           <KeyRound size={12} strokeWidth={1.85} />
                           <span>Suggest strong password</span>
                         </button>
                       </div>
-                      <div className="coach-input-wrap">
+                      <div className="relative flex items-center">
                         <Lock
                           size={15}
                           strokeWidth={1.75}
-                          className="coach-input-icon"
+                          className="pointer-events-none absolute left-3 text-text-muted"
                         />
                         <input
                           id="coach-password-setup"
                           type={showPassword ? 'text' : 'password'}
-                          className="form-input coach-input-with-icon coach-input-with-toggle"
+                          className={`${formInputCls} pr-[38px] pl-9`}
                           value={passwordSetup}
                           onChange={(e) => {
                             setPasswordSetup(e.target.value);
@@ -841,7 +880,7 @@ export function GrowthCoachesView({
                         />
                         <button
                           type="button"
-                          className="coach-password-toggle"
+                          className="absolute right-2 inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-[6px] border-0 bg-transparent p-0 text-text-muted transition-[background-color,color] duration-150 hover:bg-subtle hover:text-text-primary"
                           onClick={() => setShowPassword((prev) => !prev)}
                           aria-label={
                             showPassword ? 'Hide password' : 'Show password'
@@ -860,20 +899,20 @@ export function GrowthCoachesView({
                     </div>
                   </div>
 
-                  <div className="coach-mail-box-col">
+                  <div className="flex flex-col pt-[25px] max-[960px]:pt-0">
                     {isCreateMode ? (
-                      <div className="coach-password-setup-card coach-mail-box-card">
+                      <div className="flex w-full flex-1 items-start gap-3 rounded-[var(--radius-md)] border border-[#dbe7fb] bg-[#f4f8ff] px-4 py-[14px]">
                         <span
-                          className="coach-password-setup-icon"
+                          className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-[9px] bg-[#eaf2ff] text-[#0b66e4]"
                           aria-hidden="true"
                         >
                           <Mail size={16} strokeWidth={1.85} />
                         </span>
-                        <div className="coach-password-setup-copy">
-                          <span className="coach-password-setup-title">
+                        <div className="flex min-w-0 flex-1 flex-col gap-[3px]">
+                          <span className="text-[13px] font-semibold text-text-primary">
                             Password reset &amp; setup email action
                           </span>
-                          <p className="coach-password-setup-desc">
+                          <p className="m-0 text-[12.5px] leading-normal text-text-secondary">
                             {passwordSetup.trim()
                               ? `Coach login password will be set directly for ${email.trim() || 'this coach'} upon creating the profile.`
                               : `After creating this profile, a password setup email will be sent to ${email.trim() || 'the coach email address'} so the growth coach can set their own password and sign in.`}
@@ -881,28 +920,28 @@ export function GrowthCoachesView({
                         </div>
                       </div>
                     ) : (
-                      <div className="coach-password-setup-card coach-mail-box-card">
+                      <div className="flex w-full flex-1 items-start gap-3 rounded-[var(--radius-md)] border border-[#dbe7fb] bg-[#f4f8ff] px-4 py-[14px]">
                         <span
-                          className="coach-password-setup-icon"
+                          className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-[9px] bg-[#eaf2ff] text-[#0b66e4]"
                           aria-hidden="true"
                         >
                           <Mail size={16} strokeWidth={1.85} />
                         </span>
-                        <div className="coach-password-setup-copy">
-                          <span className="coach-password-setup-title">
+                        <div className="flex min-w-0 flex-1 flex-col gap-[3px] self-stretch">
+                          <span className="text-[13px] font-semibold text-text-primary">
                             Password reset action
                           </span>
-                          <p className="coach-password-setup-desc">
+                          <p className="m-0 text-[12.5px] leading-normal text-text-secondary">
                             {resetSentEmail
                               ? `Password reset email sent to ${resetSentEmail}.`
                               : selectedCoach.passwordSetupStatus === 'pending'
                                 ? `Password setup link is pending for ${selectedCoach.email || 'this coach'}.`
                                 : `Send a password reset email to ${email.trim() || selectedCoach.email || 'this coach'} if they forgot their password.`}
                           </p>
-                          <div className="coach-card-action-row">
+                          <div className="mt-auto flex flex-wrap items-center gap-2 pt-3">
                             <button
                               type="button"
-                              className={`btn btn-secondary btn-sm ${loadingAction === 'reset-email' ? 'is-loading' : ''}`}
+                              className={`${btnSecondarySmCls} ${loadingAction === 'reset-email' ? '!cursor-wait opacity-85' : ''}`}
                               disabled={loadingAction !== null}
                               onClick={handleSendPasswordReset}
                             >
@@ -911,7 +950,7 @@ export function GrowthCoachesView({
                                   <Loader2
                                     size={13}
                                     strokeWidth={2}
-                                    className="btn-spinner"
+                                    className="shrink-0 animate-[btnSpin_0.75s_linear_infinite]"
                                   />
                                   Sending...
                                 </>
@@ -934,15 +973,17 @@ export function GrowthCoachesView({
               </div>
             )}
 
-            {error && <p className="form-error">{error}</p>}
+            {error && (
+              <p className="m-0 text-[12.5px] text-[#b91c1c]">{error}</p>
+            )}
           </div>
 
-          <div className="coach-wizard-footer">
-            <div className="coach-wizard-footer-left">
+          <div className="flex items-center justify-between gap-3 border-t border-border-subtle bg-surface px-6 py-4 max-md:flex-wrap max-md:px-4 max-md:py-[14px]">
+            <div className="flex items-center gap-[10px]">
               {step === 2 && (
                 <button
                   type="button"
-                  className="btn btn-secondary"
+                  className={btnSecondaryCls}
                   onClick={handlePreviousStep}
                 >
                   <ChevronLeft size={15} strokeWidth={1.75} />
@@ -951,19 +992,23 @@ export function GrowthCoachesView({
               )}
               <button
                 type="button"
-                className={step === 2 ? 'btn btn-ghost' : 'btn btn-secondary'}
+                className={
+                  step === 2
+                    ? 'inline-flex min-h-[36px] cursor-pointer items-center justify-center gap-[6px] whitespace-nowrap rounded-[var(--radius-md)] border border-transparent bg-transparent px-3 py-[6px] text-[13px] font-medium leading-none text-text-muted'
+                    : btnSecondaryCls
+                }
                 onClick={closeWizard}
               >
                 Cancel
               </button>
             </div>
 
-            <div className="coach-wizard-footer-right">
+            <div className="flex items-center gap-[10px]">
               {step === 1 ? (
                 <button
                   key="wizard-next-btn"
                   type="button"
-                  className="btn btn-primary"
+                  className={btnPrimaryCls}
                   onClick={handleNextStep}
                 >
                   Next
@@ -973,7 +1018,7 @@ export function GrowthCoachesView({
                 <button
                   key="wizard-submit-btn"
                   type="button"
-                  className={`btn btn-primary ${loadingAction === 'create' ? 'is-loading' : ''}`}
+                  className={`${btnPrimaryCls} ${loadingAction === 'create' ? '!cursor-wait opacity-85' : ''}`}
                   disabled={loadingAction !== null}
                   onClick={handleCreateSubmit}
                 >
@@ -982,7 +1027,7 @@ export function GrowthCoachesView({
                       <Loader2
                         size={15}
                         strokeWidth={2}
-                        className="btn-spinner"
+                        className="shrink-0 animate-[btnSpin_0.75s_linear_infinite]"
                       />
                       Creating...
                     </>
@@ -997,7 +1042,7 @@ export function GrowthCoachesView({
                 <button
                   key="wizard-save-btn"
                   type="button"
-                  className="btn btn-primary"
+                  className={btnPrimaryCls}
                   onClick={handleSaveChanges}
                 >
                   <Check size={15} strokeWidth={2} />
@@ -1027,24 +1072,27 @@ export function GrowthCoachesView({
 
   return (
     <section>
-      <div className="page-header">
+      <div className="mb-4 flex min-h-8 flex-wrap items-center justify-between gap-x-5 gap-y-3">
         <div>
-          <h1 className="page-title">Growth Coaches</h1>
+          <h1 className="m-0 text-[20px] font-semibold leading-[1.25] tracking-[-0.025em] text-text-primary">
+            Growth Coaches
+          </h1>
         </div>
 
-        <div className="page-header-actions">
-          <div className="header-search">
+        <div className="ml-auto flex flex-wrap items-center justify-end gap-2 max-md:ml-0 max-md:w-full max-md:justify-start">
+          <div className="w-[220px] shrink-0 max-md:w-full">
             <SearchInput
               id="coaches-search"
               value={searchQuery}
               onChange={setSearchQuery}
               placeholder="Search coaches by name, email, role..."
+              variant="header"
             />
           </div>
 
           <button
             type="button"
-            className="btn btn-primary"
+            className="inline-flex h-8 min-h-8 cursor-pointer items-center justify-center gap-[6px] whitespace-nowrap rounded-[var(--radius-md)] border border-navy bg-navy px-3 py-0 text-[13px] font-medium leading-none text-[var(--navy-foreground)]"
             onClick={openWizard}
           >
             <Plus size={15} strokeWidth={2} />
@@ -1053,9 +1101,9 @@ export function GrowthCoachesView({
         </div>
       </div>
 
-      <div className="list-card">
+      <div className="overflow-hidden rounded-[var(--radius-lg)] border-0 bg-surface shadow-[var(--shadow-card)]">
         {visibleCoaches.length === 0 ? (
-          <div className="empty-state">
+          <div className="px-6 py-12 text-center text-[13.5px] text-text-muted">
             {coaches.length === 0
               ? 'No growth coaches added yet.'
               : 'No matching growth coaches found.'}
@@ -1065,12 +1113,15 @@ export function GrowthCoachesView({
             const isExpanded = expandedCoachId === coach.id;
 
             return (
-              <article key={coach.id} className="list-row coach-row">
+              <article
+                key={coach.id}
+                className="flex flex-col items-stretch gap-0 border-b border-border-subtle p-0 last:border-b-0"
+              >
                 <div
                   role="button"
                   tabIndex={0}
                   aria-expanded={isExpanded}
-                  className="coach-row-summary"
+                  className="flex cursor-pointer items-center gap-7 px-[18px] py-[14px] hover:bg-[var(--bg-sidebar)] max-[1024px]:flex-wrap max-[1024px]:gap-x-6 max-[1024px]:gap-y-4 max-md:flex-wrap max-md:gap-[14px]"
                   onClick={() => toggleCoachExpanded(coach.id)}
                   onKeyDown={(event) => {
                     if (event.key === 'Enter' || event.key === ' ') {
@@ -1079,44 +1130,48 @@ export function GrowthCoachesView({
                     }
                   }}
                 >
-                  <div className="coach-identity">
-                    <div className="coach-avatar">
+                  <div className="flex w-[240px] shrink-0 items-start gap-3 max-[1024px]:w-[220px] max-md:w-full">
+                    <div className="inline-flex h-[38px] w-[38px] shrink-0 items-center justify-center overflow-hidden rounded-full border-0 bg-[#eaf2ff] text-[12.5px] font-semibold text-[#0b66e4]">
                       {coach.avatarUrl ? (
                         <img
                           src={coach.avatarUrl}
                           alt={coach.name}
-                          className="coach-avatar-img"
+                          className="block h-full w-full object-cover"
                         />
                       ) : (
                         <span>{getInitials(coach.name)}</span>
                       )}
                     </div>
-                    <div className="coach-identity-text">
-                      <h2 className="coach-name">{coach.name}</h2>
-                      <p className="coach-meta">
+                    <div className="min-w-0 flex-1">
+                      <h2 className="m-0 text-[14px] font-semibold leading-[1.45] text-text-primary">
+                        {coach.name}
+                      </h2>
+                      <p className="mt-[2px] mb-0 text-[11px] font-normal leading-[1.45] text-text-muted">
                         {coach.yearsOfExperience} yrs exp
                       </p>
                     </div>
                   </div>
 
-                  <div className="coach-email-section">
-                    <span className="meta-label">Email</span>
-                    <span className="coach-headline-value">
+                  <div className="flex w-[210px] min-w-0 shrink-0 flex-col gap-[3px] max-[1024px]:w-[220px] max-md:w-full">
+                    <span className="text-[11px] text-text-muted">Email</span>
+                    <span className="text-[12.5px] font-medium leading-[1.45] text-text-primary">
                       {coach.email || '—'}
                     </span>
                   </div>
 
-                  <div className="coach-headline-section">
-                    <span className="meta-label">Headline / Affiliation</span>
-                    <span className="coach-headline-value">
+                  <div className="flex w-[300px] min-w-0 shrink-0 flex-col gap-[3px] max-[1024px]:w-[220px] max-md:w-full">
+                    <span className="text-[11px] text-text-muted">
+                      Headline / Affiliation
+                    </span>
+                    <span className="text-[12.5px] font-medium leading-[1.45] text-text-primary">
                       {coach.affiliation}
                     </span>
                   </div>
 
-                  <div className="coach-row-actions">
+                  <div className="ml-auto inline-flex shrink-0 items-center gap-3 max-md:w-full max-md:justify-between">
                     <button
                       type="button"
-                      className="btn btn-secondary btn-sm"
+                      className={btnSecondarySmCls}
                       onClick={(event) => {
                         event.stopPropagation();
                         openCoachProfile(coach);
@@ -1125,7 +1180,9 @@ export function GrowthCoachesView({
                       View Profile
                     </button>
                     <span
-                      className={`coach-expand-chevron ${isExpanded ? 'open' : ''}`}
+                      className={`inline-flex shrink-0 items-center justify-center text-text-muted transition-transform duration-150 ${
+                        isExpanded ? 'rotate-180' : ''
+                      }`}
                       aria-hidden="true"
                     >
                       <ChevronDown size={16} strokeWidth={1.75} />
@@ -1134,42 +1191,54 @@ export function GrowthCoachesView({
                 </div>
 
                 {isExpanded && (
-                  <div className="coach-row-expanded">
-                    <div className="coach-about">
-                      <span className="meta-label">About</span>
-                      <p className="coach-about-text">{coach.about}</p>
+                  <div className="flex flex-col gap-[14px] border-t border-border-subtle bg-[var(--bg-sidebar)] pt-[14px] pr-[18px] pb-4 pl-[68px] max-md:px-4 max-md:pt-[14px] max-md:pb-4">
+                    <div className="flex min-w-0 flex-1 flex-col gap-[3px]">
+                      <span className="text-[11px] text-text-muted">About</span>
+                      <p className="m-0 text-[12.5px] font-medium leading-normal text-text-primary">
+                        {coach.about}
+                      </p>
                     </div>
 
                     {(coach.goodFitWhen.length > 0 ||
                       coach.expertise.length > 0) && (
-                        <div className="coach-expanded-meta-grid">
-                          {coach.goodFitWhen.length > 0 && (
-                            <div className="coach-expanded-block">
-                              <span className="meta-label">A good fit when</span>
-                              <div className="coach-expertise-tags">
-                                {coach.goodFitWhen.map((item) => (
-                                  <span key={item} className="agent-name-tag">
-                                    {item}
-                                  </span>
-                                ))}
-                              </div>
+                      <div className="grid grid-cols-2 gap-x-7 gap-y-[14px] max-md:grid-cols-1">
+                        {coach.goodFitWhen.length > 0 && (
+                          <div className="flex min-w-0 flex-col gap-[6px]">
+                            <span className="text-[11px] text-text-muted">
+                              A good fit when
+                            </span>
+                            <div className="flex flex-wrap gap-[6px]">
+                              {coach.goodFitWhen.map((item) => (
+                                <span
+                                  key={item}
+                                  className="inline-flex items-center rounded-full border-0 bg-white px-[11px] py-[5px] text-[12px] font-medium text-text-primary"
+                                >
+                                  {item}
+                                </span>
+                              ))}
                             </div>
-                          )}
+                          </div>
+                        )}
 
-                          {coach.expertise.length > 0 && (
-                            <div className="coach-expanded-block">
-                              <span className="meta-label">Expertise</span>
-                              <div className="coach-expertise-tags">
-                                {coach.expertise.map((item) => (
-                                  <span key={item} className="agent-name-tag">
-                                    {item}
-                                  </span>
-                                ))}
-                              </div>
+                        {coach.expertise.length > 0 && (
+                          <div className="flex min-w-0 flex-col gap-[6px]">
+                            <span className="text-[11px] text-text-muted">
+                              Expertise
+                            </span>
+                            <div className="flex flex-wrap gap-[6px]">
+                              {coach.expertise.map((item) => (
+                                <span
+                                  key={item}
+                                  className="inline-flex items-center rounded-full border-0 bg-white px-[11px] py-[5px] text-[12px] font-medium text-text-primary"
+                                >
+                                  {item}
+                                </span>
+                              ))}
                             </div>
-                          )}
-                        </div>
-                      )}
+                          </div>
+                        )}
+                      </div>
+                    )}
                   </div>
                 )}
               </article>

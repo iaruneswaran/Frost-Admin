@@ -6,7 +6,7 @@ export function PdfFileIcon() {
       viewBox="0 0 30 36"
       fill="none"
       aria-hidden="true"
-      className="pdf-file-icon"
+      className="shrink-0"
     >
       <path
         d="M4 2.5h14.5L26 10v23.5a1.5 1.5 0 0 1-1.5 1.5h-20A1.5 1.5 0 0 1 3 33.5v-29A1.5 1.5 0 0 1 4.5 2.5Z"
