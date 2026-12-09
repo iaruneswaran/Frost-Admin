@@ -466,7 +466,90 @@ export const INITIAL_COACH_MESSAGES: CoachRequestMessage[] = [
     redirectUrl: ATLAS_V2_URL,
     projectSummary:
       'Evaluate regional EV charging network partners across Germany and France, compare operator rollout economics, and prepare a phased 2027 entry shortlist.',
+    objective:
+      'Finalize a capital-efficient shortlist of 3–5 commercial EV charging partners for Germany and France ahead of Q1 2027 pilot launches.',
+    blockers: [
+      {
+        id: 'blk-1-1',
+        title: 'Tier-1 vs. regional operator trade-off',
+        detail:
+          'Finance flagged heavy minimum Year-1 utilization guarantees from nationwide Tier-1 networks, but the team is unsure whether regional CPOs can sustain inter-city corridor routes.',
+      },
+      {
+        id: 'blk-1-2',
+        title: 'OCPI roaming economics & SLA benchmarks',
+        detail:
+          'Agent market filings lacked realistic bilateral revenue-share ranges and SLA uptime terms used by regional depot partners in Western Europe.',
+      },
+      {
+        id: 'blk-1-3',
+        title: 'Grid connection lead-time sequencing',
+        detail:
+          'Municipal curb-side permitting delays differ sharply between North Rhine-Westphalia and Île-de-France; VoltGrid needs an operator-first launch order.',
+      },
+    ],
     agentsInvolved: ['Market Entry Analyst', 'Channel & Partner Strategist'],
+    agentOutcomes: [
+      {
+        id: 'ao-1-1',
+        agentName: 'Market Entry Analyst',
+        agentRole: 'Market Research Agent',
+        promptedTask:
+          'Map charging operator density, permitting lead times, and regional fleet depot readiness across Germany and France.',
+        outputDelivered:
+          'Profiled 14 active CPOs across NRW, Bavaria, and Île-de-France and ranked 5 regional networks already holding permitted depot grid capacity.',
+        gapOrLimitation:
+          'Public filings did not disclose commercial revenue-share splits or multi-year SLA penalty floors.',
+        tokensUsed: '2,450 tokens',
+        ranAt: 'Today, 10:52 AM',
+      },
+      {
+        id: 'ao-1-2',
+        agentName: 'Channel & Partner Strategist',
+        agentRole: 'Partnership Strategy Agent',
+        promptedTask:
+          'Compare Tier-1 national co-branding contracts against regional operator revenue-share structures on upfront capex exposure.',
+        outputDelivered:
+          'Built a partner scoring matrix showing regional CPOs reduce upfront minimum guarantees by 45–60% when paired with OCPI open roaming.',
+        gapOrLimitation:
+          'Needs executive judgment on minimum daily utilization thresholds before scoring final candidates.',
+        tokensUsed: '1,890 tokens',
+        ranAt: 'Today, 11:08 AM',
+      },
+    ],
+    caseStudies: [
+      {
+        id: 'cs-1-1',
+        code: 'Case Study 01',
+        title: 'Regional CPO Anchor Strategy for Commercial EV Fleets',
+        regionOrSector: 'Germany & Benelux · Fleet Infrastructure',
+        outcomeMetric: '38% lower Year-1 capex lock-up',
+        problem:
+          'A mid-market commercial EV operator stalled negotiations with Tier-1 charging networks over rigid 60% utilization guarantees across 120 bays.',
+        approach:
+          'Shifted to three regional depot operators in NRW on a revenue-share contract while enforcing OCPI 2.2.1 roaming for inter-city highway top-ups.',
+        result:
+          'Launched commercial operations 5 months ahead of national permitting timelines and preserved $1.8M in working capital.',
+      },
+      {
+        id: 'cs-1-2',
+        code: 'Case Study 02',
+        title: 'Sequenced Cross-Border Rollout Across Germany & France',
+        regionOrSector: 'Western Europe · Commercial Mobility',
+        outcomeMetric: '99.2% corridor uptime in Year 1',
+        problem:
+          'Dual-country launches bogged down simultaneously due to French municipal curb-side waitlists lasting 9–14 months.',
+        approach:
+          'Sequenced Germany Q1 via already-permitted logistics depots first, using Q1–Q2 telemetry to underwrite Q3 French partner commitments.',
+        result:
+          'Eliminated idle hardware depreciation and hit breakeven utilization 2 quarters earlier than the parallel launch model.',
+      },
+    ],
+    coachFocus: [
+      'Align on the Germany Q1 vs. France Q3 staggered entry sequence using pre-permitted depot partners.',
+      'Establish OCPI open roaming and flexible SLA clauses as mandatory shortlist filters.',
+      'Score the top 5 regional operators jointly so Elsita can present a clean capex case to finance.',
+    ],
     conversation: [
       {
         id: 'conv-1-1',
@@ -539,7 +622,70 @@ export const INITIAL_COACH_MESSAGES: CoachRequestMessage[] = [
     redirectUrl: ATLAS_V2_URL,
     projectSummary:
       'Compare EV subsidy structures and dealer readiness across South Asian markets to sequence two- and three-wheeler launches through 2030.',
+    objective:
+      'Define the phase-1 dealer footprint and state incentive priority across India, Bangladesh, and Sri Lanka.',
+    blockers: [
+      {
+        id: 'blk-2-1',
+        title: 'CBU import tariff vs. CKD local assembly split',
+        detail:
+          'Agent tariff tables highlight steep duties in Bangladesh unless localized CKD assembly crosses 35% value addition, creating supply-chain uncertainty.',
+      },
+      {
+        id: 'blk-2-2',
+        title: 'Dealer working-capital payoff without battery swaps',
+        detail:
+          'Financial projections show Tier-2 dealers hesitate on floor financing unless third-party battery swapping partners share site leases.',
+      },
+    ],
     agentsInvolved: ['Market Entry Analyst', 'Financial Modeler'],
+    agentOutcomes: [
+      {
+        id: 'ao-2-1',
+        agentName: 'Market Entry Analyst',
+        agentRole: 'Market Research Agent',
+        promptedTask:
+          'Compare state-level EV two-wheeler incentives in India with import duty schedules in Bangladesh and Sri Lanka.',
+        outputDelivered:
+          'Mapped Maharashtra, Tamil Nadu, and Gujarat as highest net-margin states and flagged Bangladesh CKD assembly thresholds.',
+        gapOrLimitation:
+          'Did not capture informal dealer credit norms across Tier-2 cities.',
+        tokensUsed: '1,920 tokens',
+        ranAt: 'Today, 9:59 AM',
+      },
+      {
+        id: 'ao-2-2',
+        agentName: 'Financial Modeler',
+        agentRole: 'Unit Economics Agent',
+        promptedTask:
+          'Model 24-month dealer breakeven periods across Tier-1 and Tier-2 markets under direct sale vs. battery-swapping co-location.',
+        outputDelivered:
+          'Calculated 4-month faster dealer payback when swapping kiosks share showroom rent.',
+        gapOrLimitation:
+          'Needs coach guidance on partner incentives to pitch swap operators.',
+        tokensUsed: '1,640 tokens',
+        ranAt: 'Today, 10:06 AM',
+      },
+    ],
+    caseStudies: [
+      {
+        id: 'cs-2-1',
+        code: 'Case Study 01',
+        title: 'Anchor-State Expansion Before Cross-Border CKD',
+        regionOrSector: 'South Asia · Electric Two-Wheelers',
+        outcomeMetric: '4.2-month faster dealer breakeven',
+        problem:
+          'A regional 2W EV OEM spread initial inventory across 4 countries simultaneously, stranding spares and stalling dealer profitability.',
+        approach:
+          'Concentrated Year-1 dealers in two high-subsidy Indian corridors paired with co-located swap stations before triggering Bangladesh CKD.',
+        result:
+          'Scaled to 42 profitable dealers in 9 months and financed export SKUs out of positive domestic unit cashflow.',
+      },
+    ],
+    coachFocus: [
+      'Prioritize India Tier-1/Tier-2 anchor states before committing to Bangladesh CKD CapEx.',
+      'Structure a sample dealer margin + swap co-location pitch deck.',
+    ],
     conversation: [
       {
         id: 'conv-2-1',
@@ -585,7 +731,64 @@ export const INITIAL_COACH_MESSAGES: CoachRequestMessage[] = [
     redirectUrl: ATLAS_V2_URL,
     projectSummary:
       'Benchmark total cost of ownership for heavy-duty fuel cell trucks against diesel fleets and identify co-financing structures for pilot corridors.',
+    objective:
+      'Establish bankable clean-tech financing and fuel-offtake terms to bridge the diesel-to-hydrogen TCO gap.',
+    blockers: [
+      {
+        id: 'blk-3-1',
+        title: 'Offtake price lock-in vs. spot diesel volatility',
+        detail:
+          'Logistics partners refuse long-term hydrogen contracts above $4.50/kg without sovereign carbon toll waivers.',
+      },
+    ],
     agentsInvolved: ['Financial Modeler', 'Executive Brief Writer'],
+    agentOutcomes: [
+      {
+        id: 'ao-3-1',
+        agentName: 'Financial Modeler',
+        agentRole: 'Unit Economics Agent',
+        promptedTask:
+          'Compute exact $/kg green H2 parity price for 40-ton trucks running 600 km daily routes.',
+        outputDelivered:
+          'Found parity occurs at $4.20/kg H2 when bundling 35% capex grants and zero-emission toll exemptions.',
+        gapOrLimitation:
+          'Requires commercial structuring for residual truck buyback guarantees.',
+        tokensUsed: '2,110 tokens',
+        ranAt: 'Yesterday, 4:11 PM',
+      },
+      {
+        id: 'ao-3-2',
+        agentName: 'Executive Brief Writer',
+        agentRole: 'Briefing Agent',
+        promptedTask:
+          'Draft a financing structure memo comparing corridor leasing, offtake floors, and OEM uptime bundles.',
+        outputDelivered:
+          'Produced a two-page green corridor leasing comparison for board review.',
+        gapOrLimitation:
+          'Lender covenant appetite needs coach validation prior to bank outreach.',
+        tokensUsed: '1,340 tokens',
+        ranAt: 'Yesterday, 4:22 PM',
+      },
+    ],
+    caseStudies: [
+      {
+        id: 'cs-3-1',
+        code: 'Case Study 01',
+        title: 'Pay-Per-Km Corridor Leasing for Heavy Freight',
+        regionOrSector: 'Central Europe · Heavy-Duty Decarbonisation',
+        outcomeMetric: '91% fleet utilization from Month 3',
+        problem:
+          'Fleet buyers declined upfront fuel-cell truck purchases due to H2 refueling uncertainty and residual value risk.',
+        approach:
+          'Bundled chassis, H2 fuel cap at $4.25/kg, and maintenance into a single per-kilometer operating lease backed by municipal freight grants.',
+        result:
+          'Closed 35 heavy-duty trucks on a 5-year corridor contract with zero balance-sheet impairment.',
+      },
+    ],
+    coachFocus: [
+      'Validate pay-per-km bundled lease terms that shield fleet operators from fuel spikes.',
+      'Align OEM buyback floors with clean-tech lender requirements.',
+    ],
     conversation: [
       {
         id: 'conv-3-1',
@@ -631,7 +834,64 @@ export const INITIAL_COACH_MESSAGES: CoachRequestMessage[] = [
     redirectUrl: ATLAS_V2_URL,
     projectSummary:
       'Track commercial readiness of leading solid-state battery suppliers and assess regional localisation incentives for assembly partnerships.',
+    objective:
+      'Assess JV / pack-assembly readiness among the top 5 solid-state cell makers ahead of 2027–2028 contracting.',
+    blockers: [
+      {
+        id: 'blk-4-1',
+        title: 'Minimum annual GWh commitment mismatch',
+        detail:
+          'Tier-1 cell makers insist on multi-year volume take-or-pay clauses exceeding Dhaka Cargo Link’s initial light commercial demand.',
+      },
+    ],
     agentsInvolved: ['Market Entry Analyst', 'Channel & Partner Strategist'],
+    agentOutcomes: [
+      {
+        id: 'ao-4-1',
+        agentName: 'Market Entry Analyst',
+        agentRole: 'Market Research Agent',
+        promptedTask:
+          'Identify solid-state cell suppliers with confirmed commercial pilot lines prior to 2028.',
+        outputDelivered:
+          'Shortlisted three suppliers commissioning 1–2 GWh lines between late 2026 and 2027.',
+        gapOrLimitation:
+          'Does not verify customs incentives for semi-finished cell import vs. module bonding.',
+        tokensUsed: '1,780 tokens',
+        ranAt: 'Yesterday, 1:06 PM',
+      },
+      {
+        id: 'ao-4-2',
+        agentName: 'Channel & Partner Strategist',
+        agentRole: 'Partnership Strategy Agent',
+        promptedTask:
+          'Outline joint pack-assembly criteria, minimum volume thresholds, and warranty liabilities.',
+        outputDelivered:
+          'Mapped warranty split options and tooling co-investment gates across the top five suppliers.',
+        gapOrLimitation:
+          'Needs negotiation strategy for lowering Year-1 minimum volume minimums.',
+        tokensUsed: '1,510 tokens',
+        ranAt: 'Yesterday, 1:14 PM',
+      },
+    ],
+    caseStudies: [
+      {
+        id: 'cs-4-1',
+        code: 'Case Study 01',
+        title: 'Consortium Purchasing for Pilot Solid-State Packs',
+        regionOrSector: 'South & Southeast Asia · Battery Assembly',
+        outcomeMetric: '40% lower minimum volume floor',
+        problem:
+          'Mid-scale commercial pack assemblers were priced out of Tier-1 cell allocations due to 500 MWh minimum annual contracts.',
+        approach:
+          'Formed a shared multi-fleet demand consortium for module testing and negotiated stepped milestone volumes over 30 months.',
+        result:
+          'Secured pilot sample allocations in Q4 2026 while deferring dedicated localisation capex until C-sample validation.',
+      },
+    ],
+    coachFocus: [
+      'Structure stepped volume commitments to protect working capital during pilot qualification.',
+      'Review pack-level thermal warranty liabilities before supplier technical audits.',
+    ],
     conversation: [
       {
         id: 'conv-4-1',
@@ -677,7 +937,64 @@ export const INITIAL_COACH_MESSAGES: CoachRequestMessage[] = [
     redirectUrl: ATLAS_V2_URL,
     projectSummary:
       'Review municipal permitting requirements, liability frameworks, and pilot zone approvals for L4 last-mile autonomous delivery deployments.',
+    objective:
+      'Clear municipal L4 last-mile operating permits and liability insurance sign-off prior to Q2 commercial pilots.',
+    blockers: [
+      {
+        id: 'blk-5-1',
+        title: 'Teleoperation failover ratio uncertainty',
+        detail:
+          'Compliance monitor outputs show 20 km/h speed limits, but municipal regulators vary on required remote-operator-to-bot staffing ratios.',
+      },
+    ],
     agentsInvolved: ['Market Entry Analyst', 'Executive Brief Writer'],
+    agentOutcomes: [
+      {
+        id: 'ao-5-1',
+        agentName: 'Market Entry Analyst',
+        agentRole: 'Market Research Agent',
+        promptedTask:
+          'List municipal permit thresholds for supervised L4 sidewalk and low-speed road trials.',
+        outputDelivered:
+          'Compiled speed caps, teleoperation failover specs, and mandatory third-party liability insurance floors across 6 benchmark cities.',
+        gapOrLimitation:
+          'Unclear which municipal transport board holds primary sandbox sign-off in target districts.',
+        tokensUsed: '1,690 tokens',
+        ranAt: 'Nov 30, 2026',
+      },
+      {
+        id: 'ao-5-2',
+        agentName: 'Executive Brief Writer',
+        agentRole: 'Briefing Agent',
+        promptedTask:
+          'Map regulatory approval lead times against Q2–Q4 commercial partner milestones.',
+        outputDelivered:
+          'Created a milestone dependency tracker flagging permitting critical-path risks in Q2.',
+        gapOrLimitation:
+          'Needs stakeholder engagement sequence for municipal mobility offices.',
+        tokensUsed: '1,220 tokens',
+        ranAt: 'Nov 30, 2026',
+      },
+    ],
+    caseStudies: [
+      {
+        id: 'cs-5-1',
+        code: 'Case Study 01',
+        title: 'Closed-Campus-to-Corridor L4 Sandbox Escalation',
+        regionOrSector: 'India & Singapore · Autonomous Logistics',
+        outcomeMetric: 'Permit cycle shortened from 9 to 4 months',
+        problem:
+          'Full citywide autonomous sidewalk permits stalled indefinitely over pedestrian right-of-way liability questions.',
+        approach:
+          'Secured closed industrial campus and university corridor permits first, logging 15,000 incident-free deliveries as regulatory safety evidence.',
+        result:
+          'Won conditional mixed-traffic corridor expansion within 4 months with insurer pre-approval.',
+      },
+    ],
+    coachFocus: [
+      'Sequence private campus / logistics park pilots ahead of open municipal streets.',
+      'Standardize teleoperation SLA metrics to accelerate insurer underwriting.',
+    ],
     conversation: [
       {
         id: 'conv-5-1',
@@ -723,7 +1040,64 @@ export const INITIAL_COACH_MESSAGES: CoachRequestMessage[] = [
     redirectUrl: ATLAS_V2_URL,
     projectSummary:
       'Assess tier-1 critical mineral concentration risks and evaluate dual-sourcing alternatives for next-quarter procurement.',
+    objective:
+      'De-risk lithium and precursor single-country refining exposure below 40% while containing Q1 unit cost escalation.',
+    blockers: [
+      {
+        id: 'blk-6-1',
+        title: '2.4% landed cost bump vs. customer passthrough cap',
+        detail:
+          'Qualified Australian and ASEAN converters satisfy origin diversification rules, but procurement cannot absorb the Q1 unit cost premium under fixed OEM contracts.',
+      },
+    ],
     agentsInvolved: ['Channel & Partner Strategist', 'Financial Modeler'],
+    agentOutcomes: [
+      {
+        id: 'ao-6-1',
+        agentName: 'Channel & Partner Strategist',
+        agentRole: 'Partnership Strategy Agent',
+        promptedTask:
+          'Audit Tier-1 lithium refining bottlenecks and identify qualified secondary converters.',
+        outputDelivered:
+          'Identified 72% single-jurisdiction refining exposure and qualified two Australian/ASEAN converters to cut concentration below 40%.',
+        gapOrLimitation:
+          'Does not model spot contract flexibility or supplier ramp penalties.',
+        tokensUsed: '1,840 tokens',
+        ranAt: 'Nov 28, 2026',
+      },
+      {
+        id: 'ao-6-2',
+        agentName: 'Financial Modeler',
+        agentRole: 'Unit Economics Agent',
+        promptedTask:
+          'Quantify net landed cost impact of dual-sourcing adjusted for tariff eligibility benefits.',
+        outputDelivered:
+          'Modeled a +2.4% Q1 landed unit cost variance that breaks even once diversified-origin tariff rebates apply.',
+        gapOrLimitation:
+          'Needs commercial script to renegotiate temporary cost-sharing corridors with anchor OEMs.',
+        tokensUsed: '1,590 tokens',
+        ranAt: 'Nov 28, 2026',
+      },
+    ],
+    caseStudies: [
+      {
+        id: 'cs-6-1',
+        code: 'Case Study 01',
+        title: 'Tariff-Linked Dual-Sourcing Collar Agreements',
+        regionOrSector: 'Japan & APAC · Critical Minerals',
+        outcomeMetric: 'Concentration cut from 74% to 35%',
+        problem:
+          'OEM customers demanded mineral origin diversification without accepting open-ended commodity surcharges.',
+        approach:
+          'Introduced a 70/30 volume split paired with a ±2% cost-collar clause explicitly offset by bilateral FTA tariff exemptions.',
+        result:
+          'Onboarded two regional converters in one quarter while keeping net OEM invoice prices unchanged.',
+      },
+    ],
+    coachFocus: [
+      'Design a 70/30 dual-source transition collar linking ASEAN tariff credits to OEM price stability.',
+      'Prioritize converter qualification samples for next-quarter contract sign-off.',
+    ],
     conversation: [
       {
         id: 'conv-6-1',

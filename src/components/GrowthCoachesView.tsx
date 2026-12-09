@@ -10,7 +10,11 @@ import {
   ChevronDown,
   ChevronLeft,
   ChevronRight,
+  Eye,
+  EyeOff,
+  KeyRound,
   Loader2,
+  Lock,
   Mail,
   Plus,
   RotateCcw,
@@ -27,6 +31,7 @@ interface GrowthCoachesViewProps {
   coaches: GrowthCoach[];
   onCreateCoach: (coach: Omit<GrowthCoach, 'id'>) => GrowthCoach;
   onUpdateCoach?: (coach: GrowthCoach) => void;
+  onSetCoachPassword?: (email: string, password: string) => void;
   onOpenResetPassword?: (email: string, token: string) => void;
 }
 
@@ -51,10 +56,43 @@ function createResetToken(): string {
   return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
 }
 
+function generateStrongPassword(): string {
+  const upper = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
+  const lower = 'abcdefghijkmnopqrstuvwxyz';
+  const digits = '23456789';
+  const symbols = '!@#$%&*';
+  const all = upper + lower + digits + symbols;
+
+  const nextIndex = (max: number): number => {
+    const arr = new Uint32Array(1);
+    window.crypto.getRandomValues(arr);
+    return arr[0] % max;
+  };
+
+  const chars = [
+    upper[nextIndex(upper.length)],
+    lower[nextIndex(lower.length)],
+    digits[nextIndex(digits.length)],
+    symbols[nextIndex(symbols.length)],
+  ];
+
+  while (chars.length < 14) {
+    chars.push(all[nextIndex(all.length)]);
+  }
+
+  for (let i = chars.length - 1; i > 0; i -= 1) {
+    const j = nextIndex(i + 1);
+    [chars[i], chars[j]] = [chars[j], chars[i]];
+  }
+
+  return chars.join('');
+}
+
 export function GrowthCoachesView({
   coaches,
   onCreateCoach,
   onUpdateCoach,
+  onSetCoachPassword,
 }: GrowthCoachesViewProps) {
   const [isWizardOpen, setIsWizardOpen] = useState(false);
   const [selectedCoachId, setSelectedCoachId] = useState<string | null>(null);
@@ -67,6 +105,8 @@ export function GrowthCoachesView({
   const [affiliation, setAffiliation] = useState('');
   const [about, setAbout] = useState('');
   const [email, setEmail] = useState('');
+  const [passwordSetup, setPasswordSetup] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [goodFitWhen, setGoodFitWhen] = useState<string[]>(INITIAL_GOOD_FIT);
   const [expertise, setExpertise] = useState<string[]>(INITIAL_EXPERTISE);
   const [error, setError] = useState('');
@@ -111,6 +151,8 @@ export function GrowthCoachesView({
     setAffiliation(coach.affiliation);
     setAbout(coach.about);
     setEmail(coach.email ?? '');
+    setPasswordSetup('');
+    setShowPassword(false);
     setGoodFitWhen(
       coach.goodFitWhen.length > 0 ? coach.goodFitWhen : INITIAL_GOOD_FIT,
     );
@@ -132,6 +174,8 @@ export function GrowthCoachesView({
     setAffiliation('');
     setAbout('');
     setEmail('');
+    setPasswordSetup('');
+    setShowPassword(false);
     setGoodFitWhen(INITIAL_GOOD_FIT);
     setExpertise(INITIAL_EXPERTISE);
     setError('');
@@ -275,6 +319,12 @@ export function GrowthCoachesView({
     const trimmedEmail = validateEmailStep();
     if (!trimmedEmail) return;
 
+    const trimmedPassword = passwordSetup.trim();
+    if (trimmedPassword.length > 0 && trimmedPassword.length < 6) {
+      setError('Password must be at least 6 characters.');
+      return;
+    }
+
     const payload: Omit<GrowthCoach, 'id'> = {
       name: name.trim(),
       email: trimmedEmail,
@@ -285,8 +335,8 @@ export function GrowthCoachesView({
       avatarUrl,
       goodFitWhen: goodFitWhen.map((item) => item.trim()).filter(Boolean),
       expertise: expertise.map((item) => item.trim()).filter(Boolean),
-      passwordSetupStatus: 'pending',
-      passwordResetToken: createResetToken(),
+      passwordSetupStatus: trimmedPassword ? 'completed' : 'pending',
+      passwordResetToken: trimmedPassword ? undefined : createResetToken(),
     };
 
     clearPendingTimer();
@@ -294,6 +344,9 @@ export function GrowthCoachesView({
     actionTimerRef.current = window.setTimeout(() => {
       actionTimerRef.current = null;
       onCreateCoach(payload);
+      if (trimmedPassword) {
+        onSetCoachPassword?.(trimmedEmail, trimmedPassword);
+      }
       setLoadingAction(null);
       closeWizard();
     }, 650);
@@ -308,6 +361,12 @@ export function GrowthCoachesView({
 
     const trimmedEmail = validateEmailStep();
     if (!trimmedEmail) return;
+
+    const trimmedPassword = passwordSetup.trim();
+    if (trimmedPassword.length > 0 && trimmedPassword.length < 6) {
+      setError('Password must be at least 6 characters.');
+      return;
+    }
 
     const updatedGoodFit = goodFitWhen
       .map((item) => item.trim())
@@ -327,10 +386,25 @@ export function GrowthCoachesView({
       avatarUrl,
       goodFitWhen: updatedGoodFit,
       expertise: updatedExpertise,
+      ...(trimmedPassword
+        ? {
+            passwordSetupStatus: 'completed' as const,
+            passwordResetToken: undefined,
+          }
+        : {}),
     };
 
     onUpdateCoach?.(updatedCoach);
+    if (trimmedPassword) {
+      onSetCoachPassword?.(trimmedEmail, trimmedPassword);
+    }
     closeWizard();
+  };
+
+  const handleSuggestStrongPassword = () => {
+    setPasswordSetup(generateStrongPassword());
+    setShowPassword(true);
+    if (error) setError('');
   };
 
   const handleSendPasswordReset = () => {
@@ -398,8 +472,105 @@ export function GrowthCoachesView({
               <h1 className="page-title">
                 {isCreateMode ? 'Create Growth Coach' : selectedCoach.name}
               </h1>
+              {!isCreateMode &&
+                selectedCoach &&
+                selectedCoach.status === 'deactivated' && (
+                  <span className="coach-header-deactivated-pill">
+                    Account deactivated
+                  </span>
+                )}
             </div>
           </div>
+
+          {!isCreateMode && selectedCoach && (
+            <div className="page-header-actions">
+              {selectedCoach.status === 'deactivated' ? (
+                confirmStatusAction === 'active' ? (
+                  <div className="coach-header-action-group">
+                    <button
+                      type="button"
+                      className={`btn btn-primary ${loadingAction === 'reactivate' ? 'is-loading' : ''}`}
+                      disabled={loadingAction !== null}
+                      onClick={() => handleConfirmStatusChange('active')}
+                    >
+                      {loadingAction === 'reactivate' ? (
+                        <>
+                          <Loader2
+                            size={14}
+                            strokeWidth={2}
+                            className="btn-spinner"
+                          />
+                          Reactivating...
+                        </>
+                      ) : (
+                        'Confirm Reactivate'
+                      )}
+                    </button>
+                    <button
+                      type="button"
+                      className="btn btn-secondary"
+                      disabled={loadingAction !== null}
+                      onClick={() => setConfirmStatusAction(null)}
+                    >
+                      Cancel
+                    </button>
+                  </div>
+                ) : (
+                  <button
+                    type="button"
+                    className="btn btn-secondary"
+                    disabled={loadingAction !== null}
+                    title="Restore Coach Dashboard login access for this growth coach."
+                    onClick={() => setConfirmStatusAction('active')}
+                  >
+                    <RotateCcw size={14} strokeWidth={1.85} />
+                    Reactivate Account
+                  </button>
+                )
+              ) : confirmStatusAction === 'deactivated' ? (
+                <div className="coach-header-action-group">
+                  <button
+                    type="button"
+                    className={`btn btn-danger ${loadingAction === 'deactivate' ? 'is-loading' : ''}`}
+                    disabled={loadingAction !== null}
+                    onClick={() => handleConfirmStatusChange('deactivated')}
+                  >
+                    {loadingAction === 'deactivate' ? (
+                      <>
+                        <Loader2
+                          size={14}
+                          strokeWidth={2}
+                          className="btn-spinner"
+                        />
+                        Deactivating...
+                      </>
+                    ) : (
+                      'Confirm Deactivate'
+                    )}
+                  </button>
+                  <button
+                    type="button"
+                    className="btn btn-secondary"
+                    disabled={loadingAction !== null}
+                    onClick={() => setConfirmStatusAction(null)}
+                  >
+                    Cancel
+                  </button>
+                </div>
+              ) : (
+                <button
+                  type="button"
+                  className="btn btn-danger"
+                  disabled={loadingAction !== null}
+                  title="Disable Coach Dashboard login access while keeping their profile intact."
+                  onClick={() => setConfirmStatusAction('deactivated')}
+                >
+                  <UserX size={14} strokeWidth={1.85} />
+                  Deactivate Account
+                </button>
+              )}
+            </div>
+          )}
         </div>
 
         <form
@@ -603,57 +774,114 @@ export function GrowthCoachesView({
 
                 <hr className="plan-divider" />
 
-                <div className="coach-password-setup-block">
-                  <div className="form-field">
-                    <label className="form-label" htmlFor="coach-email">
-                      Coach Email ID
-                    </label>
-                    <div className="coach-input-wrap">
-                      <Mail
-                        size={15}
-                        strokeWidth={1.75}
-                        className="coach-input-icon"
-                      />
-                      <input
-                        id="coach-email"
-                        type="email"
-                        className="form-input coach-input-with-icon"
-                        value={email}
-                        onChange={(e) => {
-                          setEmail(e.target.value);
-                          if (error) setError('');
-                        }}
-                        placeholder="coach@frostatlas.io"
-                      />
+                <div className="coach-account-setup-layout">
+                  <div className="coach-credentials-col">
+                    <div className="form-field">
+                      <label className="form-label" htmlFor="coach-email">
+                        Coach Email ID
+                      </label>
+                      <div className="coach-input-wrap">
+                        <Mail
+                          size={15}
+                          strokeWidth={1.75}
+                          className="coach-input-icon"
+                        />
+                        <input
+                          id="coach-email"
+                          type="email"
+                          className="form-input coach-input-with-icon"
+                          value={email}
+                          onChange={(e) => {
+                            setEmail(e.target.value);
+                            if (error) setError('');
+                          }}
+                          placeholder="coach@frostatlas.io"
+                        />
+                      </div>
+                    </div>
+
+                    <div className="form-field">
+                      <div className="coach-password-label-row">
+                        <label
+                          className="form-label"
+                          htmlFor="coach-password-setup"
+                        >
+                          Password setup
+                        </label>
+                        <button
+                          type="button"
+                          className="coach-suggest-password-btn"
+                          onClick={handleSuggestStrongPassword}
+                        >
+                          <KeyRound size={12} strokeWidth={1.85} />
+                          <span>Suggest strong password</span>
+                        </button>
+                      </div>
+                      <div className="coach-input-wrap">
+                        <Lock
+                          size={15}
+                          strokeWidth={1.75}
+                          className="coach-input-icon"
+                        />
+                        <input
+                          id="coach-password-setup"
+                          type={showPassword ? 'text' : 'password'}
+                          className="form-input coach-input-with-icon coach-input-with-toggle"
+                          value={passwordSetup}
+                          onChange={(e) => {
+                            setPasswordSetup(e.target.value);
+                            if (error) setError('');
+                          }}
+                          placeholder={
+                            isCreateMode
+                              ? 'Enter or suggest a password'
+                              : 'Set a new password or leave blank'
+                          }
+                          autoComplete="new-password"
+                        />
+                        <button
+                          type="button"
+                          className="coach-password-toggle"
+                          onClick={() => setShowPassword((prev) => !prev)}
+                          aria-label={
+                            showPassword ? 'Hide password' : 'Show password'
+                          }
+                          title={
+                            showPassword ? 'Hide password' : 'Show password'
+                          }
+                        >
+                          {showPassword ? (
+                            <EyeOff size={15} strokeWidth={1.75} />
+                          ) : (
+                            <Eye size={15} strokeWidth={1.75} />
+                          )}
+                        </button>
+                      </div>
                     </div>
                   </div>
 
-                  {isCreateMode ? (
-                    <div className="coach-password-setup-card">
-                      <span
-                        className="coach-password-setup-icon"
-                        aria-hidden="true"
-                      >
-                        <Mail size={16} strokeWidth={1.85} />
-                      </span>
-                      <div className="coach-password-setup-copy">
-                        <span className="coach-password-setup-title">
-                          Password reset &amp; setup email action
+                  <div className="coach-mail-box-col">
+                    {isCreateMode ? (
+                      <div className="coach-password-setup-card coach-mail-box-card">
+                        <span
+                          className="coach-password-setup-icon"
+                          aria-hidden="true"
+                        >
+                          <Mail size={16} strokeWidth={1.85} />
                         </span>
-                        <p className="coach-password-setup-desc">
-                          After creating this profile, a password setup email
-                          will be sent to{' '}
-                          <strong>
-                            {email.trim() || 'the coach email address'}
-                          </strong>{' '}
-                          so the growth coach can set their own password and
-                          sign in.
-                        </p>
+                        <div className="coach-password-setup-copy">
+                          <span className="coach-password-setup-title">
+                            Password reset &amp; setup email action
+                          </span>
+                          <p className="coach-password-setup-desc">
+                            {passwordSetup.trim()
+                              ? `Coach login password will be set directly for ${email.trim() || 'this coach'} upon creating the profile.`
+                              : `After creating this profile, a password setup email will be sent to ${email.trim() || 'the coach email address'} so the growth coach can set their own password and sign in.`}
+                          </p>
+                        </div>
                       </div>
-                    </div>
-                  ) : (
-                    <div className="coach-account-actions-grid">
-                      <div className="coach-password-setup-card">
+                    ) : (
+                      <div className="coach-password-setup-card coach-mail-box-card">
                         <span
                           className="coach-password-setup-icon"
                           aria-hidden="true"
@@ -691,137 +919,17 @@ export function GrowthCoachesView({
                                 <>
                                   <Mail size={13} strokeWidth={1.85} />
                                   {selectedCoach.passwordSetupStatus ===
-                                    'pending'
-                                    ? 'Resend Password Reset'
-                                    : 'Send Password Reset'}
+                                  'pending'
+                                    ? 'Resend Password'
+                                    : 'Send Password'}
                                 </>
                               )}
                             </button>
                           </div>
                         </div>
                       </div>
-
-                      <div
-                        className={`coach-deactivation-card ${selectedCoach.status === 'deactivated' ? 'is-deactivated' : ''}`}
-                      >
-                        <span
-                          className="coach-deactivation-icon"
-                          aria-hidden="true"
-                        >
-                          {selectedCoach.status === 'deactivated' ? (
-                            <RotateCcw size={16} strokeWidth={1.85} />
-                          ) : (
-                            <UserX size={16} strokeWidth={1.85} />
-                          )}
-                        </span>
-                        <div className="coach-password-setup-copy">
-                          <span className="coach-password-setup-title">
-                            {selectedCoach.status === 'deactivated'
-                              ? 'Account deactivated'
-                              : 'Deactivate growth coach'}
-                          </span>
-                          <p className="coach-password-setup-desc">
-                            {selectedCoach.status === 'deactivated'
-                              ? 'This coach account is deactivated and cannot sign in to the Coach Dashboard.'
-                              : 'Disable Coach Dashboard login access while keeping their profile intact.'}
-                          </p>
-                          <div className="coach-card-action-row">
-                            {selectedCoach.status === 'deactivated' ? (
-                              confirmStatusAction === 'active' ? (
-                                <>
-                                  <button
-                                    type="button"
-                                    className={`btn btn-primary btn-sm ${loadingAction === 'reactivate' ? 'is-loading' : ''}`}
-                                    disabled={loadingAction !== null}
-                                    onClick={() =>
-                                      handleConfirmStatusChange('active')
-                                    }
-                                  >
-                                    {loadingAction === 'reactivate' ? (
-                                      <>
-                                        <Loader2
-                                          size={13}
-                                          strokeWidth={2}
-                                          className="btn-spinner"
-                                        />
-                                        Reactivating...
-                                      </>
-                                    ) : (
-                                      'Confirm Reactivate'
-                                    )}
-                                  </button>
-                                  <button
-                                    type="button"
-                                    className="btn btn-secondary btn-sm"
-                                    disabled={loadingAction !== null}
-                                    onClick={() => setConfirmStatusAction(null)}
-                                  >
-                                    Cancel
-                                  </button>
-                                </>
-                              ) : (
-                                <button
-                                  type="button"
-                                  className="btn btn-secondary btn-sm"
-                                  disabled={loadingAction !== null}
-                                  onClick={() =>
-                                    setConfirmStatusAction('active')
-                                  }
-                                >
-                                  <RotateCcw size={13} strokeWidth={1.85} />
-                                  Reactivate Account
-                                </button>
-                              )
-                            ) : confirmStatusAction === 'deactivated' ? (
-                              <>
-                                <button
-                                  type="button"
-                                  className={`btn btn-danger btn-sm ${loadingAction === 'deactivate' ? 'is-loading' : ''}`}
-                                  disabled={loadingAction !== null}
-                                  onClick={() =>
-                                    handleConfirmStatusChange('deactivated')
-                                  }
-                                >
-                                  {loadingAction === 'deactivate' ? (
-                                    <>
-                                      <Loader2
-                                        size={13}
-                                        strokeWidth={2}
-                                        className="btn-spinner"
-                                      />
-                                      Deactivating...
-                                    </>
-                                  ) : (
-                                    'Confirm Deactivate'
-                                  )}
-                                </button>
-                                <button
-                                  type="button"
-                                  className="btn btn-secondary btn-sm"
-                                  disabled={loadingAction !== null}
-                                  onClick={() => setConfirmStatusAction(null)}
-                                >
-                                  Cancel
-                                </button>
-                              </>
-                            ) : (
-                              <button
-                                type="button"
-                                className="btn btn-danger btn-sm"
-                                disabled={loadingAction !== null}
-                                onClick={() =>
-                                  setConfirmStatusAction('deactivated')
-                                }
-                              >
-                                <UserX size={13} strokeWidth={1.85} />
-                                Deactivate Account
-                              </button>
-                            )}
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  )}
+                    )}
+                  </div>
                 </div>
               </div>
             )}

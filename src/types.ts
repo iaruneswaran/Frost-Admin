@@ -144,6 +144,34 @@ export interface ProjectConversationTurn {
   content: string;
 }
 
+export interface ProjectAgentOutcome {
+  id: string;
+  agentName: string;
+  agentRole: string;
+  promptedTask: string;
+  outputDelivered: string;
+  gapOrLimitation: string;
+  tokensUsed: string;
+  ranAt: string;
+}
+
+export interface ProjectBlocker {
+  id: string;
+  title: string;
+  detail: string;
+}
+
+export interface ReferenceCaseStudy {
+  id: string;
+  code: string;
+  title: string;
+  regionOrSector: string;
+  outcomeMetric: string;
+  problem: string;
+  approach: string;
+  result: string;
+}
+
 export interface CoachRequestMessage {
   id: string;
   senderName: string;
@@ -157,7 +185,12 @@ export interface CoachRequestMessage {
   sentAt: string;
   redirectUrl: string;
   projectSummary: string;
+  objective?: string;
+  blockers?: ProjectBlocker[];
   agentsInvolved: string[];
+  agentOutcomes?: ProjectAgentOutcome[];
+  caseStudies?: ReferenceCaseStudy[];
+  coachFocus?: string[];
   conversation: ProjectConversationTurn[];
 }
 

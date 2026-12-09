@@ -129,6 +129,9 @@ export function App() {
   const [selectedCoachProjectId, setSelectedCoachProjectId] = useState<
     string | null
   >(null);
+  const [coachProjectStage, setCoachProjectStage] = useState<
+    'brief' | 'conversation'
+  >('brief');
   const [isProjectDetailsOpen, setIsProjectDetailsOpen] = useState(false);
   const [focusComposerSignal, setFocusComposerSignal] = useState(0);
   const [chatSessionVersions, setChatSessionVersions] = useState<
@@ -213,6 +216,7 @@ export function App() {
     }
     setSessions((prev) => ({ ...prev, [dashboardMode]: null }));
     setSelectedCoachProjectId(null);
+    setCoachProjectStage('brief');
     setIsProjectDetailsOpen(false);
     const nextPath = LOGIN_PATHS[dashboardMode];
     window.history.pushState(null, '', nextPath);
@@ -357,6 +361,25 @@ export function App() {
 
   const handleSelectCoachProject = (projectId: string | null) => {
     setSelectedCoachProjectId(projectId);
+    if (projectId === null) {
+      setCoachProjectStage('brief');
+      setIsProjectDetailsOpen(false);
+    } else if (selectedCoachProjectId === null) {
+      setCoachProjectStage('brief');
+      setIsProjectDetailsOpen(false);
+    } else {
+      setIsProjectDetailsOpen(coachProjectStage === 'conversation');
+    }
+  };
+
+  const handleStartCoachConversation = () => {
+    setCoachProjectStage('conversation');
+    setIsProjectDetailsOpen(true);
+    setFocusComposerSignal((prev) => prev + 1);
+  };
+
+  const handleViewCoachBrief = () => {
+    setCoachProjectStage('brief');
     setIsProjectDetailsOpen(false);
   };
 
@@ -402,6 +425,31 @@ export function App() {
     title: item.projectTitle,
   }));
 
+  if (
+    dashboardMode === 'coach' &&
+    selectedCoachProjectId !== null &&
+    coachProjectStage === 'conversation'
+  ) {
+    return (
+      <CoachRequestsView
+        messages={INITIAL_COACH_MESSAGES}
+        organizations={INITIAL_ORGANIZATIONS}
+        coachName={activeSession.name}
+        coachEmail={activeSession.email}
+        onSignOut={handleSignOut}
+        selectedMessageId={selectedCoachProjectId}
+        onSelectMessageId={handleSelectCoachProject}
+        coachStage="conversation"
+        onViewBrief={handleViewCoachBrief}
+        isDetailsOpen={isProjectDetailsOpen}
+        onDetailsOpenChange={setIsProjectDetailsOpen}
+        focusComposerSignal={focusComposerSignal}
+        onNewChat={handleNewCoachChat}
+        chatSessionVersion={chatSessionVersions[selectedCoachProjectId] ?? 0}
+      />
+    );
+  }
+
   return (
     <div className="app-shell">
       <Sidebar
@@ -409,7 +457,9 @@ export function App() {
         activeMenu={activeMenu}
         onSelect={handleSelectMenu}
         coachProjects={coachSidebarProjects}
-        selectedCoachProjectId={selectedCoachProjectId}
+        selectedCoachProjectId={
+          coachProjectStage === 'conversation' ? selectedCoachProjectId : null
+        }
         onSelectCoachProject={handleSelectCoachProject}
         onAskAboutProject={() => setFocusComposerSignal((prev) => prev + 1)}
         onNewChat={handleNewCoachChat}
@@ -420,9 +470,7 @@ export function App() {
           mode={dashboardMode}
           session={activeSession}
           onSignOut={handleSignOut}
-          showProjectDetailsButton={
-            dashboardMode === 'coach' && selectedCoachProjectId !== null
-          }
+          showProjectDetailsButton={false}
           isProjectDetailsOpen={isProjectDetailsOpen}
           onToggleProjectDetails={() =>
             setIsProjectDetailsOpen((prev) => !prev)
@@ -436,8 +484,11 @@ export function App() {
                 messages={INITIAL_COACH_MESSAGES}
                 organizations={INITIAL_ORGANIZATIONS}
                 coachName={activeSession.name}
+                coachEmail={activeSession.email}
                 selectedMessageId={selectedCoachProjectId}
                 onSelectMessageId={handleSelectCoachProject}
+                coachStage={coachProjectStage}
+                onStartConversation={handleStartCoachConversation}
                 isDetailsOpen={isProjectDetailsOpen}
                 onDetailsOpenChange={setIsProjectDetailsOpen}
                 focusComposerSignal={focusComposerSignal}
@@ -462,6 +513,7 @@ export function App() {
                     coaches={coaches}
                     onCreateCoach={handleCreateCoach}
                     onUpdateCoach={handleUpdateCoach}
+                    onSetCoachPassword={handleCompleteCoachPasswordReset}
                     onOpenResetPassword={handleOpenCoachResetPassword}
                   />
                 )}
