@@ -10,6 +10,7 @@ export type MenuKey =
   | 'growth-coaches'
   | 'plans'
   | 'agents'
+  | 'tools'
   | 'organizations'
   | 'active-members';
 
@@ -64,14 +65,41 @@ export interface AgentKnowledgeSource {
   sizeLabel?: string;
 }
 
+export type McpTransport = 'streamable-http' | 'sse' | 'stdio';
+
+export type McpAuthType = 'none' | 'bearer' | 'api-key' | 'oauth2';
+
+export interface McpToolConfig {
+  id: string;
+  name: string;
+  category: string;
+  description: string;
+  transport: McpTransport;
+  serverUrl: string;
+  command?: string;
+  args?: string;
+  authType: McpAuthType;
+  authHeaderName?: string;
+  apiKey?: string;
+  envVars?: string;
+  scope: string;
+  rateLimit: string;
+  capabilities: string[];
+  connected: boolean;
+}
+
 export interface AgentToolConfig {
   id: string;
   name: string;
+  category?: string;
   description: string;
   enabled: boolean;
+  transport?: McpTransport;
   endpoint?: string;
   scope?: string;
   rateLimit?: string;
+  capabilities?: string[];
+  selectedSubtools?: string[];
 }
 
 export interface AgentMemoryConfig {

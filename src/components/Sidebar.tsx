@@ -106,6 +106,29 @@ function FilledBotIcon({ active = false }: { active?: boolean }) {
   );
 }
 
+function FilledToolsIcon({ active = false }: { active?: boolean }) {
+  return (
+    <svg
+      width="17"
+      height="17"
+      viewBox="0 0 20 20"
+      fill="currentColor"
+      aria-hidden="true"
+      className={`shrink-0 transition-colors duration-150 ${
+        active
+          ? 'text-[#0b66e4]'
+          : 'text-[#94a0b2] group-hover/nav:text-[#64748b]'
+      }`}
+    >
+      <path
+        fillRule="evenodd"
+        clipRule="evenodd"
+        d="M14.5 2.75a3.75 3.75 0 0 0-3.57 4.88L4.04 14.52a1.75 1.75 0 1 0 2.47 2.47l6.89-6.89A3.75 3.75 0 1 0 14.5 2.75Zm-1.15 3.75a1.5 1.5 0 0 1 2.1-1.37l-1.1 1.1a.75.75 0 0 0 1.06 1.06l1.1-1.1a1.5 1.5 0 0 1-3.16.31Z"
+      />
+    </svg>
+  );
+}
+
 function FilledBuildingIcon({ active = false }: { active?: boolean }) {
   return (
     <svg
@@ -212,6 +235,11 @@ const ADMIN_MENU_ITEMS: Array<{
     key: 'agents',
     label: 'Agents',
     renderIcon: (active) => <FilledBotIcon active={active} />,
+  },
+  {
+    key: 'tools',
+    label: 'Tools',
+    renderIcon: (active) => <FilledToolsIcon active={active} />,
   },
   {
     key: 'organizations',

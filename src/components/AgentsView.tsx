@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Plus } from 'lucide-react';
-import type { Agent } from '../types';
+import type { Agent, McpToolConfig } from '../types';
+import { mergeAgentTools } from '../utils/mcpTools';
 import { AgentAnalyticsView } from './AgentAnalyticsView';
 import { AgentAvatar } from './AgentAvatar';
 import { AgentBuilderWorkspace } from './AgentBuilderWorkspace';
@@ -8,12 +9,14 @@ import { SearchInput } from './SearchInput';
 
 interface AgentsViewProps {
   agents: Agent[];
+  availableTools?: McpToolConfig[];
   onCreateAgent: (agent: Omit<Agent, 'id'>) => Agent;
   onUpdateAgent: (agent: Agent) => void;
 }
 
 export function AgentsView({
   agents,
+  availableTools,
   onCreateAgent,
   onUpdateAgent,
 }: AgentsViewProps) {
@@ -65,6 +68,7 @@ export function AgentsView({
       <AgentBuilderWorkspace
         key={editingAgent?.id ?? 'new-agent'}
         initialAgent={editingAgent}
+        availableTools={availableTools}
         onBack={() => {
           setIsBuilderOpen(false);
           setEditingAgentId(null);
@@ -140,7 +144,9 @@ export function AgentsView({
             const modelName = agent.modelConfig?.model ?? 'GPT-6';
             const reasoning = agent.modelConfig?.reasoning ?? 'medium';
             const knowledgeCount = agent.knowledgeSources?.length ?? 0;
-            const enabledTools = (agent.tools ?? []).filter((t) => t.enabled);
+            const enabledTools = mergeAgentTools(agent.tools, availableTools).filter(
+              (t) => t.enabled,
+            );
             const visibility = agent.visibility ?? 'team';
             const memory = agent.memory;
             const memorySummary = memory?.sessionOnly

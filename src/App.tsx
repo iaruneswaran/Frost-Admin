@@ -5,6 +5,7 @@ import { OrganizationRequestView } from './components/OrganizationRequestView';
 import { GrowthCoachesView } from './components/GrowthCoachesView';
 import { PlansView } from './components/PlansView';
 import { AgentsView } from './components/AgentsView';
+import { ToolsView } from './components/ToolsView';
 import { OrganizationsView } from './components/OrganizationsView';
 import { ActiveMembersView } from './components/ActiveMembersView';
 import { CoachRequestsView } from './components/CoachRequestsView';
@@ -14,6 +15,7 @@ import {
   INITIAL_AGENTS,
   INITIAL_COACH_MESSAGES,
   INITIAL_GROWTH_COACHES,
+  INITIAL_MCP_TOOLS,
   INITIAL_ORGANIZATION_REQUESTS,
   INITIAL_ORGANIZATIONS,
   INITIAL_PLANS,
@@ -23,6 +25,7 @@ import type {
   AuthSession,
   DashboardMode,
   GrowthCoach,
+  McpToolConfig,
   MenuKey,
   OrganizationRequest,
   Plan,
@@ -126,6 +129,7 @@ export function App() {
   const [activeMembersResetSignal, setActiveMembersResetSignal] = useState(0);
   const [coachResetSignal, setCoachResetSignal] = useState(0);
   const [agentsResetSignal, setAgentsResetSignal] = useState(0);
+  const [toolsResetSignal, setToolsResetSignal] = useState(0);
   const [selectedCoachProjectId, setSelectedCoachProjectId] = useState<
     string | null
   >(null);
@@ -142,6 +146,7 @@ export function App() {
     readStoredCoachPasswords,
   );
   const [agents, setAgents] = useState<Agent[]>(INITIAL_AGENTS);
+  const [mcpTools, setMcpTools] = useState<McpToolConfig[]>(INITIAL_MCP_TOOLS);
   const [plans, setPlans] = useState<Plan[]>(INITIAL_PLANS);
 
   const isResetPasswordPage = pathname === COACH_RESET_PATH;
@@ -293,6 +298,9 @@ export function App() {
     if (menu === 'agents') {
       setAgentsResetSignal((prev) => prev + 1);
     }
+    if (menu === 'tools') {
+      setToolsResetSignal((prev) => prev + 1);
+    }
   };
 
   const handleUpdateRequestStatus = (id: string, status: RequestStatus) => {
@@ -342,6 +350,28 @@ export function App() {
       prev.map((agent) =>
         agent.id === updatedAgent.id ? updatedAgent : agent,
       ),
+    );
+  };
+
+  const handleCreateMcpTool = (
+    toolData: Omit<McpToolConfig, 'id'>,
+  ): McpToolConfig => {
+    const newTool: McpToolConfig = {
+      id: createId(
+        toolData.name
+          .toLowerCase()
+          .replace(/[^a-z0-9]+/g, '-')
+          .replace(/^-|-$/g, '') || 'mcp-tool',
+      ),
+      ...toolData,
+    };
+    setMcpTools((prev) => [newTool, ...prev]);
+    return newTool;
+  };
+
+  const handleUpdateMcpTool = (updatedTool: McpToolConfig) => {
+    setMcpTools((prev) =>
+      prev.map((tool) => (tool.id === updatedTool.id ? updatedTool : tool)),
     );
   };
 
@@ -498,8 +528,18 @@ export function App() {
                   <AgentsView
                     key={agentsResetSignal}
                     agents={agents}
+                    availableTools={mcpTools}
                     onCreateAgent={handleCreateAgent}
                     onUpdateAgent={handleUpdateAgent}
+                  />
+                )}
+
+                {activeMenu === 'tools' && (
+                  <ToolsView
+                    key={toolsResetSignal}
+                    tools={mcpTools}
+                    onCreateTool={handleCreateMcpTool}
+                    onUpdateTool={handleUpdateMcpTool}
                   />
                 )}
 

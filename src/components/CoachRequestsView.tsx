@@ -602,7 +602,7 @@ export function CoachRequestsView({
   const [addedPackIds, setAddedPackIds] = useState<Record<string, boolean>>({});
 
   const messagesEndRef = useRef<HTMLDivElement | null>(null);
-  const caseStudyRef = useRef<HTMLElement | null>(null);
+  const caseStudyRef = useRef<HTMLDivElement | null>(null);
   const plusMenuRef = useRef<HTMLDivElement | null>(null);
   const accountMenuRef = useRef<HTMLDivElement | null>(null);
   const composerInputRef = useRef<HTMLTextAreaElement | null>(null);
@@ -1521,10 +1521,36 @@ export function CoachRequestsView({
                 <div className="flex-1 min-h-0 overflow-y-auto pt-[12px] px-[36px] pb-[20px] max-md:px-[16px]">
                   <div className="w-full flex flex-col gap-[16px]">
                     {chatSessionVersion === 0 && (
-                      <>
+                      <div
+                        ref={caseStudyRef}
+                        className="scroll-mt-3 flex flex-col gap-[12px]"
+                      >
+                        <article className="flex flex-col gap-[6px] py-[2px]">
+                          <div className="flex items-center flex-wrap gap-[10px]">
+                            <span className="w-[28px] h-[28px] rounded-full bg-[var(--navy)] text-white text-[10.5px] font-semibold tracking-[0.02em] inline-flex items-center justify-center shrink-0">
+                              {getInitials(selectedMessage.senderName)}
+                            </span>
+                            <span className="text-[13.5px] font-semibold text-[#0f172a]">
+                              {selectedMessage.senderName}
+                            </span>
+                            <span className="inline-flex items-center py-[1px] px-[8px] rounded-full bg-[#eef5ff] text-[#0b66e4] text-[11px] font-medium">
+                              Shared project details
+                            </span>
+                          </div>
+                          <p className="m-0 pl-[38px] text-[13.5px] leading-[1.55] text-[#1e293b] max-md:pl-0">
+                            Shared the project details and case study brief for{' '}
+                            <span className="font-medium text-[#0f172a]">
+                              {displayedTitle}
+                            </span>
+                            .
+                          </p>
+                          <span className="self-end text-[11.5px] font-normal text-[#8492a6]">
+                            {selectedMessage.sentAt}
+                          </span>
+                        </article>
+
                         <article
-                          ref={caseStudyRef}
-                          className="scroll-mt-4 rounded-[14px] border border-[#dce7fb] bg-white shadow-[0_6px_22px_-12px_rgba(15,23,42,0.12),0_1px_3px_rgba(15,23,42,0.04)] overflow-hidden"
+                          className="rounded-[14px] border border-[#dce7fb] bg-white shadow-[0_6px_22px_-12px_rgba(15,23,42,0.12),0_1px_3px_rgba(15,23,42,0.04)] overflow-hidden"
                         >
                           <header className="flex items-center justify-between gap-3 px-5 py-4 bg-[#f8fbff] border-b border-[#e8effa]">
                             <div className="flex items-center gap-3 min-w-0">
@@ -1822,15 +1848,7 @@ export function CoachRequestsView({
                             </div>
                           )}
                         </article>
-
-                        <div className="flex items-center gap-3 py-1">
-                          <div className="h-px flex-1 bg-[#dce7fb]" />
-                          <span className="text-[11.5px] font-medium text-[#0f766e] whitespace-nowrap">
-                            Live conversation with {selectedMessage.senderName}
-                          </span>
-                          <div className="h-px flex-1 bg-[#dce7fb]" />
-                        </div>
-                      </>
+                      </div>
                     )}
 
                     {activeConversation.map((turn) => {
