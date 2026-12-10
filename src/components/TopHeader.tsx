@@ -64,7 +64,7 @@ export function TopHeader({
         {showProjectDetailsButton && onToggleProjectDetails && (
           <button
             type="button"
-            className={`inline-flex h-8 cursor-pointer items-center gap-[6px] whitespace-nowrap rounded-full border px-3 text-[12.5px] font-medium text-[var(--navy-foreground)] transition-[background-color,border-color] duration-150 hover:border-white/30 hover:bg-white/[0.16] ${
+            className={`inline-flex h-[32px] cursor-pointer items-center gap-[6px] whitespace-nowrap rounded-full border px-3 text-[12.5px] font-medium text-[var(--navy-foreground)] transition-[background-color,border-color] duration-150 hover:border-white/30 hover:bg-white/[0.16] ${
               isProjectDetailsOpen
                 ? 'border-white/[0.36] bg-white/[0.18]'
                 : 'border-white/[0.16] bg-white/[0.08]'
@@ -80,7 +80,7 @@ export function TopHeader({
         <div className="relative">
           <button
             type="button"
-            className={`inline-flex h-8 cursor-pointer items-center gap-[7px] rounded-full border pr-[10px] pl-3 text-[var(--navy-foreground)] transition-[background-color,border-color] duration-150 hover:border-white/[0.28] hover:bg-white/[0.15] ${
+            className={`inline-flex h-[32px] cursor-pointer items-center gap-[7px] rounded-full border pr-[10px] pl-3 text-[var(--navy-foreground)] transition-[background-color,border-color] duration-150 hover:border-white/[0.28] hover:bg-white/[0.15] ${
               accountOpen
                 ? 'border-white/[0.36] bg-white/[0.18]'
                 : 'border-white/[0.16] bg-white/[0.08]'

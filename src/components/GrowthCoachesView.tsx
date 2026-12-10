@@ -455,14 +455,16 @@ export function GrowthCoachesView({
   };
 
   const btnPrimaryCls =
-    'inline-flex min-h-[36px] cursor-pointer items-center justify-center gap-[6px] whitespace-nowrap rounded-[var(--radius-md)] border border-navy bg-navy px-[14px] py-2 text-[13px] font-medium leading-none text-[var(--navy-foreground)]';
+    'inline-flex h-[32px] cursor-pointer items-center justify-center gap-[6px] whitespace-nowrap rounded-[var(--radius-md)] border border-navy bg-navy px-[14px] py-0 text-[13px] font-medium leading-none text-[var(--navy-foreground)]';
   const btnSecondaryCls =
-    'inline-flex min-h-[36px] cursor-pointer items-center justify-center gap-[6px] whitespace-nowrap rounded-[var(--radius-md)] border border-border-default bg-surface px-[14px] py-2 text-[13px] font-medium leading-none text-text-primary';
+    'inline-flex h-[32px] cursor-pointer items-center justify-center gap-[6px] whitespace-nowrap rounded-[var(--radius-md)] border border-border-default bg-surface px-[14px] py-0 text-[13px] font-medium leading-none text-text-primary';
   const btnDangerCls =
-    'inline-flex min-h-[36px] cursor-pointer items-center justify-center gap-[6px] whitespace-nowrap rounded-[var(--radius-md)] border border-[oklch(53%_0.2_25)] bg-[oklch(53%_0.2_25)] px-[14px] py-2 text-[13px] font-medium leading-none text-white';
+    'inline-flex h-[32px] cursor-pointer items-center justify-center gap-[6px] whitespace-nowrap rounded-[var(--radius-md)] border border-[oklch(53%_0.2_25)] bg-[oklch(53%_0.2_25)] px-[14px] py-0 text-[13px] font-medium leading-none text-white';
   const btnSecondarySmCls =
     'inline-flex min-h-[32px] cursor-pointer items-center justify-center gap-[6px] whitespace-nowrap rounded-[8px] border border-border-default bg-surface px-3 py-[6px] text-[12px] font-medium leading-none text-text-primary';
   const formInputCls =
+    'w-full rounded-[8px] border border-border-default bg-surface px-3 h-[32px] py-0 text-[13.5px] text-text-primary outline-none transition-[border-color] duration-150 placeholder:text-[oklch(68%_0.025_258)] focus:border-brand disabled:cursor-default disabled:bg-[var(--bg-sidebar)] disabled:text-text-primary disabled:opacity-100';
+  const formTextareaCls =
     'w-full rounded-[8px] border border-border-default bg-surface px-3 py-[9px] text-[13.5px] text-text-primary outline-none transition-[border-color] duration-150 placeholder:text-[oklch(68%_0.025_258)] focus:border-brand disabled:cursor-default disabled:bg-[var(--bg-sidebar)] disabled:text-text-primary disabled:opacity-100';
   const formLabelCls = 'text-[13px] font-medium text-text-primary';
   const formHintCls = 'text-[12px] text-text-muted';
@@ -470,12 +472,12 @@ export function GrowthCoachesView({
   if (isWizardOpen) {
     return (
       <section>
-        <div className="mb-4 flex min-h-8 flex-wrap items-center justify-between gap-x-5 gap-y-3">
+        <div className="mb-4 flex min-h-[32px] flex-wrap items-center justify-between gap-x-5 gap-y-3">
           <div>
             <div className="flex min-h-9 items-center gap-[6px]">
               <button
                 type="button"
-                className="-ml-1 inline-flex shrink-0 cursor-pointer items-center justify-center border-0 bg-transparent p-0 text-text-secondary transition-colors duration-150 hover:text-text-primary"
+                className="-ml-[10px] inline-flex h-[32px] w-[32px] shrink-0 cursor-pointer items-center justify-center rounded-[8px] border-0 bg-transparent p-0 text-text-secondary transition-colors duration-150 hover:text-text-primary"
                 onClick={closeWizard}
                 aria-label="Back to Growth Coaches"
                 title="Back to Growth Coaches"
@@ -503,7 +505,7 @@ export function GrowthCoachesView({
                   <div className="flex items-center gap-2">
                     <button
                       type="button"
-                      className={`${btnPrimaryCls} h-8 min-h-8 px-3 py-0 ${loadingAction === 'reactivate' ? '!cursor-wait opacity-85' : ''}`}
+                      className={`${btnPrimaryCls} h-[32px] min-h-[32px] px-3 py-0 ${loadingAction === 'reactivate' ? '!cursor-wait opacity-85' : ''}`}
                       disabled={loadingAction !== null}
                       onClick={() => handleConfirmStatusChange('active')}
                     >
@@ -522,7 +524,7 @@ export function GrowthCoachesView({
                     </button>
                     <button
                       type="button"
-                      className={`${btnSecondaryCls} h-8 min-h-8 px-3 py-0 disabled:cursor-not-allowed disabled:bg-subtle disabled:text-[#8c8c94]`}
+                      className={`${btnSecondaryCls} h-[32px] min-h-[32px] px-3 py-0 disabled:cursor-not-allowed disabled:bg-subtle disabled:text-[#8c8c94]`}
                       disabled={loadingAction !== null}
                       onClick={() => setConfirmStatusAction(null)}
                     >
@@ -532,7 +534,7 @@ export function GrowthCoachesView({
                 ) : (
                   <button
                     type="button"
-                    className={`${btnSecondaryCls} h-8 min-h-8 px-3 py-0 disabled:cursor-not-allowed disabled:bg-subtle disabled:text-[#8c8c94]`}
+                    className={`${btnSecondaryCls} h-[32px] min-h-[32px] px-3 py-0 disabled:cursor-not-allowed disabled:bg-subtle disabled:text-[#8c8c94]`}
                     disabled={loadingAction !== null}
                     title="Restore Coach Dashboard login access for this growth coach."
                     onClick={() => setConfirmStatusAction('active')}
@@ -545,7 +547,7 @@ export function GrowthCoachesView({
                 <div className="flex items-center gap-2">
                   <button
                     type="button"
-                    className={`${btnDangerCls} h-8 min-h-8 px-3 py-0 ${loadingAction === 'deactivate' ? '!cursor-wait opacity-85' : ''}`}
+                    className={`${btnDangerCls} h-[32px] min-h-[32px] px-3 py-0 ${loadingAction === 'deactivate' ? '!cursor-wait opacity-85' : ''}`}
                     disabled={loadingAction !== null}
                     onClick={() => handleConfirmStatusChange('deactivated')}
                   >
@@ -564,7 +566,7 @@ export function GrowthCoachesView({
                   </button>
                   <button
                     type="button"
-                    className={`${btnSecondaryCls} h-8 min-h-8 px-3 py-0 disabled:cursor-not-allowed disabled:bg-subtle disabled:text-[#8c8c94]`}
+                    className={`${btnSecondaryCls} h-[32px] min-h-[32px] px-3 py-0 disabled:cursor-not-allowed disabled:bg-subtle disabled:text-[#8c8c94]`}
                     disabled={loadingAction !== null}
                     onClick={() => setConfirmStatusAction(null)}
                   >
@@ -574,7 +576,7 @@ export function GrowthCoachesView({
               ) : (
                 <button
                   type="button"
-                  className={`${btnDangerCls} h-8 min-h-8 px-3 py-0 disabled:cursor-not-allowed disabled:opacity-50`}
+                  className={`${btnDangerCls} h-[32px] min-h-[32px] px-3 py-0 disabled:cursor-not-allowed disabled:opacity-50`}
                   disabled={loadingAction !== null}
                   title="Disable Coach Dashboard login access while keeping their profile intact."
                   onClick={() => setConfirmStatusAction('deactivated')}
@@ -764,7 +766,7 @@ export function GrowthCoachesView({
                     </label>
                     <textarea
                       id="coach-about"
-                      className={`${formInputCls} min-h-[160px] flex-1 resize-y leading-normal`}
+                      className={`${formTextareaCls} min-h-[160px] flex-1 resize-y leading-normal`}
                       maxLength={MAX_ABOUT_CHARS}
                       value={about}
                       onChange={(e) => setAbout(e.target.value)}
@@ -994,7 +996,7 @@ export function GrowthCoachesView({
                 type="button"
                 className={
                   step === 2
-                    ? 'inline-flex min-h-[36px] cursor-pointer items-center justify-center gap-[6px] whitespace-nowrap rounded-[var(--radius-md)] border border-transparent bg-transparent px-3 py-[6px] text-[13px] font-medium leading-none text-text-muted'
+                    ? 'inline-flex h-[32px] cursor-pointer items-center justify-center gap-[6px] whitespace-nowrap rounded-[var(--radius-md)] border border-transparent bg-transparent px-3 py-0 text-[13px] font-medium leading-none text-text-muted'
                     : btnSecondaryCls
                 }
                 onClick={closeWizard}
@@ -1072,7 +1074,7 @@ export function GrowthCoachesView({
 
   return (
     <section>
-      <div className="mb-4 flex min-h-8 flex-wrap items-center justify-between gap-x-5 gap-y-3">
+      <div className="mb-4 flex min-h-[32px] flex-wrap items-center justify-between gap-x-5 gap-y-3">
         <div>
           <h1 className="m-0 text-[20px] font-semibold leading-[1.25] tracking-[-0.025em] text-text-primary">
             Growth Coaches
@@ -1092,7 +1094,7 @@ export function GrowthCoachesView({
 
           <button
             type="button"
-            className="inline-flex h-8 min-h-8 cursor-pointer items-center justify-center gap-[6px] whitespace-nowrap rounded-[var(--radius-md)] border border-navy bg-navy px-3 py-0 text-[13px] font-medium leading-none text-[var(--navy-foreground)]"
+            className="inline-flex h-[32px] min-h-[32px] cursor-pointer items-center justify-center gap-[6px] whitespace-nowrap rounded-[var(--radius-md)] border border-navy bg-navy px-3 py-0 text-[13px] font-medium leading-none text-[var(--navy-foreground)]"
             onClick={openWizard}
           >
             <Plus size={15} strokeWidth={2} />

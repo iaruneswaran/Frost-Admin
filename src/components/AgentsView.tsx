@@ -1,11 +1,43 @@
 import { useState } from 'react';
 import { Plus } from 'lucide-react';
-import type { Agent, McpToolConfig } from '../types';
-import { mergeAgentTools } from '../utils/mcpTools';
+import type { Agent, AgentKnowledgeType, McpToolConfig } from '../types';
+import { getSubtoolsForMcpTool, mergeAgentTools } from '../utils/mcpTools';
 import { AgentAnalyticsView } from './AgentAnalyticsView';
 import { AgentAvatar } from './AgentAvatar';
 import { AgentBuilderWorkspace } from './AgentBuilderWorkspace';
 import { SearchInput } from './SearchInput';
+
+const KNOWLEDGE_TYPE_LABELS: Record<AgentKnowledgeType, string> = {
+  files: 'Files',
+  website: 'Website',
+  database: 'Database',
+  'google-drive': 'Google Drive',
+  notion: 'Notion',
+  sharepoint: 'SharePoint',
+  api: 'API',
+};
+
+/** "Today, 4:20 PM", "Yesterday, 11:05 AM" or "Dec 4, 2026". */
+function formatSavedAt(iso?: string): string {
+  if (!iso) return 'Not updated yet';
+  const saved = new Date(iso);
+  if (Number.isNaN(saved.getTime())) return 'Not updated yet';
+  const now = new Date();
+  const startOfDay = (d: Date) =>
+    new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
+  const dayDiff = Math.round((startOfDay(now) - startOfDay(saved)) / 86_400_000);
+  const time = saved.toLocaleTimeString('en-US', {
+    hour: 'numeric',
+    minute: '2-digit',
+  });
+  if (dayDiff === 0) return `Today, ${time}`;
+  if (dayDiff === 1) return `Yesterday, ${time}`;
+  return saved.toLocaleDateString('en-US', {
+    month: 'short',
+    day: 'numeric',
+    year: 'numeric',
+  });
+}
 
 interface AgentsViewProps {
   agents: Agent[];
@@ -101,7 +133,7 @@ export function AgentsView({
 
   return (
     <section>
-      <div className="mb-4 flex min-h-8 flex-wrap items-center justify-between gap-x-5 gap-y-3">
+      <div className="mb-4 flex min-h-[32px] flex-wrap items-center justify-between gap-x-5 gap-y-3">
         <div>
           <h1 className="m-0 text-[20px] font-semibold leading-[1.25] tracking-[-0.025em] text-text-primary">
             Agents
@@ -121,7 +153,7 @@ export function AgentsView({
 
           <button
             type="button"
-            className="inline-flex h-8 min-h-8 cursor-pointer items-center justify-center gap-[6px] whitespace-nowrap rounded-[var(--radius-md)] border border-navy bg-navy px-3 py-0 text-[13px] font-medium leading-none text-[var(--navy-foreground)]"
+            className="inline-flex h-[32px] min-h-[32px] cursor-pointer items-center justify-center gap-[6px] whitespace-nowrap rounded-[var(--radius-md)] border border-navy bg-navy px-3 py-0 text-[13px] font-medium leading-none text-[var(--navy-foreground)]"
             onClick={openCreateStudio}
           >
             <Plus size={15} strokeWidth={2} />
@@ -141,19 +173,19 @@ export function AgentsView({
       ) : (
         <div className="grid grid-cols-3 items-stretch gap-4 max-[1024px]:grid-cols-2 max-md:grid-cols-1">
           {visibleAgents.map((agent, index) => {
-            const modelName = agent.modelConfig?.model ?? 'GPT-6';
-            const reasoning = agent.modelConfig?.reasoning ?? 'medium';
-            const knowledgeCount = agent.knowledgeSources?.length ?? 0;
+            const knowledgeTypes = Array.from(
+              new Set((agent.knowledgeSources ?? []).map((source) => source.type)),
+            ).map((type) => KNOWLEDGE_TYPE_LABELS[type]);
             const enabledTools = mergeAgentTools(agent.tools, availableTools).filter(
               (t) => t.enabled,
             );
-            const visibility = agent.visibility ?? 'team';
-            const memory = agent.memory;
-            const memorySummary = memory?.sessionOnly
-              ? 'Session Only'
-              : memory?.rememberConversations === false
-                ? 'Off'
-                : `Enabled (${memory?.retentionDays === 'unlimited' ? 'Unlimited' : `${memory?.retentionDays ?? '30'}d`})`;
+            const subtoolCount = enabledTools.reduce(
+              (total, tool) =>
+                total +
+                (tool.selectedSubtools ?? getSubtoolsForMcpTool(tool)).length,
+              0,
+            );
+            const isPublished = agent.status === 'published';
 
             return (
               <article
@@ -182,15 +214,23 @@ export function AgentsView({
                       <h2 className="m-0 truncate text-[14px] font-semibold leading-[1.45] text-text-primary">
                         {agent.name}
                       </h2>
-                      <span className="text-[11px] font-normal text-text-muted">
-                        {agent.category ?? 'General Copilot'}
-                      </span>
+                      <div className="flex min-w-0 flex-col gap-[3px]">
+                        <span className="inline-flex items-center gap-[5px] text-[11px] font-medium text-text-secondary">
+                          <span
+                            className={`h-[6px] w-[6px] rounded-full ${
+                              isPublished ? 'bg-[#16a34a]' : 'bg-[#d97706]'
+                            }`}
+                            aria-hidden="true"
+                          />
+                          {isPublished ? 'Published' : 'Draft'}
+                        </span>
+                      </div>
                     </div>
                   </div>
 
                   <button
                     type="button"
-                    className="inline-flex min-h-[32px] cursor-pointer items-center justify-center gap-[6px] whitespace-nowrap rounded-[8px] border border-border-default bg-surface px-3 py-[6px] text-[12px] font-medium leading-none text-text-primary"
+                    className="inline-flex h-[32px] cursor-pointer items-center justify-center gap-[6px] whitespace-nowrap rounded-[8px] border border-border-default bg-surface px-3 py-0 text-[12px] font-medium leading-none text-text-primary"
                     onClick={(event) => {
                       event.stopPropagation();
                       openEditStudio(agent);
@@ -200,53 +240,40 @@ export function AgentsView({
                   </button>
                 </div>
 
+                {agent.description.trim() && (
+                  <p className="m-0 line-clamp-2 text-[12.5px] leading-[1.5] text-text-secondary">
+                    {agent.description}
+                  </p>
+                )}
+
                 <hr className="m-0 h-px border-0 bg-[rgba(15,23,42,0.07)]" />
 
                 <div className="grid grid-cols-2 gap-x-4 gap-y-3">
                   <div className="flex min-w-0 flex-col gap-[2px]">
-                    <span className="text-[11px] text-text-muted">Model</span>
-                    <span className="truncate text-[12.5px] font-medium text-text-primary">
-                      {modelName}
+                    <span className="text-[11px] text-text-muted">Knowledge</span>
+                    <span
+                      className="truncate text-[12.5px] font-medium text-text-primary"
+                      title={knowledgeTypes.join(', ') || undefined}
+                    >
+                      {knowledgeTypes.length > 0 ? knowledgeTypes.join(', ') : 'None'}
                     </span>
                   </div>
                   <div className="flex min-w-0 flex-col gap-[2px]">
-                    <span className="text-[11px] text-text-muted">
-                      Reasoning
-                    </span>
-                    <span className="truncate text-[12.5px] font-medium capitalize text-text-primary">
-                      {reasoning}
-                    </span>
-                  </div>
-                  <div className="flex min-w-0 flex-col gap-[2px]">
-                    <span className="text-[11px] text-text-muted">
-                      Knowledge
-                    </span>
-                    <span className="truncate text-[12.5px] font-medium text-text-primary">
-                      {knowledgeCount > 0
-                        ? `${knowledgeCount} Source${knowledgeCount === 1 ? '' : 's'}`
+                    <span className="text-[11px] text-text-muted">Tools</span>
+                    <span
+                      className="text-[12.5px] font-medium text-text-primary"
+                    >
+                      {enabledTools.length > 0
+                        ? `${enabledTools.length} tool${enabledTools.length === 1 ? '' : 's'} · ${subtoolCount} subtool${subtoolCount === 1 ? '' : 's'}`
                         : 'None'}
                     </span>
                   </div>
-                  <div className="flex min-w-0 flex-col gap-[2px]">
-                    <span className="text-[11px] text-text-muted">Memory</span>
-                    <span className="truncate text-[12.5px] font-medium text-text-primary">
-                      {memorySummary}
-                    </span>
-                  </div>
-                  <div className="flex min-w-0 flex-col gap-[2px]">
-                    <span className="text-[11px] text-text-muted">
-                      Visibility
-                    </span>
-                    <span className="truncate text-[12.5px] font-medium capitalize text-text-primary">
-                      {visibility}
-                    </span>
-                  </div>
-                  <div className="flex min-w-0 flex-col gap-[2px]">
-                    <span className="text-[11px] text-text-muted">
-                      Streaming
-                    </span>
-                    <span className="truncate text-[12.5px] font-medium text-text-primary">
-                      {agent.modelConfig?.streaming === false ? 'Off' : 'On'}
+                  <div className="col-span-2 flex min-w-0 flex-col gap-[2px]">
+                    <span className="text-[11px] text-text-muted">Last update</span>
+                    <span
+                      className="truncate text-[12.5px] font-medium text-text-primary"
+                    >
+                      {formatSavedAt(agent.updatedAt)}
                     </span>
                   </div>
                 </div>

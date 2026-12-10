@@ -66,7 +66,7 @@ export function SlideDrawer({
           </div>
           <button
             type="button"
-            className="inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-[8px] border border-border-default bg-surface text-text-muted transition-[background-color,color] duration-150 hover:bg-subtle hover:text-text-primary"
+            className="inline-flex h-[32px] w-[32px] shrink-0 cursor-pointer items-center justify-center rounded-[8px] border border-border-default bg-surface text-text-muted transition-[background-color,color] duration-150 hover:bg-subtle hover:text-text-primary"
             onClick={onClose}
             aria-label="Close panel"
           >

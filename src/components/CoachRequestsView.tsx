@@ -897,7 +897,7 @@ export function CoachRequestsView({
           <button
             type="submit"
             disabled={!draftMessage.trim()}
-            className="w-[34px] h-[34px] rounded-full border-0 bg-[#0b66e4] text-white inline-flex items-center justify-center cursor-pointer shrink-0 transition-colors duration-150 disabled:bg-[#b4d2f8] disabled:cursor-default"
+            className="w-[32px] h-[32px] rounded-full border-0 bg-[#0b66e4] text-white inline-flex items-center justify-center cursor-pointer shrink-0 transition-colors duration-150 disabled:bg-[#b4d2f8] disabled:cursor-default"
             aria-label="Send message"
             title="Send message"
           >
@@ -934,7 +934,7 @@ export function CoachRequestsView({
                   )}
                   <button
                     type="button"
-                    className={`w-[40px] h-[40px] border-0 text-[13px] font-bold tracking-[-0.01em] inline-flex items-center justify-center cursor-pointer transition-all duration-150 ${
+                    className={`w-[32px] h-[32px] border-0 text-[13px] font-bold tracking-[-0.01em] inline-flex items-center justify-center cursor-pointer transition-all duration-150 ${
                       isActive
                         ? 'rounded-[13px] bg-white text-[#061b41] shadow-[0_2px_8px_rgba(0,0,0,0.22)]'
                         : 'rounded-full bg-[#1e325c] text-white hover:bg-[#273f70]'
@@ -953,7 +953,7 @@ export function CoachRequestsView({
 
             <button
               type="button"
-              className="w-[40px] h-[40px] rounded-full border-0 bg-[#172950] text-[#9fb2cf] inline-flex items-center justify-center cursor-pointer transition-colors duration-150 hover:bg-[#22396a] hover:text-white"
+              className="w-[32px] h-[32px] rounded-full border-0 bg-[#172950] text-[#9fb2cf] inline-flex items-center justify-center cursor-pointer transition-colors duration-150 hover:bg-[#22396a] hover:text-white"
               title="Builder & Agents"
               aria-label="Builder & Agents"
               onClick={() => {
@@ -966,7 +966,7 @@ export function CoachRequestsView({
 
             <button
               type="button"
-              className="w-[40px] h-[40px] rounded-full border-0 bg-[#172950] text-[#70c5f9] inline-flex items-center justify-center cursor-pointer transition-colors duration-150 hover:bg-[#22396a] hover:text-[#93d5fc]"
+              className="w-[32px] h-[32px] rounded-full border-0 bg-[#172950] text-[#70c5f9] inline-flex items-center justify-center cursor-pointer transition-colors duration-150 hover:bg-[#22396a] hover:text-[#93d5fc]"
               title="Knowledge Marketplace"
               aria-label="Knowledge Marketplace"
               onClick={() => {
@@ -981,7 +981,7 @@ export function CoachRequestsView({
           <div className="w-full py-[14px] border-t border-white/[0.14] flex items-center justify-center shrink-0">
             <button
               type="button"
-              className="w-[36px] h-[36px] rounded-[8px] border-0 bg-transparent text-[#a3b5d1] inline-flex items-center justify-center cursor-pointer transition-colors duration-150 hover:bg-white/[0.1] hover:text-white"
+              className="w-[32px] h-[32px] rounded-[8px] border-0 bg-transparent text-[#a3b5d1] inline-flex items-center justify-center cursor-pointer transition-colors duration-150 hover:bg-white/[0.1] hover:text-white"
               onClick={() => {
                 setSelectedMessageId(null);
                 setDraftMessage('');
@@ -1088,7 +1088,7 @@ export function CoachRequestsView({
 
               <div className="flex items-center gap-[8px] mb-[10px]">
                 {sidebarSearchOpen ? (
-                  <div className="w-full h-[38px] pr-[6px] pl-[12px] rounded-full border border-[#91c0fa] bg-white flex items-center gap-[7px] animate-[sidebarSearchExpand_0.16s_ease-out] max-md:w-[185px]">
+                  <div className="w-full h-[32px] pr-[6px] pl-[12px] rounded-full border border-[#91c0fa] bg-white flex items-center gap-[7px] animate-[sidebarSearchExpand_0.16s_ease-out] max-md:w-[185px]">
                     <Search
                       size={14}
                       strokeWidth={1.75}
@@ -1124,7 +1124,7 @@ export function CoachRequestsView({
                   <>
                     <button
                       type="button"
-                      className="flex-1 min-w-0 h-[38px] pl-[6px] pr-[12px] rounded-full border border-[#b9d4f7] bg-white text-[#0b66e4] text-[12.5px] font-medium inline-flex items-center gap-[9px] cursor-pointer whitespace-nowrap overflow-hidden text-ellipsis transition-colors duration-150 hover:bg-[#f4f9ff] hover:border-[#8bbaf5]"
+                      className="flex-1 min-w-0 h-[32px] pl-[6px] pr-[12px] rounded-full border border-[#b9d4f7] bg-white text-[#0b66e4] text-[12.5px] font-medium inline-flex items-center gap-[9px] cursor-pointer whitespace-nowrap overflow-hidden text-ellipsis transition-colors duration-150 hover:bg-[#f4f9ff] hover:border-[#8bbaf5]"
                       onClick={() => composerInputRef.current?.focus()}
                     >
                       <span
@@ -1138,7 +1138,7 @@ export function CoachRequestsView({
 
                     <button
                       type="button"
-                      className="w-[38px] h-[38px] shrink-0 rounded-[12px] border border-[#e2e8f0] bg-white text-[#475569] inline-flex items-center justify-center cursor-pointer transition-colors duration-150 hover:bg-[#f8fafc] hover:text-[#0f172a]"
+                      className="w-[32px] h-[32px] shrink-0 rounded-[12px] border border-[#e2e8f0] bg-white text-[#475569] inline-flex items-center justify-center cursor-pointer transition-colors duration-150 hover:bg-[#f8fafc] hover:text-[#0f172a]"
                       onClick={() => setSidebarSearchOpen(true)}
                       aria-label="Search chats"
                       title="Search chats"
@@ -1151,7 +1151,7 @@ export function CoachRequestsView({
 
               <button
                 type="button"
-                className="w-full h-[38px] rounded-[11px] border-0 bg-[#061c46] text-white text-[13px] font-semibold inline-flex items-center justify-center gap-[8px] cursor-pointer mb-[14px] transition-colors duration-150 hover:bg-[#0c2b61]"
+                className="w-full h-[32px] rounded-[11px] border-0 bg-[#061c46] text-white text-[13px] font-semibold inline-flex items-center justify-center gap-[8px] cursor-pointer mb-[14px] transition-colors duration-150 hover:bg-[#0c2b61]"
                 onClick={() => {
                   setActiveLeftNav(null);
                   onNewChat?.();
@@ -1210,7 +1210,7 @@ export function CoachRequestsView({
                     <button
                       key={item.key}
                       type="button"
-                      className={`w-full h-[34px] px-[8px] border-0 rounded-[8px] text-[13px] flex items-center gap-[11px] text-left cursor-pointer transition-colors duration-140 ${
+                      className={`w-full h-[32px] px-[8px] border-0 rounded-[8px] text-[13px] flex items-center gap-[11px] text-left cursor-pointer transition-colors duration-140 ${
                         isActive
                           ? 'bg-[#eef5ff] text-[#0b66e4] font-medium'
                           : 'bg-transparent text-[#1e293b] font-normal hover:bg-[#f4f7fb] hover:text-[#0f172a]'
@@ -1275,7 +1275,7 @@ export function CoachRequestsView({
                         <button
                           key={chat.id}
                           type="button"
-                          className={`w-full border-0 rounded-[9px] py-[8px] px-[10px] text-[12.5px] text-left cursor-pointer whitespace-nowrap overflow-hidden text-ellipsis transition-colors duration-140 ${
+                          className={`w-full border-0 rounded-[9px] h-[32px] py-0 px-[10px] text-[12.5px] text-left cursor-pointer whitespace-nowrap overflow-hidden text-ellipsis transition-colors duration-140 ${
                             isActive
                               ? 'bg-[#edf4ff] text-[#0b66e4] font-medium'
                               : 'bg-transparent font-normal text-[#1e293b] hover:bg-[#f4f7fb] hover:text-[#0f172a]'
@@ -1444,7 +1444,7 @@ export function CoachRequestsView({
                   </div>
                   <button
                     type="button"
-                    className="w-full flex items-center gap-[8px] py-[8px] px-[10px] border-0 rounded-[7px] bg-transparent text-[var(--text-secondary)] text-[13px] font-medium text-left cursor-pointer transition-colors duration-150 hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)]"
+                    className="w-full flex items-center gap-[8px] h-[32px] py-0 px-[10px] border-0 rounded-[7px] bg-transparent text-[var(--text-secondary)] text-[13px] font-medium text-left cursor-pointer transition-colors duration-150 hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)]"
                     onClick={() => {
                       setAccountMenuOpen(false);
                       setSelectedMessageId(null);
@@ -1456,7 +1456,7 @@ export function CoachRequestsView({
                   {onSignOut && (
                     <button
                       type="button"
-                      className="w-full flex items-center gap-[8px] py-[8px] px-[10px] border-0 rounded-[7px] bg-transparent text-[var(--text-secondary)] text-[13px] font-medium text-left cursor-pointer transition-colors duration-150 hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)]"
+                      className="w-full flex items-center gap-[8px] h-[32px] py-0 px-[10px] border-0 rounded-[7px] bg-transparent text-[var(--text-secondary)] text-[13px] font-medium text-left cursor-pointer transition-colors duration-150 hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)]"
                       onClick={() => {
                         setAccountMenuOpen(false);
                         onSignOut();
@@ -1950,7 +1950,7 @@ export function CoachRequestsView({
                         <button
                           key={prompt}
                           type="button"
-                          className="bg-white border border-[#e6ebf2] rounded-full py-[9px] px-[18px] text-[12.5px] font-normal text-[#1e293b] text-left cursor-pointer shadow-[0_1px_2px_rgba(15,23,42,0.03)] transition-colors duration-150 hover:border-[#cbd5e1] hover:bg-[#f8fbff]"
+                          className="bg-white border border-[#e6ebf2] rounded-full h-[32px] py-0 px-[18px] text-[12.5px] font-normal text-[#1e293b] text-left cursor-pointer shadow-[0_1px_2px_rgba(15,23,42,0.03)] transition-colors duration-150 hover:border-[#cbd5e1] hover:bg-[#f8fbff]"
                           onClick={() => handleSendMessage(prompt)}
                         >
                           {prompt}
@@ -2349,7 +2349,7 @@ export function CoachRequestsView({
 
                     <button
                       type="button"
-                      className="w-full mt-[4px] inline-flex items-center justify-center gap-[6px] min-h-[36px] py-[8px] px-[14px] rounded-[var(--radius-md)] text-[13px] font-medium leading-none cursor-pointer border border-[var(--border-default)] bg-[var(--bg-surface)] text-[var(--text-primary)] whitespace-nowrap hover:bg-[#f8fafc]"
+                      className="w-full mt-[4px] inline-flex items-center justify-center gap-[6px] h-[32px] py-0 px-[14px] rounded-[var(--radius-md)] text-[13px] font-medium leading-none cursor-pointer border border-[var(--border-default)] bg-[var(--bg-surface)] text-[var(--text-primary)] whitespace-nowrap hover:bg-[#f8fafc]"
                       onClick={scrollToCaseStudy}
                     >
                       <BookOpen size={14} strokeWidth={1.75} />

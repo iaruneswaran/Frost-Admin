@@ -55,7 +55,7 @@ export function DynamicStringList({
             <div key={index} className="flex items-center gap-2">
               <input
                 type="text"
-                className="w-full rounded-[8px] border border-border-default bg-surface px-3 py-[9px] text-[13.5px] text-text-primary outline-none transition-[border-color] duration-150 placeholder:text-[oklch(68%_0.025_258)] focus:border-brand disabled:cursor-default disabled:bg-[var(--bg-sidebar)] disabled:text-text-primary disabled:opacity-100"
+                className="w-full rounded-[8px] border border-border-default bg-surface px-3 h-[32px] py-0 text-[13.5px] text-text-primary outline-none transition-[border-color] duration-150 placeholder:text-[oklch(68%_0.025_258)] focus:border-brand disabled:cursor-default disabled:bg-[var(--bg-sidebar)] disabled:text-text-primary disabled:opacity-100"
                 maxLength={maxLength}
                 value={item}
                 disabled={disabled}
@@ -65,7 +65,7 @@ export function DynamicStringList({
               {!disabled && (
                 <button
                   type="button"
-                  className="inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-[8px] border border-border-default bg-surface text-text-muted transition-[background-color,color] duration-150 hover:bg-subtle hover:text-text-primary"
+                  className="inline-flex h-[32px] w-[32px] shrink-0 cursor-pointer items-center justify-center rounded-[8px] border border-border-default bg-surface text-text-muted transition-[background-color,color] duration-150 hover:bg-subtle hover:text-text-primary"
                   onClick={() => handleRemove(index)}
                   aria-label={`Remove ${label} item`}
                   title="Remove item"

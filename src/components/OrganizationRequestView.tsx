@@ -65,7 +65,7 @@ export function OrganizationRequestView({
 
   return (
     <section>
-      <div className="mb-4 flex min-h-8 flex-wrap items-center justify-between gap-x-5 gap-y-3">
+      <div className="mb-4 flex min-h-[32px] flex-wrap items-center justify-between gap-x-5 gap-y-3">
         <div>
           <h1 className="m-0 text-[20px] font-semibold leading-[1.25] tracking-[-0.025em] text-text-primary">
             Organization Request
@@ -84,7 +84,7 @@ export function OrganizationRequestView({
           </div>
 
           <div
-            className="inline-flex h-8 items-center gap-[2px] rounded-full border border-border-subtle bg-subtle p-[2px]"
+            className="inline-flex h-[32px] items-center gap-[2px] rounded-full border border-border-subtle bg-subtle p-[2px]"
             role="tablist"
             aria-label="Filter requests"
           >
@@ -244,7 +244,7 @@ export function OrganizationRequestView({
               </h2>
               <button
                 type="button"
-                className="inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-[8px] border border-border-default bg-surface text-text-muted transition-[background-color,color] duration-150 hover:bg-subtle hover:text-text-primary"
+                className="inline-flex h-[32px] w-[32px] shrink-0 cursor-pointer items-center justify-center rounded-[8px] border border-border-default bg-surface text-text-muted transition-[background-color,color] duration-150 hover:bg-subtle hover:text-text-primary"
                 onClick={() => setPendingAction(null)}
                 aria-label="Close confirmation dialog"
               >
@@ -280,7 +280,7 @@ export function OrganizationRequestView({
             <div className="flex items-center justify-end gap-[10px] border-t border-border-subtle bg-surface px-[22px] py-[14px]">
               <button
                 type="button"
-                className="inline-flex min-h-[36px] cursor-pointer items-center justify-center gap-[6px] whitespace-nowrap rounded-[var(--radius-md)] border border-border-default bg-surface px-[14px] py-2 text-[13px] font-medium leading-none text-text-primary"
+                className="inline-flex h-[32px] cursor-pointer items-center justify-center gap-[6px] whitespace-nowrap rounded-[var(--radius-md)] border border-border-default bg-surface px-[14px] py-0 text-[13px] font-medium leading-none text-text-primary"
                 onClick={() => setPendingAction(null)}
               >
                 Cancel
@@ -289,8 +289,8 @@ export function OrganizationRequestView({
                 type="button"
                 className={
                   pendingAction.action === 'approved'
-                    ? 'inline-flex min-h-[36px] cursor-pointer items-center justify-center gap-[6px] whitespace-nowrap rounded-[var(--radius-md)] border border-navy bg-navy px-[14px] py-2 text-[13px] font-medium leading-none text-[var(--navy-foreground)]'
-                    : 'inline-flex min-h-[36px] cursor-pointer items-center justify-center gap-[6px] whitespace-nowrap rounded-[var(--radius-md)] border border-[oklch(53%_0.2_25)] bg-[oklch(53%_0.2_25)] px-[14px] py-2 text-[13px] font-medium leading-none text-white'
+                    ? 'inline-flex h-[32px] cursor-pointer items-center justify-center gap-[6px] whitespace-nowrap rounded-[var(--radius-md)] border border-navy bg-navy px-[14px] py-0 text-[13px] font-medium leading-none text-[var(--navy-foreground)]'
+                    : 'inline-flex h-[32px] cursor-pointer items-center justify-center gap-[6px] whitespace-nowrap rounded-[var(--radius-md)] border border-[oklch(53%_0.2_25)] bg-[oklch(53%_0.2_25)] px-[14px] py-0 text-[13px] font-medium leading-none text-white'
                 }
                 onClick={handleConfirmAction}
               >

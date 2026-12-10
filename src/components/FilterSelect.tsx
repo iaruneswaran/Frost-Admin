@@ -61,10 +61,10 @@ export function FilterSelect({
           open ? 'border-brand' : 'border-border-default'
         } ${
           className === 'token-range-select'
-            ? 'h-[36px] w-auto min-w-[116px] gap-2 rounded-full px-3 text-[12px]'
+            ? 'h-[32px] w-auto min-w-[116px] gap-2 rounded-full px-3 text-[12px]'
             : className === 'agent-category-select'
-              ? 'h-[36px] w-full gap-[10px] rounded-[8px] px-3 text-[12.5px]'
-              : 'h-[36px] w-[175px] gap-[10px] rounded-full pr-[10px] pl-3 text-[12.5px]'
+              ? 'h-[32px] w-full gap-[10px] rounded-[8px] px-3 text-[12.5px]'
+              : 'h-[32px] w-[175px] gap-[10px] rounded-full pr-[10px] pl-3 text-[12.5px]'
         }`}
         aria-label={ariaLabel}
         aria-haspopup="listbox"

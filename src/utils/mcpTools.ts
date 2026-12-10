@@ -119,6 +119,7 @@ export function mergeAgentTools(
       endpoint: saved?.endpoint || catalogEndpoint || undefined,
       scope: saved?.scope || mcpTool.scope,
       rateLimit: saved?.rateLimit || mcpTool.rateLimit,
+      selectedSubtools: saved?.selectedSubtools,
     };
   });
 

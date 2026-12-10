@@ -45,11 +45,11 @@ export function ActiveMembersView({ organizations }: ActiveMembersViewProps) {
 
     return (
       <section>
-        <div className="mb-4 flex min-h-8 flex-wrap items-center justify-between gap-x-5 gap-y-3">
+        <div className="mb-4 flex min-h-[32px] flex-wrap items-center justify-between gap-x-5 gap-y-3">
           <div className="flex min-h-9 items-center gap-[6px]">
             <button
               type="button"
-              className="-ml-1 inline-flex shrink-0 cursor-pointer items-center justify-center border-0 bg-transparent p-0 text-text-secondary transition-colors duration-150 hover:text-text-primary"
+              className="-ml-[10px] inline-flex h-[32px] w-[32px] shrink-0 cursor-pointer items-center justify-center rounded-[8px] border-0 bg-transparent p-0 text-text-secondary transition-colors duration-150 hover:text-text-primary"
               onClick={() => setSelectedMemberId(null)}
               aria-label="Back to Active Members"
               title="Back to Active Members"
@@ -136,7 +136,7 @@ export function ActiveMembersView({ organizations }: ActiveMembersViewProps) {
                   type="button"
                   role="tab"
                   aria-selected={activeTab === 'knowledge-packs'}
-                  className={`inline-flex h-8 cursor-pointer items-center gap-[5px] whitespace-nowrap rounded-full border-0 px-[14px] text-[12.5px] font-medium hover:text-text-primary ${
+                  className={`inline-flex h-[32px] cursor-pointer items-center gap-[5px] whitespace-nowrap rounded-full border-0 px-[14px] text-[12.5px] font-medium hover:text-text-primary ${
                     activeTab === 'knowledge-packs'
                       ? 'bg-surface text-text-primary'
                       : 'bg-transparent text-text-muted'
@@ -149,7 +149,7 @@ export function ActiveMembersView({ organizations }: ActiveMembersViewProps) {
                   type="button"
                   role="tab"
                   aria-selected={activeTab === 'library'}
-                  className={`inline-flex h-8 cursor-pointer items-center gap-[5px] whitespace-nowrap rounded-full border-0 px-[14px] text-[12.5px] font-medium hover:text-text-primary ${
+                  className={`inline-flex h-[32px] cursor-pointer items-center gap-[5px] whitespace-nowrap rounded-full border-0 px-[14px] text-[12.5px] font-medium hover:text-text-primary ${
                     activeTab === 'library'
                       ? 'bg-surface text-text-primary'
                       : 'bg-transparent text-text-muted'
@@ -162,7 +162,7 @@ export function ActiveMembersView({ organizations }: ActiveMembersViewProps) {
                   type="button"
                   role="tab"
                   aria-selected={activeTab === 'saved-items'}
-                  className={`inline-flex h-8 cursor-pointer items-center gap-[5px] whitespace-nowrap rounded-full border-0 px-[14px] text-[12.5px] font-medium hover:text-text-primary ${
+                  className={`inline-flex h-[32px] cursor-pointer items-center gap-[5px] whitespace-nowrap rounded-full border-0 px-[14px] text-[12.5px] font-medium hover:text-text-primary ${
                     activeTab === 'saved-items'
                       ? 'bg-surface text-text-primary'
                       : 'bg-transparent text-text-muted'
@@ -302,7 +302,7 @@ export function ActiveMembersView({ organizations }: ActiveMembersViewProps) {
 
   return (
     <section>
-      <div className="mb-4 flex min-h-8 flex-wrap items-center justify-between gap-x-5 gap-y-3">
+      <div className="mb-4 flex min-h-[32px] flex-wrap items-center justify-between gap-x-5 gap-y-3">
         <div>
           <h1 className="m-0 text-[20px] font-semibold leading-[1.25] tracking-[-0.025em] text-text-primary">
             Active Members

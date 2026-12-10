@@ -201,7 +201,7 @@ export function LoginView({
                 <input
                   id={emailId}
                   type="email"
-                  className="w-full rounded-[8px] border border-border-default bg-surface py-[9px] pr-3 pl-9 text-[13.5px] text-text-primary outline-none transition-[border-color] duration-150 placeholder:text-[oklch(68%_0.025_258)] focus:border-brand disabled:cursor-default disabled:bg-[var(--bg-sidebar)] disabled:text-text-primary disabled:opacity-100"
+                  className="w-full rounded-[8px] border border-border-default bg-surface h-[32px] py-0 pr-3 pl-9 text-[13.5px] text-text-primary outline-none transition-[border-color] duration-150 placeholder:text-[oklch(68%_0.025_258)] focus:border-brand disabled:cursor-default disabled:bg-[var(--bg-sidebar)] disabled:text-text-primary disabled:opacity-100"
                   placeholder={copy.emailPlaceholder}
                   autoComplete="email"
                   value={email}
@@ -229,7 +229,7 @@ export function LoginView({
                 <input
                   id={passwordId}
                   type={showPassword ? 'text' : 'password'}
-                  className="w-full rounded-[8px] border border-border-default bg-surface py-[9px] pr-[38px] pl-9 text-[13.5px] text-text-primary outline-none transition-[border-color] duration-150 placeholder:text-[oklch(68%_0.025_258)] focus:border-brand disabled:cursor-default disabled:bg-[var(--bg-sidebar)] disabled:text-text-primary disabled:opacity-100"
+                  className="w-full rounded-[8px] border border-border-default bg-surface h-[32px] py-0 pr-[38px] pl-9 text-[13.5px] text-text-primary outline-none transition-[border-color] duration-150 placeholder:text-[oklch(68%_0.025_258)] focus:border-brand disabled:cursor-default disabled:bg-[var(--bg-sidebar)] disabled:text-text-primary disabled:opacity-100"
                   placeholder="Enter your password"
                   autoComplete="current-password"
                   value={password}
@@ -281,7 +281,7 @@ export function LoginView({
 
             <button
               type="submit"
-              className="mt-1 inline-flex h-10 w-full cursor-pointer items-center justify-center gap-[6px] whitespace-nowrap rounded-[var(--radius-md)] border border-navy bg-navy px-[14px] py-2 text-[13px] font-medium leading-none text-[var(--navy-foreground)]"
+              className="mt-1 inline-flex h-[32px] w-full cursor-pointer items-center justify-center gap-[6px] whitespace-nowrap rounded-[var(--radius-md)] border border-navy bg-navy px-[14px] py-0 text-[13px] font-medium leading-none text-[var(--navy-foreground)]"
             >
               Sign In
             </button>

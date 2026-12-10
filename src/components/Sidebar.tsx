@@ -281,7 +281,7 @@ export function Sidebar({
     const sidebarHeaderClass =
       'flex h-[60px] shrink-0 items-center justify-between border-b border-white/[0.08] bg-navy px-[18px] max-md:px-4';
     const sidebarNavClass =
-      'flex flex-col gap-1 px-[10px] pt-[14px] max-md:flex-row max-md:gap-[6px] max-md:overflow-x-auto max-md:px-4 max-md:py-[10px]';
+      'flex flex-col gap-[6px] px-[10px] pt-[14px] max-md:flex-row max-md:gap-[6px] max-md:overflow-x-auto max-md:px-4 max-md:py-[10px]';
 
     return (
       <aside className={sidebarAsideClass} aria-label="Coach navigation">
@@ -298,7 +298,7 @@ export function Sidebar({
             <div className="flex flex-col gap-2 max-md:shrink-0 max-md:flex-row max-md:items-center max-md:gap-2">
               <div className="flex items-center gap-[7px]">
                 {projectSearchOpen ? (
-                  <div className="flex h-[34px] w-full animate-[sidebarSearchExpand_0.16s_ease-out] items-center gap-[7px] rounded-[10px] border border-[#91c0fa] bg-white pr-[6px] pl-[10px] max-md:w-[185px]">
+                  <div className="flex h-[32px] w-full animate-[sidebarSearchExpand_0.16s_ease-out] items-center gap-[7px] rounded-[10px] border border-[#91c0fa] bg-white pr-[6px] pl-[10px] max-md:w-[185px]">
                     <Search
                       size={14}
                       strokeWidth={1.75}
@@ -338,7 +338,7 @@ export function Sidebar({
                   <>
                     <button
                       type="button"
-                      className="inline-flex h-[34px] min-w-0 flex-1 cursor-pointer items-center gap-[7px] rounded-[10px] border border-[#91c0fa] bg-white px-[10px] text-[12px] font-medium text-[#1a73e8] transition-[background-color,border-color] duration-150 hover:border-[#6ea8f7] hover:bg-[#f4f8ff]"
+                      className="inline-flex h-[32px] min-w-0 flex-1 cursor-pointer items-center gap-[7px] rounded-[10px] border border-[#91c0fa] bg-white px-[10px] text-[12px] font-medium text-[#1a73e8] transition-[background-color,border-color] duration-150 hover:border-[#6ea8f7] hover:bg-[#f4f8ff]"
                       onClick={() => onAskAboutProject?.()}
                     >
                       <span
@@ -352,7 +352,7 @@ export function Sidebar({
 
                     <button
                       type="button"
-                      className="inline-flex h-[34px] w-[34px] shrink-0 cursor-pointer items-center justify-center rounded-[10px] border border-[#dce5f2] bg-white p-0 text-[#475569] transition-[background-color,border-color,color] duration-150 hover:border-[#91c0fa] hover:bg-[#f4f8ff] hover:text-[#1a73e8]"
+                      className="inline-flex h-[32px] w-[32px] shrink-0 cursor-pointer items-center justify-center rounded-[10px] border border-[#dce5f2] bg-white p-0 text-[#475569] transition-[background-color,border-color,color] duration-150 hover:border-[#91c0fa] hover:bg-[#f4f8ff] hover:text-[#1a73e8]"
                       onClick={() => setProjectSearchOpen(true)}
                       aria-label="Search chats"
                       aria-expanded={projectSearchOpen}
@@ -367,7 +367,7 @@ export function Sidebar({
           ) : (
             <button
               type="button"
-              className="group/nav flex w-full cursor-pointer items-center gap-[11px] rounded-[10px] border-0 bg-[#e8f1ff] px-3 py-[9px] text-left text-[13.5px] font-medium text-[#0b66e4] no-underline transition-[background-color,color] duration-150 max-md:w-auto max-md:whitespace-nowrap"
+              className="group/nav flex w-full cursor-pointer items-center gap-[11px] rounded-[10px] border-0 bg-[#e8f1ff] px-3 h-[32px] py-0 text-left text-[13.5px] font-medium text-[#0b66e4] no-underline transition-[background-color,color] duration-150 max-md:w-auto max-md:whitespace-nowrap"
               onClick={() => onSelectCoachProject?.(null)}
               aria-current="page"
             >
@@ -434,14 +434,14 @@ export function Sidebar({
         />
       </div>
 
-      <nav className="flex flex-col gap-1 px-[10px] pt-[14px] max-md:flex-row max-md:gap-[6px] max-md:overflow-x-auto max-md:px-4 max-md:py-[10px]">
+      <nav className="flex flex-col gap-[6px] px-[10px] pt-[14px] max-md:flex-row max-md:gap-[6px] max-md:overflow-x-auto max-md:px-4 max-md:py-[10px]">
         {ADMIN_MENU_ITEMS.map(({ key, label, renderIcon }) => {
           const isActive = activeMenu === key;
           return (
             <button
               key={key}
               type="button"
-              className={`group/nav flex w-full cursor-pointer items-center gap-[11px] rounded-[10px] border-0 px-3 py-[9px] text-left text-[13.5px] font-medium no-underline transition-[background-color,color] duration-150 max-md:w-auto max-md:whitespace-nowrap ${
+              className={`group/nav flex w-full cursor-pointer items-center gap-[11px] rounded-[10px] border-0 px-3 h-[32px] py-0 text-left text-[13.5px] font-medium no-underline transition-[background-color,color] duration-150 max-md:w-auto max-md:whitespace-nowrap ${
                 isActive
                   ? 'bg-[#e8f1ff] text-[#0b66e4]'
                   : 'bg-transparent text-[#1e293b] hover:bg-[#f4f7fc] hover:text-[#0f172a]'
@@ -461,7 +461,7 @@ export function Sidebar({
           href="/coach-login"
           target="_blank"
           rel="noopener noreferrer"
-          className="group/nav flex w-full cursor-pointer items-center gap-[11px] rounded-[10px] border-0 bg-transparent px-3 py-[9px] text-left text-[13.5px] font-medium text-[#1e293b] no-underline transition-[background-color,color] duration-150 hover:bg-[#f4f7fc] hover:text-[#0f172a] max-md:w-auto max-md:whitespace-nowrap"
+          className="group/nav flex w-full cursor-pointer items-center gap-[11px] rounded-[10px] border-0 bg-transparent px-3 h-[32px] py-0 text-left text-[13.5px] font-medium text-[#1e293b] no-underline transition-[background-color,color] duration-150 hover:bg-[#f4f7fc] hover:text-[#0f172a] max-md:w-auto max-md:whitespace-nowrap"
         >
           <FilledLoginIcon />
           <span className="flex-1 truncate">Coach Login</span>

@@ -176,12 +176,14 @@ export function PlansView({
   };
 
   const formInputCls =
+    'w-full rounded-[8px] border border-border-default bg-surface px-3 h-[32px] py-0 text-[13.5px] text-text-primary outline-none transition-[border-color] duration-150 placeholder:text-[oklch(68%_0.025_258)] focus:border-brand disabled:cursor-default disabled:bg-[var(--bg-sidebar)] disabled:text-text-primary disabled:opacity-100';
+  const formTextareaCls =
     'w-full rounded-[8px] border border-border-default bg-surface px-3 py-[9px] text-[13.5px] text-text-primary outline-none transition-[border-color] duration-150 placeholder:text-[oklch(68%_0.025_258)] focus:border-brand disabled:cursor-default disabled:bg-[var(--bg-sidebar)] disabled:text-text-primary disabled:opacity-100';
   const formLabelCls = 'text-[13px] font-medium text-text-primary';
 
   return (
     <section>
-      <div className="mb-4 flex min-h-8 flex-wrap items-center justify-between gap-x-5 gap-y-3">
+      <div className="mb-4 flex min-h-[32px] flex-wrap items-center justify-between gap-x-5 gap-y-3">
         <div>
           <h1 className="m-0 text-[20px] font-semibold leading-[1.25] tracking-[-0.025em] text-text-primary">
             Plans
@@ -189,7 +191,7 @@ export function PlansView({
         </div>
         <div className="ml-auto flex flex-wrap items-center justify-end gap-2 max-md:ml-0 max-md:w-full max-md:justify-start">
           <div
-            className="inline-flex h-8 items-center gap-[2px] rounded-full border border-border-subtle bg-subtle p-[2px]"
+            className="inline-flex h-[32px] items-center gap-[2px] rounded-full border border-border-subtle bg-subtle p-[2px]"
             role="tablist"
             aria-label="Billing interval"
           >
@@ -223,7 +225,7 @@ export function PlansView({
 
           <button
             type="button"
-            className="inline-flex h-8 min-h-8 cursor-pointer items-center justify-center gap-[6px] whitespace-nowrap rounded-[var(--radius-md)] border border-navy bg-navy px-3 py-0 text-[13px] font-medium leading-none text-[var(--navy-foreground)]"
+            className="inline-flex h-[32px] min-h-[32px] cursor-pointer items-center justify-center gap-[6px] whitespace-nowrap rounded-[var(--radius-md)] border border-navy bg-navy px-3 py-0 text-[13px] font-medium leading-none text-[var(--navy-foreground)]"
             onClick={openCreateDrawer}
           >
             <Plus size={15} strokeWidth={2} />
@@ -355,7 +357,7 @@ export function PlansView({
           <>
             <button
               type="button"
-              className="inline-flex min-h-[36px] cursor-pointer items-center justify-center gap-[6px] whitespace-nowrap rounded-[var(--radius-md)] border border-border-default bg-surface px-[14px] py-2 text-[13px] font-medium leading-none text-text-primary"
+              className="inline-flex h-[32px] cursor-pointer items-center justify-center gap-[6px] whitespace-nowrap rounded-[var(--radius-md)] border border-border-default bg-surface px-[14px] py-0 text-[13px] font-medium leading-none text-text-primary"
               onClick={closeDrawer}
             >
               Cancel
@@ -363,7 +365,7 @@ export function PlansView({
             <button
               type="submit"
               form="plan-form"
-              className="inline-flex min-h-[36px] cursor-pointer items-center justify-center gap-[6px] whitespace-nowrap rounded-[var(--radius-md)] border border-navy bg-navy px-[14px] py-2 text-[13px] font-medium leading-none text-[var(--navy-foreground)]"
+              className="inline-flex h-[32px] cursor-pointer items-center justify-center gap-[6px] whitespace-nowrap rounded-[var(--radius-md)] border border-navy bg-navy px-[14px] py-0 text-[13px] font-medium leading-none text-[var(--navy-foreground)]"
             >
               {editingPlanId ? 'Save Plan' : 'Create Plan'}
             </button>
@@ -469,7 +471,7 @@ export function PlansView({
             </label>
             <textarea
               id="plan-description"
-              className={`${formInputCls} min-h-[84px] resize-y leading-normal`}
+              className={`${formTextareaCls} min-h-[84px] resize-y leading-normal`}
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               placeholder="Describe who this plan is built for."

@@ -6,6 +6,8 @@ interface SearchInputProps {
   onChange: (value: string) => void;
   placeholder?: string;
   variant?: 'default' | 'header';
+  /** Overrides the header variant's default height class. */
+  heightClassName?: string;
 }
 
 export function SearchInput({
@@ -14,6 +16,7 @@ export function SearchInput({
   onChange,
   placeholder = 'Search...',
   variant = 'default',
+  heightClassName = 'h-[32px]',
 }: SearchInputProps) {
   const isHeader = variant === 'header';
 
@@ -31,8 +34,8 @@ export function SearchInput({
         type="text"
         className={`w-full border border-border-default bg-surface text-text-primary outline-none transition-[border-color] duration-150 placeholder:text-[oklch(68%_0.025_258)] focus:border-brand disabled:cursor-default disabled:bg-[var(--bg-sidebar)] disabled:text-text-primary disabled:opacity-100 ${
           isHeader
-            ? 'h-8 rounded-full px-8 py-0 text-[12.5px] shadow-[var(--shadow-xs)]'
-            : 'rounded-[8px] px-8 py-[9px] text-[13.5px]'
+            ? `${heightClassName} rounded-full px-8 py-0 text-[12.5px] shadow-[var(--shadow-xs)]`
+            :'rounded-[8px] px-8 h-[32px] py-0 text-[13.5px]'
         }`}
         value={value}
         onChange={(e) => onChange(e.target.value)}

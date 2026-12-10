@@ -283,7 +283,7 @@ export function AgentAnalyticsView({
   const kpiCardCls =
     'flex flex-col gap-[6px] rounded-[var(--radius-lg)] border-0 bg-surface px-[18px] py-4 shadow-[var(--shadow-card)]';
   const segTabsCls =
-    'inline-flex h-8 items-center gap-[2px] rounded-full border border-border-subtle bg-subtle p-[2px]';
+    'inline-flex h-[32px] items-center gap-[2px] rounded-full border border-border-subtle bg-subtle p-[2px]';
   const segTabCls = (active: boolean) =>
     `inline-flex h-full cursor-pointer items-center gap-[5px] whitespace-nowrap rounded-full border-0 px-3 text-[12.5px] font-medium hover:text-text-primary ${
       active ? 'bg-surface text-text-primary' : 'bg-transparent text-text-muted'
@@ -292,16 +292,16 @@ export function AgentAnalyticsView({
   return (
     <section className="flex flex-col gap-4">
       {/* Page Header */}
-      <div className="mb-4 flex min-h-8 flex-wrap items-center justify-between gap-x-5 gap-y-3">
-        <div className="flex min-w-0 items-center gap-3">
+      <div className="mb-4 flex min-h-[32px] flex-wrap items-center justify-between gap-x-5 gap-y-3">
+        <div className="flex min-w-0 items-center gap-[10px]">
           <button
             type="button"
-            className="-ml-1 inline-flex shrink-0 cursor-pointer items-center justify-center border-0 bg-transparent p-0 text-text-secondary transition-colors duration-150 hover:text-text-primary"
+            className="-ml-[8px] inline-flex h-[32px] w-[32px] shrink-0 cursor-pointer items-center justify-center rounded-[8px] border-0 bg-transparent p-0 text-text-secondary transition-colors duration-150 hover:text-text-primary"
             onClick={onBack}
             aria-label="Back to Agents"
             title="Back to Agents"
           >
-            <ChevronLeft size={23} strokeWidth={1.75} />
+            <ChevronLeft size={21} strokeWidth={1.75} />
           </button>
 
           <AgentAvatar
@@ -309,12 +309,12 @@ export function AgentAnalyticsView({
             index={agentIndex}
             variant={agent.avatarVariant}
             avatarUrl={agent.avatarUrl}
-            size={40}
+            size={32}
           />
 
           <div className="flex min-w-0 flex-col gap-[3px]">
             <div className="flex flex-wrap items-center gap-[10px]">
-              <h1 className="m-0 text-[20px] font-semibold leading-[1.25] tracking-[-0.025em] text-text-primary">
+              <h1 className="m-0 text-[18px] font-semibold leading-[1.25] tracking-[-0.02em] text-text-primary">
                 {agent.name}
               </h1>
               <span className="inline-flex items-center gap-[6px] rounded-[6px] border border-border-default bg-surface px-[9px] py-[2px] text-[11.5px] font-medium leading-[1.45] text-text-primary">
@@ -328,14 +328,10 @@ export function AgentAnalyticsView({
                 {agentStatus === 'published' ? 'Published' : 'Draft'}
               </span>
             </div>
-            <span className="text-[12px] capitalize text-text-muted">
-              {agent.category ?? 'General Copilot'} · {modelName} ·{' '}
-              {agent.visibility ?? 'team'} visibility
-            </span>
           </div>
         </div>
 
-        <div className="ml-auto flex flex-wrap items-center justify-end gap-2 max-md:ml-0 max-md:w-full max-md:justify-start">
+        <div className="ml-auto flex flex-wrap items-center justify-end gap-[8px] max-md:ml-0 max-md:w-full max-md:justify-start">
           <FilterSelect
             ariaLabel="Analytics time range"
             value={range}
@@ -348,7 +344,7 @@ export function AgentAnalyticsView({
 
           <button
             type="button"
-            className="inline-flex h-8 min-h-8 cursor-pointer items-center justify-center gap-[6px] whitespace-nowrap rounded-[var(--radius-md)] border border-border-default bg-surface px-3 py-0 text-[13px] font-medium leading-none text-text-primary"
+            className="inline-flex h-[32px] min-h-[32px] cursor-pointer items-center justify-center gap-[6px] whitespace-nowrap rounded-[8px] border border-border-default bg-surface px-[12px] py-0 text-[12px] font-medium leading-none text-text-primary"
             onClick={onConfigure}
           >
             <Settings2 size={14} strokeWidth={1.85} />

@@ -40,7 +40,7 @@ export function OrganizationsView({
   const emptyStateCls =
     'px-6 py-12 text-center text-[13.5px] text-text-muted';
   const segTabCls = (active: boolean) =>
-    `inline-flex h-8 cursor-pointer items-center gap-[5px] whitespace-nowrap rounded-full border-0 px-[14px] text-[12.5px] font-medium hover:text-text-primary ${
+    `inline-flex h-[32px] cursor-pointer items-center gap-[5px] whitespace-nowrap rounded-full border-0 px-[14px] text-[12.5px] font-medium hover:text-text-primary ${
       active ? 'bg-surface text-text-primary' : 'bg-transparent text-text-muted'
     }`;
 
@@ -48,7 +48,7 @@ export function OrganizationsView({
   if (selectedOrg && selectedUser) {
     return (
       <section>
-        <div className="mb-4 flex min-h-8 flex-wrap items-center justify-between gap-x-5 gap-y-3">
+        <div className="mb-4 flex min-h-[32px] flex-wrap items-center justify-between gap-x-5 gap-y-3">
           <div className="flex min-h-9 items-center gap-[6px]">
             <button
               type="button"
@@ -303,7 +303,7 @@ export function OrganizationsView({
 
     return (
       <section>
-        <div className="mb-4 flex min-h-8 flex-wrap items-center justify-between gap-x-5 gap-y-3">
+        <div className="mb-4 flex min-h-[32px] flex-wrap items-center justify-between gap-x-5 gap-y-3">
           <div className="flex min-h-9 items-center gap-[6px]">
             <button
               type="button"
@@ -647,7 +647,7 @@ export function OrganizationsView({
 
   return (
     <section>
-      <div className="mb-4 flex min-h-8 flex-wrap items-center justify-between gap-x-5 gap-y-3">
+      <div className="mb-4 flex min-h-[32px] flex-wrap items-center justify-between gap-x-5 gap-y-3">
         <div>
           <h1 className="m-0 text-[20px] font-semibold leading-[1.25] tracking-[-0.025em] text-text-primary">
             Organizations

@@ -133,6 +133,7 @@ export const INITIAL_AGENTS: Agent[] = [
     category: 'Market Strategy',
     visibility: 'team',
     status: 'published',
+    updatedAt: '2026-12-09T16:20:00',
     avatarVariant: 0,
     description:
       'Researches regional demand, competitor presence, and regulatory requirements for new territory launches.',
@@ -207,6 +208,7 @@ export const INITIAL_AGENTS: Agent[] = [
     category: 'Distribution & Operations',
     visibility: 'team',
     status: 'published',
+    updatedAt: '2026-12-08T11:05:00',
     avatarVariant: 1,
     description:
       'Maps dealer territories, logistics hubs, and phased rollout schedules across target cities.',
@@ -266,6 +268,7 @@ export const INITIAL_AGENTS: Agent[] = [
     category: 'Financial Modeling',
     visibility: 'private',
     status: 'published',
+    updatedAt: '2026-12-04T09:40:00',
     avatarVariant: 2,
     description:
       'Builds unit economics scenarios, cash runway forecasts, and pricing sensitivity tables.',
@@ -313,6 +316,7 @@ export const INITIAL_AGENTS: Agent[] = [
     category: 'Customer Research',
     visibility: 'team',
     status: 'published',
+    updatedAt: '2026-11-28T14:15:00',
     avatarVariant: 3,
     description:
       'Synthesizes interview transcripts into recurring buyer objections and positioning recommendations.',
@@ -353,6 +357,7 @@ export const INITIAL_AGENTS: Agent[] = [
     category: 'Executive Communications',
     visibility: 'public',
     status: 'published',
+    updatedAt: '2026-11-21T10:30:00',
     avatarVariant: 4,
     description:
       'Compiles weekly board updates, expansion memos, and partner readiness checklists.',

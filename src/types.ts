@@ -124,10 +124,13 @@ export interface AgentPermissionsConfig {
 }
 
 export interface AgentInstructionsConfig {
-  role: string;
-  goal: string;
-  responsibilities: string[];
-  rules: string[];
+  /** Markdown system prompt describing role, goal, responsibilities and rules. */
+  systemPrompt?: string;
+  /** Legacy structured fields; folded into systemPrompt when an agent is opened. */
+  role?: string;
+  goal?: string;
+  responsibilities?: string[];
+  rules?: string[];
 }
 
 export interface Agent {
@@ -137,6 +140,8 @@ export interface Agent {
   category?: string;
   visibility?: AgentVisibility;
   status?: AgentStatus;
+  /** ISO time the agent was last saved from the builder. */
+  updatedAt?: string;
   avatarUrl?: string;
   avatarVariant?: number;
   instructions?: AgentInstructionsConfig;

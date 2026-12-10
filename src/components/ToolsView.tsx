@@ -6,6 +6,7 @@ import {
   EyeOff,
   Loader2,
   Plus,
+  X,
 } from 'lucide-react';
 import type { McpAuthType, McpToolConfig, McpTransport } from '../types';
 import { FilterSelect } from './FilterSelect';
@@ -103,14 +104,33 @@ export function ToolsView({ tools, onCreateTool, onUpdateTool }: ToolsViewProps)
   const [formError, setFormError] = useState('');
   const [testState, setTestState] = useState<'idle' | 'testing' | 'passed'>('idle');
   const timerRef = useRef<number | null>(null);
+  const toastTimerRef = useRef<number | null>(null);
+  const [handshakeToastVisible, setHandshakeToastVisible] = useState(false);
 
   useEffect(() => {
     return () => {
       if (timerRef.current !== null) {
         window.clearTimeout(timerRef.current);
       }
+      if (toastTimerRef.current !== null) {
+        window.clearTimeout(toastTimerRef.current);
+      }
     };
   }, []);
+
+  const showHandshakeToast = () => {
+    if (toastTimerRef.current !== null) window.clearTimeout(toastTimerRef.current);
+    setHandshakeToastVisible(true);
+    toastTimerRef.current = window.setTimeout(
+      () => setHandshakeToastVisible(false),
+      4000,
+    );
+  };
+
+  const dismissHandshakeToast = () => {
+    if (toastTimerRef.current !== null) window.clearTimeout(toastTimerRef.current);
+    setHandshakeToastVisible(false);
+  };
 
   const categoryOptions = useMemo(() => {
     const distinct = Array.from(
@@ -202,6 +222,7 @@ export function ToolsView({ tools, onCreateTool, onUpdateTool }: ToolsViewProps)
     timerRef.current = window.setTimeout(() => {
       setTestState('passed');
       setDraftConnected(true);
+      showHandshakeToast();
     }, 500);
   };
 
@@ -271,42 +292,61 @@ export function ToolsView({ tools, onCreateTool, onUpdateTool }: ToolsViewProps)
   });
 
   const inputCls =
-    'h-[40px] w-full rounded-[var(--radius-sm)] border border-border-default bg-surface px-3 text-[13.5px] text-text-primary outline-none transition-[border-color] duration-150 placeholder:text-[oklch(68%_0.025_258)] focus:border-brand';
+    'h-[32px] w-full rounded-[var(--radius-sm)] border border-border-default bg-surface px-3 text-[13.5px] text-text-primary outline-none transition-[border-color] duration-150 placeholder:text-[oklch(68%_0.025_258)] focus:border-brand';
   const textareaCls =
     'w-full rounded-[var(--radius-sm)] border border-border-default bg-surface px-3 py-[9px] text-[13.5px] text-text-primary outline-none transition-[border-color] duration-150 placeholder:text-[oklch(68%_0.025_258)] focus:border-brand';
   const selectFieldCls =
-    'w-full [&>button]:h-[40px] [&>button]:w-full [&>button]:rounded-[var(--radius-sm)] [&>button]:text-[13.5px]';
+    'w-full [&>button]:h-[32px] [&>button]:w-full [&>button]:rounded-[var(--radius-sm)] [&>button]:text-[13.5px]';
   const labelCls = 'text-[13px] font-medium text-text-primary';
 
   const activeTransportHint =
     TRANSPORT_OPTIONS.find((t) => t.value === draftTransport)?.hint ?? '';
+
+  const handshakeToast = handshakeToastVisible && (
+    <div
+      role="status"
+      aria-live="polite"
+      className="fixed right-6 bottom-6 z-[80] flex max-w-[calc(100vw-48px)] items-center gap-2 rounded-[var(--radius-md)] border border-[#bbf7d0] bg-[#f0fdf4] py-2.5 pr-2 pl-3.5 text-[13px] font-medium text-[#15803d] shadow-[var(--shadow-popover)] animate-[confirmPop_0.16s_ease-out] max-md:right-4 max-md:bottom-4"
+    >
+      <CheckCircle2 size={15} strokeWidth={2} className="shrink-0" />
+      <span>MCP handshake verified (138ms) · Ready to use in Agent Studio</span>
+      <button
+        type="button"
+        className="ml-1 inline-flex h-[24px] w-[24px] shrink-0 cursor-pointer items-center justify-center rounded-[6px] border-0 bg-transparent p-0 text-[#15803d] hover:bg-[#dcfce7]"
+        onClick={dismissHandshakeToast}
+        aria-label="Dismiss"
+      >
+        <X size={13} strokeWidth={2} />
+      </button>
+    </div>
+  );
 
   if (drawerOpen) {
     return (
       <section className="flex flex-col gap-6 pb-8">
         {/* Full-Page Header */}
         <div className="flex flex-wrap items-center justify-between gap-4">
-          <div className="flex min-w-0 items-center gap-3">
+          <div className="flex min-w-0 items-center gap-[10px]">
             <button
               type="button"
               onClick={closeDrawer}
               aria-label="Back to Tools"
               title="Back to Tools"
-              className="-ml-1 inline-flex shrink-0 cursor-pointer items-center justify-center border-0 bg-transparent p-0 text-text-secondary transition-colors duration-150 hover:text-text-primary"
+              className="-ml-[8px] inline-flex h-[32px] w-[32px] shrink-0 cursor-pointer items-center justify-center rounded-[8px] border-0 bg-transparent p-0 text-text-secondary transition-colors duration-150 hover:text-text-primary"
             >
-              <ChevronLeft size={22} strokeWidth={1.75} />
+              <ChevronLeft size={21} strokeWidth={1.75} />
             </button>
-            <h1 className="m-0 text-[20px] font-semibold leading-[1.25] tracking-[-0.025em] text-text-primary">
+            <h1 className="m-0 text-[18px] font-semibold leading-[1.25] tracking-[-0.02em] text-text-primary">
               {editingToolId
                 ? `Configure ${draftName || 'MCP Tool'}`
                 : 'Add MCP Tool'}
             </h1>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2.5">
+          <div className="flex flex-wrap items-center gap-[8px]">
             <button
               type="button"
-              className="inline-flex min-h-[38px] cursor-pointer items-center justify-center gap-[6px] whitespace-nowrap rounded-[var(--radius-md)] border border-border-default bg-surface px-4 py-2 text-[13px] font-medium leading-none text-text-primary hover:bg-[#f8fafc] disabled:cursor-wait disabled:opacity-80"
+              className="inline-flex h-[32px] cursor-pointer items-center justify-center gap-[6px] whitespace-nowrap rounded-[8px] border border-border-default bg-surface px-[12px] py-0 text-[12px] font-medium leading-none text-text-primary hover:bg-[#f8fafc] disabled:cursor-wait disabled:opacity-80"
               disabled={testState === 'testing'}
               onClick={handleTestConnection}
             >
@@ -335,7 +375,7 @@ export function ToolsView({ tools, onCreateTool, onUpdateTool }: ToolsViewProps)
 
             <button
               type="button"
-              className="inline-flex min-h-[38px] cursor-pointer items-center justify-center whitespace-nowrap rounded-[var(--radius-md)] border border-border-default bg-surface px-4 py-2 text-[13px] font-medium leading-none text-text-primary hover:bg-[#f8fafc]"
+              className="inline-flex h-[32px] cursor-pointer items-center justify-center whitespace-nowrap rounded-[8px] border border-border-default bg-surface px-[12px] py-0 text-[12px] font-medium leading-none text-text-primary hover:bg-[#f8fafc]"
               onClick={closeDrawer}
             >
               Cancel
@@ -344,7 +384,7 @@ export function ToolsView({ tools, onCreateTool, onUpdateTool }: ToolsViewProps)
             <button
               type="submit"
               form="mcp-tool-config-form"
-              className="inline-flex min-h-[38px] cursor-pointer items-center justify-center whitespace-nowrap rounded-[var(--radius-md)] border border-navy bg-navy px-5 py-2 text-[13px] font-medium leading-none text-[var(--navy-foreground)]"
+              className="inline-flex h-[32px] cursor-pointer items-center justify-center whitespace-nowrap rounded-[8px] border border-navy bg-navy px-[12px] py-0 text-[12px] font-medium leading-none text-[var(--navy-foreground)]"
             >
               {editingToolId ? 'Save MCP Tool' : 'Add MCP Tool'}
             </button>
@@ -443,7 +483,8 @@ export function ToolsView({ tools, onCreateTool, onUpdateTool }: ToolsViewProps)
                     <button
                       key={opt.value}
                       type="button"
-                      className={`min-h-[40px] cursor-pointer rounded-[var(--radius-sm)] border px-3.5 py-2 text-[13px] font-medium transition-colors duration-140 ${
+                      title={opt.label}
+                      className={`h-[32px] min-w-0 cursor-pointer overflow-hidden text-ellipsis whitespace-nowrap rounded-[var(--radius-sm)] border px-2 py-0 text-[13px] font-medium transition-colors duration-140 ${
                         active
                           ? 'border-[#0b66e4] bg-[#f4f8ff] font-semibold text-navy'
                           : 'border-border-default bg-surface text-text-secondary hover:bg-[#f8fafc]'
@@ -663,28 +704,20 @@ export function ToolsView({ tools, onCreateTool, onUpdateTool }: ToolsViewProps)
               </span>
             </div>
 
-            {testState === 'passed' && (
-              <div className="flex items-center gap-2 rounded-[var(--radius-sm)] border border-[#bbf7d0] bg-[#f0fdf4] px-3.5 py-2.5 text-[13px] font-medium text-[#15803d]">
-                <CheckCircle2 size={15} strokeWidth={2} />
-                <span>
-                  MCP handshake verified (138ms) · Ready to use in Agent Studio
-                </span>
-              </div>
-            )}
-
             {formError && (
               <p className="m-0 text-[13px] text-[#b91c1c]">{formError}</p>
             )}
           </div>
           </div>
         </form>
+        {handshakeToast}
       </section>
     );
   }
 
   return (
     <section>
-      <div className="mb-4 flex min-h-8 flex-wrap items-center justify-between gap-x-5 gap-y-3">
+      <div className="mb-4 flex min-h-[32px] flex-wrap items-center justify-between gap-x-5 gap-y-3">
         <div>
           <h1 className="m-0 text-[20px] font-semibold leading-[1.25] tracking-[-0.025em] text-text-primary">
             Tools
@@ -711,7 +744,7 @@ export function ToolsView({ tools, onCreateTool, onUpdateTool }: ToolsViewProps)
 
           <button
             type="button"
-            className="inline-flex h-[36px] min-h-[36px] cursor-pointer items-center justify-center gap-[6px] whitespace-nowrap rounded-[var(--radius-md)] border border-navy bg-navy px-3.5 py-0 text-[13px] font-medium leading-none text-[var(--navy-foreground)]"
+            className="inline-flex h-[32px] cursor-pointer items-center justify-center gap-[6px] whitespace-nowrap rounded-[var(--radius-md)] border border-navy bg-navy px-3.5 py-0 text-[13px] font-medium leading-none text-[var(--navy-foreground)]"
             onClick={openAddDrawer}
           >
             <Plus size={15} strokeWidth={2} />
@@ -770,7 +803,7 @@ export function ToolsView({ tools, onCreateTool, onUpdateTool }: ToolsViewProps)
 
                         <button
                           type="button"
-                          className="inline-flex min-h-[36px] cursor-pointer items-center justify-center gap-[6px] whitespace-nowrap rounded-[8px] border border-border-default bg-surface px-3.5 py-2 text-[12.5px] font-medium leading-none text-text-primary hover:bg-[#f8fafc]"
+                          className="inline-flex h-[32px] cursor-pointer items-center justify-center gap-[6px] whitespace-nowrap rounded-[8px] border border-border-default bg-surface px-3.5 py-0 text-[12.5px] font-medium leading-none text-text-primary hover:bg-[#f8fafc]"
                           onClick={(event) => {
                             event.stopPropagation();
                             openConfigureDrawer(tool);
@@ -842,6 +875,7 @@ export function ToolsView({ tools, onCreateTool, onUpdateTool }: ToolsViewProps)
           ))}
         </div>
       )}
+      {handshakeToast}
     </section>
   );
 }
