@@ -150,6 +150,26 @@ export const INITIAL_AGENTS: Agent[] = [
         'Highlight key assumptions and confidence levels',
       ],
     },
+    skills: [
+      {
+        id: 'skill-market-sizing',
+        title: 'Market sizing',
+        description:
+          'Estimate addressable demand for a region using top-down and bottom-up methods.',
+      },
+      {
+        id: 'skill-regulatory-check',
+        title: 'Regulatory readiness check',
+        description:
+          'List licensing, tariff, and compliance steps required before launch.',
+      },
+      {
+        id: 'skill-entry-plan',
+        title: 'Phased entry plan',
+        description:
+          'Rank launch cities and sequence the rollout into phases with milestones.',
+      },
+    ],
     knowledgeSources: [
       {
         id: 'ks-1',

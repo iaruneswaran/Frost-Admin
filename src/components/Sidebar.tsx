@@ -106,6 +106,27 @@ function FilledBotIcon({ active = false }: { active?: boolean }) {
   );
 }
 
+function FilledChartIcon({ active = false }: { active?: boolean }) {
+  return (
+    <svg
+      width="17"
+      height="17"
+      viewBox="0 0 20 20"
+      fill="currentColor"
+      aria-hidden="true"
+      className={`shrink-0 transition-colors duration-150 ${
+        active
+          ? 'text-[#0b66e4]'
+          : 'text-[#94a0b2] group-hover/nav:text-[#64748b]'
+      }`}
+    >
+      <rect x="2.75" y="10.5" width="3.5" height="6.75" rx="1.1" />
+      <rect x="8.25" y="6.25" width="3.5" height="11" rx="1.1" />
+      <rect x="13.75" y="2.75" width="3.5" height="14.5" rx="1.1" />
+    </svg>
+  );
+}
+
 function FilledToolsIcon({ active = false }: { active?: boolean }) {
   return (
     <svg
@@ -235,6 +256,11 @@ const ADMIN_MENU_ITEMS: Array<{
     key: 'agents',
     label: 'Agents',
     renderIcon: (active) => <FilledBotIcon active={active} />,
+  },
+  {
+    key: 'agent-metrics',
+    label: 'Agent Metric',
+    renderIcon: (active) => <FilledChartIcon active={active} />,
   },
   {
     key: 'tools',

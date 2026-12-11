@@ -4,6 +4,7 @@ import { TopHeader } from './components/TopHeader';
 import { OrganizationRequestView } from './components/OrganizationRequestView';
 import { GrowthCoachesView } from './components/GrowthCoachesView';
 import { PlansView } from './components/PlansView';
+import { AgentMetricsView } from './components/AgentMetricsView';
 import { AgentsView } from './components/AgentsView';
 import { ToolsView } from './components/ToolsView';
 import { OrganizationsView } from './components/OrganizationsView';
@@ -129,6 +130,7 @@ export function App() {
   const [activeMembersResetSignal, setActiveMembersResetSignal] = useState(0);
   const [coachResetSignal, setCoachResetSignal] = useState(0);
   const [agentsResetSignal, setAgentsResetSignal] = useState(0);
+  const [metricsResetSignal, setMetricsResetSignal] = useState(0);
   const [toolsResetSignal, setToolsResetSignal] = useState(0);
   const [selectedCoachProjectId, setSelectedCoachProjectId] = useState<
     string | null
@@ -300,6 +302,9 @@ export function App() {
     }
     if (menu === 'tools') {
       setToolsResetSignal((prev) => prev + 1);
+    }
+    if (menu === 'agent-metrics') {
+      setMetricsResetSignal((prev) => prev + 1);
     }
   };
 
@@ -532,6 +537,10 @@ export function App() {
                     onCreateAgent={handleCreateAgent}
                     onUpdateAgent={handleUpdateAgent}
                   />
+                )}
+
+                {activeMenu === 'agent-metrics' && (
+                  <AgentMetricsView key={metricsResetSignal} agents={agents} />
                 )}
 
                 {activeMenu === 'tools' && (

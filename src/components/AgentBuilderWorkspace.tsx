@@ -6,23 +6,18 @@ import {
   type ChangeEvent,
   type DragEvent,
   type FormEvent,
-  type KeyboardEvent,
 } from 'react';
 import {
-  ArrowRight,
   Check,
   ChevronLeft,
-  Circle,
   Cloud,
   Database,
   FileText,
   Globe,
   HardDrive,
   Loader2,
-  MessageSquare,
   NotebookText,
   Plus,
-  Send,
   Sparkles,
   Trash2,
   Upload,
@@ -33,25 +28,29 @@ import {
 import type {
   Agent,
   AgentKnowledgeSource,
+  AgentSkill,
+  InstructionSection,
   AgentKnowledgeType,
   AgentStatus,
   AgentToolConfig,
   AgentVisibility,
   McpToolConfig,
 } from '../types';
-import { toSystemPrompt } from '../utils/agentPrompt';
+import {
+  composeSystemPrompt,
+  toInstructionFields,
+} from '../utils/agentPrompt';
+import type { AgentDraft, BuilderStep } from '../utils/agentDraft';
 import { getSubtoolsForMcpTool, mergeAgentTools } from '../utils/mcpTools';
 import { AgentAvatar } from './AgentAvatar';
+import { AgentSkillsSection } from './AgentSkillsSection';
+import { AgentTestPanel } from './AgentTestPanel';
+import { InstructionSectionsEditor } from './InstructionSectionsEditor';
 import { FilterSelect } from './FilterSelect';
 import { McpToolIcon } from './McpToolIcon';
 import { SearchInput } from './SearchInput';
 
-type SectionId =
-  | 'general'
-  | 'instructions'
-  | 'knowledge'
-  | 'tools'
-  | 'testing';
+type SectionId = BuilderStep;
 
 interface NavSectionItem {
   id: SectionId;
@@ -75,10 +74,6 @@ const STUDIO_SECTIONS: NavSectionItem[] = [
     id: 'tools',
     label: 'Tools',
   },
-  {
-    id: 'testing',
-    label: 'Testing',
-  },
 ];
 
 const CATEGORY_OPTIONS = [
@@ -98,11 +93,11 @@ const KNOWLEDGE_CONNECTORS: Array<{
   fieldLabel: string;
 }> = [
   {
-    type: 'files',
-    label: 'Upload Files',
-    description: 'Markdown, PDF, CSV, or playbook docs',
-    placeholder: 'Select files from your computer',
-    fieldLabel: 'Document File',
+    type: 'notion',
+    label: 'Notion',
+    description: 'Index SOPs, wikis, and product specs',
+    placeholder: 'Growth Ops Wiki / Territory Launches',
+    fieldLabel: 'Notion Workspace Page',
   },
   {
     type: 'website',
@@ -141,16 +136,6 @@ const KNOWLEDGE_CONNECTORS: Array<{
   },
 ];
 
-interface TestMessage {
-  id: string;
-  sender: 'user' | 'agent';
-  text: string;
-  reasoning?: string;
-  toolCalls?: string[];
-  latency?: string;
-  cost?: string;
-}
-
 interface AgentBuilderWorkspaceProps {
   initialAgent: Agent | null;
   availableTools?: McpToolConfig[];
@@ -168,36 +153,62 @@ function formatFileSize(bytes?: number): string {
   return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
 }
 
-const SYSTEM_PROMPT_TEMPLATE = `# Role
-Describe who the agent is.
-
-# Goal
-Describe what the agent should deliver.
-
-# Responsibilities
-- First responsibility
-
-# Rules
-- First rule`;
-
-/** First line of body text under a "# Goal" heading, if the prompt has one. */
-function extractGoal(prompt: string): string {
-  const match = prompt.match(/^#+\s*goal\s*\n+([^\n#][^\n]*)/im);
-  return match ? match[1].replace(/^[-*]\s*/, '').trim() : '';
+interface InstructionFieldProps {
+  id: string;
+  label: string;
+  value: string;
+  onChange: (value: string) => void;
+  placeholder: string;
 }
 
-function renderSectionNavIcon(id: SectionId) {
+/** Underlined, auto-growing text field styled like the Agent Name input. */
+function InstructionField({
+  id,
+  label,
+  value,
+  onChange,
+  placeholder,
+}: InstructionFieldProps) {
+  const textareaRef = useRef<HTMLTextAreaElement | null>(null);
+
+  useEffect(() => {
+    const el = textareaRef.current;
+    if (!el) return;
+    el.style.height = 'auto';
+    el.style.height = `${el.scrollHeight}px`;
+  }, [value]);
+
+  return (
+    <div id={`instruction-field-${id}`} className="flex flex-col gap-[6px]">
+      <label
+        htmlFor={`instruction-input-${id}`}
+        className="text-[13px] font-medium text-[var(--text-primary)]"
+      >
+        {label}
+      </label>
+      <textarea
+        ref={textareaRef}
+        id={`instruction-input-${id}`}
+        rows={1}
+        className="w-full min-h-[32px] resize-none overflow-hidden py-[5px] px-[2px] border-0 border-b-[1.5px] border-b-[var(--border-default)] rounded-none bg-transparent text-[var(--text-primary)] text-[15px] leading-[1.55] outline-none transition-[border-color] duration-150 focus:border-b-[#0b66e4] placeholder:text-[oklch(68%_0.025_258)] placeholder:font-normal"
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        placeholder={placeholder}
+      />
+    </div>
+  );
+}
+
+function renderStepIcon(id: SectionId) {
   switch (id) {
     case 'general':
-      return <Sparkles size={15} strokeWidth={1.75} />;
+      return <Sparkles size={14} strokeWidth={1.8} />;
     case 'instructions':
-      return <FileText size={15} strokeWidth={1.75} />;
+      return <FileText size={14} strokeWidth={1.8} />;
     case 'knowledge':
-      return <Database size={15} strokeWidth={1.75} />;
+      return <Database size={14} strokeWidth={1.8} />;
     case 'tools':
-      return <Wrench size={15} strokeWidth={1.75} />;
-    case 'testing':
-      return <MessageSquare size={15} strokeWidth={1.75} />;
+      return <Wrench size={14} strokeWidth={1.8} />;
   }
 }
 
@@ -230,9 +241,6 @@ export function AgentBuilderWorkspace({
     initialAgent?.id,
   );
   const [activeSection, setActiveSection] = useState<SectionId>('general');
-  const [status, setStatus] = useState<AgentStatus>(
-    initialAgent?.status ?? 'draft',
-  );
 
   // General
   const [name, setName] = useState(initialAgent?.name ?? '');
@@ -253,8 +261,19 @@ export function AgentBuilderWorkspace({
   );
 
   // Instructions
-  const [systemPrompt, setSystemPrompt] = useState(() =>
-    toSystemPrompt(initialAgent?.instructions),
+  const [initialFields] = useState(() =>
+    toInstructionFields(initialAgent?.instructions),
+  );
+  const [role, setRole] = useState(initialFields.role);
+  const [agentInstructions, setAgentInstructions] = useState(
+    initialFields.agentInstructions,
+  );
+  const [limitations, setLimitations] = useState(initialFields.limitations);
+  const [extraSections, setExtraSections] = useState<InstructionSection[]>(
+    initialAgent?.instructions?.extraSections ?? [],
+  );
+  const [skills, setSkills] = useState<AgentSkill[]>(
+    initialAgent?.skills ?? [],
   );
   const [isDraggingFiles, setIsDraggingFiles] = useState(false);
 
@@ -288,11 +307,6 @@ export function AgentBuilderWorkspace({
   const [subtoolSearchQuery, setSubtoolSearchQuery] = useState('');
 
 
-  // Testing
-  const [testMessages, setTestMessages] = useState<TestMessage[]>([]);
-  const [testInput, setTestInput] = useState('');
-  const [isTestingReply, setIsTestingReply] = useState(false);
-  const [hasTested, setHasTested] = useState(false);
 
   // Workspace UI states
   const [saveNotice, setSaveNotice] = useState('');
@@ -321,43 +335,51 @@ export function AgentBuilderWorkspace({
 
   // Section completion evaluation
   const completionMap: Record<SectionId, boolean> = useMemo(() => {
-    const hasNameAndDesc =
-      name.trim().length > 0 && description.trim().length > 0;
-    const hasInstructions = systemPrompt.trim().length > 0;
-    const hasKnowledge = knowledgeSources.length > 0;
-    const hasTools = enabledTools.length > 0;
-    const hasRunTest = hasTested || testMessages.length > 0;
-
     return {
-      general: hasNameAndDesc,
-      instructions: hasInstructions,
-      knowledge: hasKnowledge,
-      tools: hasTools,
-      testing: hasRunTest,
+      general: name.trim().length > 0 && description.trim().length > 0,
+      instructions: agentInstructions.trim().length > 0,
+      knowledge: knowledgeSources.length > 0,
+      tools: enabledTools.length > 0,
     };
   }, [
     name,
     description,
-    systemPrompt,
+    agentInstructions,
     knowledgeSources.length,
     enabledTools.length,
-    hasTested,
-    testMessages.length,
   ]);
+
+  const draft: AgentDraft = useMemo(
+    () => ({
+      name,
+      description,
+      category,
+      role,
+      agentInstructions,
+      limitations,
+      extraSections,
+      skills,
+      knowledgeSources,
+      enabledTools,
+    }),
+    [
+      name,
+      description,
+      category,
+      role,
+      agentInstructions,
+      limitations,
+      extraSections,
+      skills,
+      knowledgeSources,
+      enabledTools,
+    ],
+  );
 
   const completedCount = Object.values(completionMap).filter(Boolean).length;
   const completionPercent = Math.round(
     (completedCount / STUDIO_SECTIONS.length) * 100,
   );
-
-  const activeSectionIndex = STUDIO_SECTIONS.findIndex(
-    (sec) => sec.id === activeSection,
-  );
-  const currentSectionMeta = STUDIO_SECTIONS[activeSectionIndex];
-  const nextSection =
-    activeSectionIndex < STUDIO_SECTIONS.length - 1
-      ? STUDIO_SECTIONS[activeSectionIndex + 1]
-      : null;
 
   // Handlers
   const handleAvatarUpload = (event: ChangeEvent<HTMLInputElement>) => {
@@ -449,18 +471,6 @@ export function AgentBuilderWorkspace({
     addUploadedFiles(event.dataTransfer.files);
   };
 
-  const handlePromptKeyDown = (event: KeyboardEvent<HTMLTextAreaElement>) => {
-    if (event.key !== 'Tab' || event.shiftKey) return;
-    event.preventDefault();
-    const target = event.currentTarget;
-    const { selectionStart, selectionEnd } = target;
-    const next = `${systemPrompt.slice(0, selectionStart)}  ${systemPrompt.slice(selectionEnd)}`;
-    setSystemPrompt(next);
-    requestAnimationFrame(() => {
-      target.selectionStart = target.selectionEnd = selectionStart + 2;
-    });
-  };
-
   const removeKnowledgeSource = (id: string) => {
     setKnowledgeSources((prev) => prev.filter((item) => item.id !== id));
   };
@@ -513,52 +523,6 @@ export function AgentBuilderWorkspace({
     setEditingToolId(null);
   };
 
-  const handleSendTestMessage = (promptOverride?: string) => {
-    const content = (promptOverride ?? testInput).trim();
-    if (!content || isTestingReply) return;
-
-    const userTurn: TestMessage = {
-      id: `test-u-${Date.now()}`,
-      sender: 'user',
-      text: content,
-    };
-
-    setTestMessages((prev) => [...prev, userTurn]);
-    if (!promptOverride) setTestInput('');
-    setIsTestingReply(true);
-
-    timerRef.current = window.setTimeout(() => {
-      const displayName = name.trim() || 'Growth Agent';
-      const activeToolNames = enabledTools.map((t) => t.name);
-      const sourceNames = knowledgeSources.map((k) => k.name);
-      const goalSnippet =
-        extractGoal(systemPrompt) ||
-        description.trim() ||
-        'provide structured recommendations tailored to your workspace';
-
-      const replyText = [
-        `Here is a structured ${category.toLowerCase()} response from ${displayName}:`,
-        `• Objective alignment: ${goalSnippet}`,
-        sourceNames.length > 0
-          ? `• Knowledge referenced: ${sourceNames.slice(0, 3).join(', ')}`
-          : '• Knowledge referenced: Base workspace context',
-        activeToolNames.length > 0
-          ? `• Tools invoked: ${activeToolNames.join(', ')}`
-          : '• Mode: Direct synthesis without external tools',
-      ].join('\n');
-
-      const agentTurn: TestMessage = {
-        id: `test-a-${Date.now()}`,
-        sender: 'agent',
-        text: replyText,
-      };
-
-      setTestMessages((prev) => [...prev, agentTurn]);
-      setIsTestingReply(false);
-      setHasTested(true);
-    }, 520);
-  };
-
   const buildPayload = (targetStatus: AgentStatus): Omit<Agent, 'id'> => ({
     name: name.trim(),
     description: description.trim(),
@@ -569,8 +533,29 @@ export function AgentBuilderWorkspace({
     avatarVariant,
     avatarUrl,
     instructions: {
-      systemPrompt: systemPrompt.trim(),
+      role: role.trim(),
+      agentInstructions: agentInstructions.trim(),
+      limitations: limitations.trim(),
+      extraSections: extraSections
+        .map((section) => ({
+          ...section,
+          title: section.title.trim(),
+          content: section.content.trim(),
+        }))
+        .filter((section) => section.title || section.content),
+      systemPrompt: composeSystemPrompt(
+        description,
+        { role, agentInstructions, limitations },
+        extraSections,
+      ),
     },
+    skills: skills
+      .map((skill) => ({
+        ...skill,
+        title: skill.title.trim(),
+        description: skill.description.trim(),
+      }))
+      .filter((skill) => skill.title),
     knowledgeSources,
     tools,
     memory: initialAgent?.memory,
@@ -599,7 +584,6 @@ export function AgentBuilderWorkspace({
     timerRef.current = window.setTimeout(() => {
       const saved = onSaveAgent(buildPayload(targetStatus), savedAgentId);
       setSavedAgentId(saved.id);
-      setStatus(targetStatus);
       setSavingAction(null);
       setSaveNotice(
         targetStatus === 'published'
@@ -608,23 +592,6 @@ export function AgentBuilderWorkspace({
       );
     }, 360);
   };
-
-  const samplePromptForCategory = useMemo(() => {
-    const lower = `${name} ${category}`.toLowerCase();
-    if (lower.includes('distribution')) {
-      return 'Map phased dealer rollout hubs across Tier-1 cities';
-    }
-    if (lower.includes('financial')) {
-      return 'Model unit economics and 12-month cash runway';
-    }
-    if (lower.includes('customer')) {
-      return 'Summarize top buyer objections from recent interviews';
-    }
-    if (lower.includes('executive')) {
-      return 'Draft this week’s expansion board brief';
-    }
-    return 'Plan our South Asia market entry launch';
-  }, [name, category]);
 
   const activeModalConnector = KNOWLEDGE_CONNECTORS.find(
     (c) => c.type === activeConnectorModal,
@@ -696,7 +663,7 @@ export function AgentBuilderWorkspace({
       <div className="sticky top-[60px] z-[20] -mt-[20px] pt-[20px] pb-[4px] -mb-[4px] flex flex-col gap-[10px] bg-[linear-gradient(180deg,#edf2fb_0%,#eef3fc_84%,rgba(238,243,252,0)_100%)] max-md:static max-md:m-0 max-md:p-0 max-md:bg-none">
         {/* Studio Top Bar */}
         <div className="flex items-center justify-between gap-[16px] flex-wrap">
-          <div className="flex items-center gap-[10px] min-w-0 flex-1">
+          <div className="flex items-center gap-[10px] min-w-0">
             <button
               type="button"
               className="h-[32px] w-[32px] rounded-[8px] p-0 border-0 bg-transparent text-[var(--text-secondary)] inline-flex items-center justify-center shrink-0 cursor-pointer -ml-[8px] transition-colors duration-150 hover:text-[var(--text-primary)]"
@@ -711,19 +678,11 @@ export function AgentBuilderWorkspace({
               <h1 className="m-0 text-[18px] font-semibold tracking-[-0.02em] text-[var(--text-primary)] leading-[1.25]">
                 {name.trim() || 'Create Agent'}
               </h1>
-              <span
-                className={`inline-flex items-center gap-[6px] py-[2px] px-[9px] rounded-[6px] border border-[var(--border-default)] bg-[var(--bg-surface)] text-[var(--text-primary)] text-[11.5px] font-medium leading-[1.45] before:content-[''] before:w-[6px] before:h-[6px] before:rounded-full before:shrink-0 ${
-                  status === 'published'
-                    ? 'before:bg-[#16a34a]'
-                    : 'before:bg-[#d97706]'
-                }`}
-              >
-                {status === 'published' ? 'Published' : 'Draft'}
-              </span>
             </div>
           </div>
 
-          <div className="flex items-center gap-[8px] flex-wrap">
+
+          <div className="flex items-center justify-end gap-[8px] flex-wrap">
             {saveNotice && (
               <span className="inline-flex items-center gap-[5px] text-[12px] font-medium text-[#15803d] px-[6px]">
                 <Check size={13} strokeWidth={2.2} />
@@ -771,6 +730,7 @@ export function AgentBuilderWorkspace({
           </div>
         </div>
 
+
         {validationError && (
           <div
             className="flex items-center justify-between gap-[12px] py-[10px] px-[14px] rounded-[var(--radius-md)] bg-[#fef2f2] border border-[#fecaca] text-[#b91c1c] text-[12.5px] font-medium"
@@ -789,91 +749,65 @@ export function AgentBuilderWorkspace({
         )}
       </div>
 
-      {/* 2-Panel Body */}
-      <div className="grid grid-cols-[244px_minmax(0,1fr)] gap-[16px] items-stretch h-[calc(100vh-182px)] min-h-[480px] max-[1024px]:grid-cols-[215px_minmax(0,1fr)] max-[1024px]:h-auto max-[1024px]:min-h-0 max-md:grid-cols-1 max-md:h-auto max-md:min-h-0">
-        {/* Left Vertical Navigation */}
-        <aside
-          className="bg-[var(--bg-surface)] border-0 rounded-[var(--radius-lg)] shadow-[var(--shadow-card)] h-full min-h-0 overflow-y-auto py-[14px] px-[10px] flex flex-col gap-[8px] max-[1024px]:h-auto max-[1024px]:overflow-y-visible max-md:static max-md:h-auto max-md:max-h-none max-md:overflow-y-visible"
-          aria-label="Agent configuration steps"
-        >
-          <div className="flex flex-col gap-[7px] px-[10px] pt-[2px] pb-[10px] border-b border-[var(--border-subtle)]">
-            <div
-              className="w-full h-[6px] rounded-full bg-[var(--bg-subtle)] overflow-hidden"
-              role="progressbar"
-              aria-valuenow={completionPercent}
-              aria-valuemin={0}
-              aria-valuemax={100}
-            >
-              <div
-                className="h-full rounded-full bg-[linear-gradient(90deg,var(--navy)_0%,#0b66e4_100%)] transition-[width] duration-200"
-                style={{ width: `${completionPercent}%` }}
-              />
-            </div>
-            <span className="text-[11.5px] font-medium text-[var(--text-muted)]">
-              {completionPercent}% configured ({completedCount}/
-              {STUDIO_SECTIONS.length})
-            </span>
-          </div>
-
-          <div className="pt-[2px] px-[10px] pb-[4px] text-[12px] font-semibold text-[var(--text-muted)]">
-            Configuration
-          </div>
-          <nav className="flex flex-col gap-[3px]">
+      {/* Body: configuration · live test chat */}
+      <div className="grid grid-cols-[minmax(0,1fr)_400px] gap-[16px] items-stretch h-[calc(100vh-150px)] min-h-[500px] max-[1280px]:grid-cols-[minmax(0,1fr)_360px] max-[900px]:grid-cols-1 max-[900px]:h-auto max-[900px]:min-h-0">
+        {/* Center Focused Section Page */}
+        <div className="bg-[var(--bg-surface)] border-0 rounded-[var(--radius-lg)] shadow-[var(--shadow-card)] flex flex-col h-full min-h-0 min-w-0 overflow-hidden max-[900px]:h-auto max-[900px]:overflow-y-visible max-md:static max-md:h-auto max-md:max-h-none max-md:overflow-y-visible">
+          {/* Step tabs (in place of the section heading) */}
+          <nav
+            className="flex items-end gap-[4px] px-[16px] max-[1280px]:gap-0 max-[1280px]:px-[8px] border-b border-[var(--border-subtle)] shrink-0 overflow-x-auto max-md:px-[10px]"
+            role="tablist"
+            aria-label="Agent configuration steps"
+          >
             {STUDIO_SECTIONS.map((sec) => {
               const isActive = sec.id === activeSection;
-              const isDone = completionMap[sec.id];
               return (
                 <button
                   key={sec.id}
                   type="button"
-                  className={`w-full flex items-center gap-[10px] h-[32px] py-0 px-[10px] border-0 rounded-[var(--radius-sm)] text-[13px] text-left cursor-pointer transition-colors duration-140 ${
+                  role="tab"
+                  aria-selected={isActive}
+                  className={`relative inline-flex items-center gap-[7px] h-[52px] px-[12px] max-[1280px]:px-[9px] max-[1280px]:gap-[6px] border-0 bg-transparent text-[13.5px] whitespace-nowrap cursor-pointer transition-colors duration-150 after:content-[''] after:absolute after:left-[8px] after:right-[8px] after:bottom-[-1px] after:h-[2px] after:rounded-full ${
                     isActive
-                      ? 'bg-[var(--bg-sky-active)] text-[var(--navy)] font-semibold'
-                      : 'bg-transparent text-[var(--text-secondary)] font-medium hover:bg-[var(--bg-sidebar)] hover:text-[var(--text-primary)]'
+                      ? 'text-[var(--navy)] font-semibold after:bg-[var(--navy)]'
+                      : 'text-[var(--text-secondary)] font-medium hover:text-[var(--text-primary)] after:bg-transparent hover:after:bg-[var(--border-default)]'
                   }`}
-                  aria-current={isActive ? 'page' : undefined}
                   onClick={() => {
                     setActiveSection(sec.id);
                     setValidationError('');
                   }}
                 >
                   <span
-                    className={`inline-flex items-center justify-center shrink-0 ${
-                      isActive ? 'text-[#0b66e4]' : 'text-[var(--text-muted)]'
-                    }`}
+                    className={`inline-flex max-[1280px]:hidden ${isActive ? 'text-[#0b66e4]' : 'text-[var(--text-muted)]'}`}
                   >
-                    {renderSectionNavIcon(sec.id)}
+                    {renderStepIcon(sec.id)}
                   </span>
-                  <span className="flex-1 min-w-0">{sec.label}</span>
-                  <span
-                    className={`w-[18px] h-[18px] rounded-full inline-flex items-center justify-center shrink-0 ${
-                      isDone
-                        ? 'bg-[#eafaf1] text-[#16a34a]'
-                        : 'text-[var(--border-strong)]'
-                    }`}
-                    title={isDone ? 'Completed' : 'Pending'}
-                  >
-                    {isDone ? (
-                      <Check size={11} strokeWidth={2.5} />
-                    ) : (
-                      <Circle size={11} strokeWidth={1.75} />
-                    )}
-                  </span>
+                  {sec.label}
                 </button>
               );
             })}
+            <div className="ml-auto flex items-center gap-[10px] shrink-0 self-center pl-[16px] pr-[4px] max-[1280px]:pl-[8px] max-[1280px]:pr-[8px] max-[1280px]:gap-[8px]">
+              <div
+                className="w-[96px] h-[6px] rounded-full bg-[var(--bg-subtle)] overflow-hidden max-[1280px]:w-[48px]"
+                role="progressbar"
+                aria-valuenow={completionPercent}
+                aria-valuemin={0}
+                aria-valuemax={100}
+                aria-label="Configuration progress"
+              >
+                <div
+                  className="h-full rounded-full bg-[linear-gradient(90deg,var(--navy)_0%,#0b66e4_100%)] transition-[width] duration-200"
+                  style={{ width: `${completionPercent}%` }}
+                />
+              </div>
+              <span className="text-[12px] font-medium text-[var(--text-muted)] whitespace-nowrap tabular-nums">
+                {completionPercent}%
+                <span className="max-[1280px]:hidden"> configured</span>
+              </span>
+            </div>
           </nav>
-        </aside>
 
-        {/* Center Focused Section Page */}
-        <div className="bg-[var(--bg-surface)] border-0 rounded-[var(--radius-lg)] shadow-[var(--shadow-card)] flex flex-col h-full min-h-0 min-w-0 overflow-hidden max-[1024px]:h-auto max-[1024px]:overflow-y-visible max-md:static max-md:h-auto max-md:max-h-none max-md:overflow-y-visible">
-          <div className="pt-[24px] px-[28px] pb-[18px] border-b border-[var(--border-subtle)] shrink-0 max-md:px-[18px]">
-            <h2 className="m-0 text-[17px] font-semibold tracking-[-0.02em] text-[var(--text-primary)]">
-              {currentSectionMeta.label}
-            </h2>
-          </div>
-
-          <div className="flex-1 min-h-0 overflow-y-auto py-[26px] px-[28px] max-[1024px]:h-auto max-[1024px]:overflow-y-visible max-md:static max-md:h-auto max-md:max-h-none max-md:overflow-y-visible max-md:px-[18px]">
+          <div className="flex-1 min-h-0 overflow-y-auto py-[26px] px-[28px] max-[900px]:h-auto max-[900px]:overflow-y-visible max-md:static max-md:h-auto max-md:max-h-none max-md:overflow-y-visible max-md:px-[18px]">
             {/* 1. GENERAL */}
             {activeSection === 'general' && (
               <div className="flex flex-col gap-[24px]">
@@ -904,23 +838,15 @@ export function AgentBuilderWorkspace({
                   </div>
                 </div>
 
-                <div className="flex flex-col gap-[6px]">
-                  <label
-                    className="text-[13px] font-medium text-[var(--text-primary)]"
-                    htmlFor="studio-agent-desc"
-                  >
-                    Description
-                  </label>
-                  <textarea
-                    id="studio-agent-desc"
-                    className="w-full py-[9px] px-[12px] rounded-[var(--radius-sm)] border border-[var(--border-default)] text-[var(--text-primary)] text-[13.5px] outline-none transition-[border-color] duration-150 focus:border-[var(--brand)] placeholder:text-[oklch(68%_0.025_258)] min-h-[88px] resize-y leading-[1.5] bg-[var(--bg-sidebar)]"
-                    value={description}
-                    onChange={(e) => setDescription(e.target.value)}
-                    placeholder="Researches regional demand, competitor presence, and launch readiness..."
-                  />
-                </div>
+                <InstructionField
+                  id="description"
+                  label="Description"
+                  value={description}
+                  onChange={setDescription}
+                  placeholder="You are Market Entry Analyst, an agent that researches regional demand, competitor presence, and launch readiness for new territories."
+                />
 
-                <div className="grid grid-cols-2 gap-[20px] items-start max-md:grid-cols-1 max-md:h-auto max-md:min-h-0">
+                <div className="grid grid-cols-2 gap-[20px] items-start max-[1440px]:grid-cols-1 max-md:h-auto max-md:min-h-0">
                   <div className="flex flex-col gap-[6px]">
                     <label className="text-[13px] font-medium text-[var(--text-primary)]">
                       Category
@@ -999,34 +925,39 @@ export function AgentBuilderWorkspace({
 
             {/* 2. INSTRUCTIONS */}
             {activeSection === 'instructions' && (
-              <div className="flex flex-col gap-[24px]">
-                <div className="flex flex-col gap-[8px]">
-                  <label
-                    className="text-[13px] font-semibold text-[var(--text-primary)]"
-                    htmlFor="studio-system-prompt"
-                  >
-                    System prompt
-                  </label>
-                  <div className="rounded-[var(--radius-md)] border border-[var(--border-default)] bg-[var(--bg-surface)] overflow-hidden transition-[border-color,box-shadow] duration-150 focus-within:border-[var(--brand)] focus-within:shadow-[0_0_0_3px_rgba(11,102,228,0.12)]">
-                    <textarea
-                      id="studio-system-prompt"
-                      className="block w-full min-h-[380px] py-[14px] px-[16px] border-0 bg-transparent text-[var(--text-primary)] text-[13px] leading-[1.65] font-mono outline-none resize-y placeholder:text-[oklch(68%_0.025_258)]"
-                      value={systemPrompt}
-                      onChange={(e) => setSystemPrompt(e.target.value)}
-                      onKeyDown={handlePromptKeyDown}
-                      placeholder={SYSTEM_PROMPT_TEMPLATE}
-                      spellCheck={false}
-                    />
-                    <div className="flex items-center justify-between gap-[12px] py-[8px] px-[14px] border-t border-[var(--border-subtle)] bg-[var(--bg-sidebar)] text-[11.5px] text-[var(--text-muted)]">
-                      <span>Tab inserts two spaces</span>
-                      <span>
-                        {systemPrompt.length.toLocaleString()} chars · ~
-                        {Math.ceil(systemPrompt.length / 4).toLocaleString()}{' '}
-                        tokens
-                      </span>
-                    </div>
-                  </div>
+              <div className="flex flex-col gap-[28px]">
+                <div className="flex flex-col gap-[24px]">
+                  <InstructionField
+                    id="role"
+                    label="Role"
+                    value={role}
+                    onChange={setRole}
+                    placeholder={'Act as a senior market strategy analyst with over 10 years of experience.\nCommunicate clearly, efficiently, and with purpose.'}
+                  />
+                  <InstructionField
+                    id="agentInstructions"
+                    label="Agent instructions"
+                    value={agentInstructions}
+                    onChange={setAgentInstructions}
+                    placeholder={"Main task:\nAnalyse the user's request and identify the most relevant approach.\n1. Ask for missing details that change the answer.\n2. Work through the request using the attached knowledge.\n3. Return a short summary first, then the details."}
+                  />
+                  <InstructionField
+                    id="limitations"
+                    label="Limitations and restrictions"
+                    value={limitations}
+                    onChange={setLimitations}
+                    placeholder={"Always clarify the user's intent if the input is vague or lacks critical details.\nRemain proactive, concise, and helpful in all responses."}
+                  />
+                  <InstructionSectionsEditor
+                    sections={extraSections}
+                    onChange={setExtraSections}
+                  />
                 </div>
+
+                <AgentSkillsSection
+                  skills={skills}
+                  onChange={setSkills}
+                />
 
                 <div className="flex flex-col gap-[8px]">
                   <span className="text-[13px] font-semibold text-[var(--text-primary)]">
@@ -1237,108 +1168,16 @@ export function AgentBuilderWorkspace({
               </div>
             )}
 
-            {/* 5. TESTING */}
-            {activeSection === 'testing' && (
-              <div className="flex flex-col gap-[24px]">
-                <div className="rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-sidebar)] p-[16px] flex flex-col gap-[12px]">
-                  <div className="flex flex-wrap gap-[8px]">
-                    <button
-                      type="button"
-                      className="inline-flex items-center h-[32px] py-0 px-[11px] rounded-full border border-[var(--border-default)] bg-[var(--bg-surface)] text-[var(--text-secondary)] text-[12px] font-medium cursor-pointer hover:border-[#91c0fa] hover:bg-[#f4f8ff] hover:text-[#0b66e4]"
-                      onClick={() =>
-                        handleSendTestMessage(samplePromptForCategory)
-                      }
-                    >
-                      Try: “{samplePromptForCategory}”
-                    </button>
-                  </div>
-
-                  <div className="min-h-[170px] max-h-[260px] overflow-y-auto flex flex-col gap-[10px] py-[4px]">
-                    {testMessages.length === 0 ? (
-                      <div className="m-auto max-w-[340px] text-center text-[12.5px] text-[var(--text-muted)] leading-[1.5]">
-                        Send a test prompt to verify instructions, knowledge
-                        retrieval, and enabled tools.
-                      </div>
-                    ) : (
-                      testMessages.map((msg) => (
-                        <div
-                          key={msg.id}
-                          className={`py-[10px] px-[14px] rounded-[var(--radius-md)] flex flex-col gap-[4px] max-w-[90%] ${
-                            msg.sender === 'user'
-                              ? 'self-end bg-[var(--navy)] text-[var(--navy-foreground)]'
-                              : 'self-start bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-[var(--text-primary)]'
-                          }`}
-                        >
-                          <div className="text-[11px] font-semibold opacity-[0.78]">
-                            {msg.sender === 'user'
-                              ? 'You'
-                              : name.trim() || 'Agent'}
-                          </div>
-                          <div className="text-[12.5px] leading-[1.55] whitespace-pre-line">
-                            {msg.text}
-                          </div>
-                        </div>
-                      ))
-                    )}
-                    {isTestingReply && (
-                      <div className="py-[10px] px-[14px] rounded-[var(--radius-md)] flex flex-col gap-[4px] max-w-[90%] self-start bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-[var(--text-primary)]">
-                        <div className="text-[11px] font-semibold opacity-[0.78]">
-                          {name.trim() || 'Agent'}
-                        </div>
-                        <div className="inline-flex items-center gap-[7px] text-[12.5px] text-[var(--text-muted)]">
-                          <Loader2
-                            size={13}
-                            strokeWidth={2}
-                            className="animate-[btnSpin_0.75s_linear_infinite] shrink-0"
-                          />
-                          Running agent test...
-                        </div>
-                      </div>
-                    )}
-                  </div>
-
-                  <form
-                    className="flex items-center gap-[8px]"
-                    onSubmit={(e) => {
-                      e.preventDefault();
-                      handleSendTestMessage();
-                    }}
-                  >
-                    <input
-                      type="text"
-                      className="w-full h-[32px] py-0 px-[12px] rounded-[var(--radius-sm)] border border-[var(--border-default)] bg-[var(--bg-surface)] text-[var(--text-primary)] text-[13.5px] outline-none transition-[border-color] duration-150 focus:border-[var(--brand)] placeholder:text-[oklch(68%_0.025_258)]"
-                      value={testInput}
-                      onChange={(e) => setTestInput(e.target.value)}
-                      placeholder="Type message..."
-                    />
-                    <button
-                      type="submit"
-                      className="inline-flex items-center justify-center gap-[6px] h-[32px] py-0 px-[14px] rounded-[var(--radius-md)] text-[13px] font-medium leading-none cursor-pointer border border-[var(--accent-primary)] bg-[var(--accent-primary)] text-[var(--navy-foreground)] whitespace-nowrap disabled:bg-[var(--bg-subtle)] disabled:text-[#8c8c94] disabled:border-[var(--border-default)] disabled:cursor-not-allowed"
-                      disabled={!testInput.trim() || isTestingReply}
-                    >
-                      <Send size={14} strokeWidth={1.75} />
-                      Send
-                    </button>
-                  </form>
-                </div>
-              </div>
-            )}
           </div>
 
-          {/* Section Step Footer */}
-          {nextSection && (
-            <div className="py-[14px] px-[28px] border-t border-[var(--border-subtle)] bg-[var(--bg-surface)] flex items-center justify-end gap-[12px] shrink-0 max-md:px-[18px]">
-              <button
-                type="button"
-                className="inline-flex items-center justify-center gap-[6px] h-[32px] py-0 px-[12px] rounded-[var(--radius-sm)] text-[12px] font-medium leading-none cursor-pointer border border-[var(--accent-primary)] bg-[var(--accent-primary)] text-[var(--navy-foreground)] whitespace-nowrap"
-                onClick={() => setActiveSection(nextSection.id)}
-              >
-                Next: {nextSection.label}
-                <ArrowRight size={14} strokeWidth={1.75} />
-              </button>
-            </div>
-          )}
         </div>
+
+        {/* Right: always-visible test chat */}
+        <AgentTestPanel
+          draft={draft}
+          avatarVariant={avatarVariant}
+          avatarUrl={avatarUrl}
+        />
       </div>
 
       {/* Knowledge Source Modal */}

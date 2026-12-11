@@ -2,7 +2,6 @@ import { useState } from 'react';
 import { Plus } from 'lucide-react';
 import type { Agent, AgentKnowledgeType, McpToolConfig } from '../types';
 import { getSubtoolsForMcpTool, mergeAgentTools } from '../utils/mcpTools';
-import { AgentAnalyticsView } from './AgentAnalyticsView';
 import { AgentAvatar } from './AgentAvatar';
 import { AgentBuilderWorkspace } from './AgentBuilderWorkspace';
 import { SearchInput } from './SearchInput';
@@ -55,22 +54,13 @@ export function AgentsView({
   const [searchQuery, setSearchQuery] = useState('');
   const [isBuilderOpen, setIsBuilderOpen] = useState(false);
   const [editingAgentId, setEditingAgentId] = useState<string | null>(null);
-  const [analyticsAgentId, setAnalyticsAgentId] = useState<string | null>(null);
 
   const editingAgent =
     editingAgentId !== null
       ? (agents.find((agent) => agent.id === editingAgentId) ?? null)
       : null;
 
-  const analyticsAgentIndex =
-    analyticsAgentId !== null
-      ? agents.findIndex((agent) => agent.id === analyticsAgentId)
-      : -1;
-  const analyticsAgent =
-    analyticsAgentIndex >= 0 ? agents[analyticsAgentIndex] : null;
-
   const openCreateStudio = () => {
-    setAnalyticsAgentId(null);
     setEditingAgentId(null);
     setIsBuilderOpen(true);
   };
@@ -106,17 +96,6 @@ export function AgentsView({
           setEditingAgentId(null);
         }}
         onSaveAgent={handleSaveFromStudio}
-      />
-    );
-  }
-
-  if (analyticsAgent) {
-    return (
-      <AgentAnalyticsView
-        agent={analyticsAgent}
-        agentIndex={analyticsAgentIndex}
-        onBack={() => setAnalyticsAgentId(null)}
-        onConfigure={() => openEditStudio(analyticsAgent)}
       />
     );
   }
@@ -193,11 +172,11 @@ export function AgentsView({
                 role="button"
                 tabIndex={0}
                 className="flex cursor-pointer flex-col gap-[14px] rounded-[var(--radius-lg)] border-0 bg-surface p-5 shadow-[var(--shadow-card)] transition-[box-shadow] duration-140"
-                onClick={() => setAnalyticsAgentId(agent.id)}
+                onClick={() => openEditStudio(agent)}
                 onKeyDown={(event) => {
                   if (event.key === 'Enter' || event.key === ' ') {
                     event.preventDefault();
-                    setAnalyticsAgentId(agent.id);
+                    openEditStudio(agent);
                   }
                 }}
               >

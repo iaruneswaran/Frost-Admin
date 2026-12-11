@@ -10,6 +10,7 @@ export type MenuKey =
   | 'growth-coaches'
   | 'plans'
   | 'agents'
+  | 'agent-metrics'
   | 'tools'
   | 'organizations'
   | 'active-members';
@@ -123,14 +124,34 @@ export interface AgentPermissionsConfig {
   auditLogging: boolean;
 }
 
+/** A titled block of agent instructions added from "Add instruction field". */
+export interface InstructionSection {
+  id: string;
+  title: string;
+  content: string;
+}
+
 export interface AgentInstructionsConfig {
   /** Markdown system prompt describing role, goal, responsibilities and rules. */
   systemPrompt?: string;
-  /** Legacy structured fields; folded into systemPrompt when an agent is opened. */
+  /** Main task / how the agent should work (builder "Agent instructions" field). */
+  agentInstructions?: string;
+  /** Guardrails (builder "Limitations and restrictions" field). */
+  limitations?: string;
+  /** Extra titled instruction fields (Goal, Tone & style, Output format, custom...). */
+  extraSections?: InstructionSection[];
+  /** Legacy structured fields; folded into the builder fields when an agent is opened. */
   role?: string;
   goal?: string;
   responsibilities?: string[];
   rules?: string[];
+}
+
+/** A capability the agent can perform, listed under "AI skills" in the builder. */
+export interface AgentSkill {
+  id: string;
+  title: string;
+  description: string;
 }
 
 export interface Agent {
@@ -145,6 +166,7 @@ export interface Agent {
   avatarUrl?: string;
   avatarVariant?: number;
   instructions?: AgentInstructionsConfig;
+  skills?: AgentSkill[];
   knowledgeSources?: AgentKnowledgeSource[];
   tools?: AgentToolConfig[];
   memory?: AgentMemoryConfig;
