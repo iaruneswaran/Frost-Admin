@@ -79,7 +79,8 @@ function buildTelemetrySeries(
   range: AnalyticsRange,
 ): DailyTelemetryPoint[] {
   const seed = hashSeed(agent.id + agent.name);
-  const count = range === '7d' ? 7 : range === '30d' ? 14 : 18;
+  // One point per day: 7, 30 or 90 bars.
+  const count = range === '7d' ? 7 : range === '30d' ? 30 : 90;
   const enabledToolsCount = (agent.tools ?? []).filter((t) => t.enabled).length;
   const baseRuns = 95 + (seed % 85) + enabledToolsCount * 18;
   const baseTokensPerRun = 260 + (seed % 140) + enabledToolsCount * 45;
@@ -92,23 +93,24 @@ function buildTelemetrySeries(
     enabledToolsCount * 140;
 
   return Array.from({ length: count }, (_, idx) => {
-    const stepDays = range === '7d' ? 1 : range === '30d' ? 2 : 5;
-    const offset = (idx - (count - 1)) * stepDays;
+    const offset = idx - (count - 1);
     const date = new Date(2026, 11, 8 + offset);
     const month = date.toLocaleString('en-US', { month: 'short' });
     const day = date.getDate();
     const isToday = idx === count - 1;
 
-    const wave = Math.sin((idx + (seed % 5)) * 0.72) * 0.28 + 1;
-    const scaleFactor = range === '7d' ? 1 : range === '30d' ? 1.85 : 3.9;
-    const runs = Math.max(12, Math.round(baseRuns * wave * scaleFactor));
+    // Keyed to the calendar day (not the bar position) so a day shows the
+    // same numbers in every range.
+    const dayKey = offset + 900 + seed;
+    const wave = Math.sin((offset + (seed % 5)) * 0.72) * 0.28 + 1;
+    const runs = Math.max(12, Math.round(baseRuns * wave));
     const tokens = Math.round(
-      runs * baseTokensPerRun * (0.9 + ((idx + seed) % 5) * 0.05),
+      runs * baseTokensPerRun * (0.9 + (dayKey % 5) * 0.05),
     );
     const latencyMs = Math.round(
-      baseLatency * (0.88 + Math.cos(idx + seed) * 0.14),
+      baseLatency * (0.88 + Math.cos(offset + seed) * 0.14),
     );
-    const issues = (idx + seed) % 4 === 0 ? 2 + ((idx + seed) % 3) : (idx + seed) % 2;
+    const issues = dayKey % 4 === 0 ? 2 + (dayKey % 3) : dayKey % 2;
 
     return {
       label: isToday ? 'Today' : `${month} ${day}`,
@@ -245,7 +247,7 @@ export function AgentMetricsView({ agents }: AgentMetricsViewProps) {
   ];
 
   const header = (
-    <div className="mb-4 flex min-h-[32px] flex-wrap items-center justify-between gap-x-5 gap-y-3">
+    <div className="flex min-h-[32px] flex-wrap items-center justify-between gap-x-5 gap-y-3">
       <h1 className="m-0 text-[20px] font-semibold leading-[1.25] tracking-[-0.025em] text-text-primary">
         Agent Metric
       </h1>
@@ -319,6 +321,8 @@ export function AgentMetricsView({ agents }: AgentMetricsViewProps) {
         : p.latencyMs,
   );
   const maxMetricVal = Math.max(...metricValues, 1);
+  // Label every day for 7 bars, every 5th for 30, every 15th for 90 (counted back from today).
+  const axisLabelStep = series.length > 60 ? 15 : series.length > 10 ? 5 : 1;
 
   const activeHoverPoint =
     hoveredBarIdx !== null
@@ -384,9 +388,9 @@ export function AgentMetricsView({ agents }: AgentMetricsViewProps) {
     const block = (
       <div
         key={org.name}
-        className={`flex min-h-0 min-w-0 cursor-pointer flex-col justify-between overflow-hidden rounded-[8px] p-[10px] transition-opacity duration-140 ${
+        className={`flex min-h-0 min-w-0 flex-col justify-between overflow-hidden rounded-[8px] p-[10px] ${
           isLight ? 'text-text-primary' : 'text-white'
-        } ${hoveredOrgIdx !== null && hoveredOrgIdx !== start ? 'opacity-60' : ''}`}
+        }`}
         style={{
           flexGrow: org.tokens,
           flexBasis: 0,
@@ -564,7 +568,7 @@ export function AgentMetricsView({ agents }: AgentMetricsViewProps) {
       </div>
 
       {/* Charts Row */}
-      <div className="grid grid-cols-[minmax(0,828px)_minmax(0,1fr)] items-stretch gap-4 max-[1024px]:grid-cols-1">
+      <div className="grid grid-cols-2 items-stretch gap-4 max-[1024px]:grid-cols-1">
         {/* Main Telemetry Bar Chart */}
         <div className={panelCls}>
           <div className="flex flex-wrap items-start justify-between gap-3">
@@ -638,9 +642,10 @@ export function AgentMetricsView({ agents }: AgentMetricsViewProps) {
               </div>
 
               <div
-                className="relative z-1 grid flex-1 gap-2"
+                className="relative z-1 grid flex-1"
                 style={{
                   gridTemplateColumns: `repeat(${series.length}, minmax(0, 1fr))`,
+                  columnGap: series.length > 60 ? 2 : series.length > 10 ? 4 : 8,
                 }}
               >
                 {series.map((point, idx) => {
@@ -664,7 +669,13 @@ export function AgentMetricsView({ agents }: AgentMetricsViewProps) {
                     >
                       <div className="flex w-full flex-1 items-end justify-center">
                         <div
-                          className={`w-full max-w-[30px] rounded-t-[6px] rounded-b-[2px] transition-[background-color,height] duration-140 ${
+                          className={`w-full max-w-[30px] transition-[background-color,height] duration-140 ${
+                            series.length > 60
+                              ? 'rounded-t-[1px]'
+                              : series.length > 10
+                                ? 'rounded-t-[3px] rounded-b-[1px]'
+                                : 'rounded-t-[6px] rounded-b-[2px]'
+                          } ${
                             isHighlighted
                               ? 'bg-gradient-to-b from-[#0b66e4] to-navy'
                               : 'bg-[#dbeafe]'
@@ -679,7 +690,7 @@ export function AgentMetricsView({ agents }: AgentMetricsViewProps) {
                             : 'text-text-muted'
                         }`}
                       >
-                        {series.length <= 8 || idx % 3 === 0 || idx === series.length - 1
+                        {(series.length - 1 - idx) % axisLabelStep === 0
                           ? point.label
                           : ''}
                       </span>

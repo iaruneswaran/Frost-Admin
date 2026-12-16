@@ -39,6 +39,8 @@ import type {
   ProjectConversationTurn,
 } from '../types';
 import { AgentAvatar } from './AgentAvatar';
+import { Corporate360ReportCard } from './Corporate360ReportCard';
+import { Corporate360Part2Card, Corporate360Part3Card } from './Corporate360Parts';
 import { PdfFileIcon } from './PdfFileIcon';
 import { SearchInput } from './SearchInput';
 
@@ -89,7 +91,7 @@ const SUGGESTED_COACHES = [
 const SIDEBAR_AGENTS = [
   { id: 'sa-competitor', name: 'Competitor Analysis', variant: 0 },
   { id: 'sa-compliance', name: 'Compliance Monitor', variant: 1 },
-  { id: 'sa-corporate', name: 'Corporate 360', variant: 2 },
+  { id: 'sa-corporate', name: 'Company 360', variant: 2 },
   { id: 'sa-swot', name: 'SWOT Analysis', variant: 5 },
   { id: 'sa-market', name: 'Market Entry Analyst', variant: 0 },
   { id: 'sa-distribution', name: 'Distribution Planner', variant: 1 },
@@ -695,9 +697,57 @@ export function CoachRequestsView({
       content: text,
     };
 
+    const nextTurns: ProjectConversationTurn[] = [coachTurn];
+    if (text.startsWith('Run Company 360')) {
+      nextTurns.push(
+        {
+          id: `c360-turn-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+          senderType: 'coach',
+          senderName: 'Atlas Company 360',
+          roleLabel: 'Company 360',
+          timestamp: time,
+          content: '__CORPORATE_360_REPORT__',
+        },
+        {
+          id: `c360-p2-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+          senderType: 'coach',
+          senderName: 'Atlas Company 360',
+          roleLabel: 'Company 360',
+          timestamp: time,
+          content: '__CORPORATE_360_PART2__',
+        },
+        {
+          id: `c360-p3-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+          senderType: 'coach',
+          senderName: 'Atlas Company 360',
+          roleLabel: 'Company 360',
+          timestamp: time,
+          content: '__CORPORATE_360_PART3__',
+        },
+      );
+    } else if (text.startsWith('Continue with Part 2')) {
+      nextTurns.push({
+        id: `c360-p2-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+        senderType: 'coach',
+        senderName: 'Atlas Company 360',
+        roleLabel: 'Company 360',
+        timestamp: time,
+        content: '__CORPORATE_360_PART2__',
+      });
+    } else if (text.startsWith('Continue with Part 3')) {
+      nextTurns.push({
+        id: `c360-p3-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+        senderType: 'coach',
+        senderName: 'Atlas Company 360',
+        roleLabel: 'Company 360',
+        timestamp: time,
+        content: '__CORPORATE_360_PART3__',
+      });
+    }
+
     setExtraTurnsByRequest((prev) => ({
       ...prev,
-      [activeTurnKey]: [...(prev[activeTurnKey] ?? []), coachTurn],
+      [activeTurnKey]: [...(prev[activeTurnKey] ?? []), ...nextTurns],
     }));
 
     if (!textOverride) {
@@ -1872,15 +1922,36 @@ export function CoachRequestsView({
                             <span className="text-[13.5px] font-semibold text-[#0f172a]">
                               {displayName}
                             </span>
-                            {isCoach && (
-                              <span className="inline-flex items-center py-[1px] px-[8px] rounded-full bg-[#ecfdf5] text-[#0f766e] text-[11px] font-medium">
-                                Growth Coach
-                              </span>
-                            )}
                           </div>
-                          <p className="m-0 pl-[38px] text-[13.5px] leading-[1.55] text-[#1e293b] whitespace-pre-wrap max-md:pl-0">
-                            {turn.content}
-                          </p>
+                          {turn.content === '__CORPORATE_360_REPORT__' ? (
+                            <div className="pl-[38px] max-md:pl-0">
+                              <Corporate360ReportCard
+                                onContinuePart={(part) =>
+                                  handleSendMessage(
+                                    `Continue with Part ${part} for TVS Motor Company and its scooter platform`,
+                                  )
+                                }
+                              />
+                            </div>
+                          ) : turn.content === '__CORPORATE_360_PART2__' ? (
+                            <div className="pl-[38px] max-md:pl-0">
+                              <Corporate360Part2Card
+                                onContinuePart3={() =>
+                                  handleSendMessage(
+                                    'Continue with Part 3 for TVS Motor Company and its scooter platform',
+                                  )
+                                }
+                              />
+                            </div>
+                          ) : turn.content === '__CORPORATE_360_PART3__' ? (
+                            <div className="pl-[38px] max-md:pl-0">
+                              <Corporate360Part3Card />
+                            </div>
+                          ) : (
+                            <p className="m-0 pl-[38px] text-[13.5px] leading-[1.55] text-[#1e293b] whitespace-pre-wrap max-md:pl-0">
+                              {turn.content}
+                            </p>
+                          )}
                           <span className="self-end text-[11.5px] font-normal text-[#8492a6]">
                             {turn.timestamp}
                           </span>

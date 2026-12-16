@@ -148,54 +148,6 @@ export function InstructionSectionsEditor({
           />
         </div>
       ))}
-
-      <div className="relative self-start" ref={menuRef}>
-        <button
-          type="button"
-          className="inline-flex items-center gap-[6px] h-[32px] px-[2px] border-0 bg-transparent text-[13px] font-medium text-[#0b66e4] cursor-pointer hover:text-[var(--navy)]"
-          onClick={() => setMenuOpen((v) => !v)}
-          aria-expanded={menuOpen}
-          aria-haspopup="menu"
-        >
-          <Plus size={15} strokeWidth={2.2} />
-          Add instruction field
-        </button>
-        {menuOpen && (
-          <div
-            role="menu"
-            className="absolute left-0 top-[36px] z-[30] w-[260px] py-[4px] rounded-[var(--radius-md)] border border-[var(--border-default)] bg-[var(--bg-surface)] shadow-[var(--shadow-popover)]"
-          >
-            {availablePresets.map((preset) => (
-              <button
-                key={preset.title}
-                type="button"
-                role="menuitem"
-                className="w-full flex flex-col items-start gap-[1px] py-[7px] px-[12px] border-0 bg-transparent text-left cursor-pointer hover:bg-[var(--bg-subtle)]"
-                onClick={() => addSection(preset.title)}
-              >
-                <span className="text-[13px] font-medium text-[var(--text-primary)]">
-                  {preset.title}
-                </span>
-                <span className="text-[11.5px] text-[var(--text-muted)] line-clamp-1">
-                  {preset.placeholder}
-                </span>
-              </button>
-            ))}
-            {availablePresets.length > 0 && (
-              <div className="my-[4px] border-t border-[var(--border-subtle)]" />
-            )}
-            <button
-              type="button"
-              role="menuitem"
-              className="w-full flex items-center gap-[8px] h-[34px] px-[12px] border-0 bg-transparent text-left text-[13px] font-medium text-[#0b66e4] cursor-pointer hover:bg-[var(--bg-subtle)]"
-              onClick={() => addSection('')}
-            >
-              <Plus size={14} strokeWidth={2.2} />
-              Custom field
-            </button>
-          </div>
-        )}
-      </div>
     </div>
   );
 }

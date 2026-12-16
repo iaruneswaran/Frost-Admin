@@ -272,11 +272,6 @@ const ADMIN_MENU_ITEMS: Array<{
     label: 'Organizations',
     renderIcon: (active) => <FilledBuildingIcon active={active} />,
   },
-  {
-    key: 'active-members',
-    label: 'Active Members',
-    renderIcon: (active) => <FilledUserCheckIcon active={active} />,
-  },
 ];
 
 export function Sidebar({

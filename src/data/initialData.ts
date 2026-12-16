@@ -135,8 +135,7 @@ export const INITIAL_AGENTS: Agent[] = [
     status: 'published',
     updatedAt: '2026-12-09T16:20:00',
     avatarVariant: 0,
-    description:
-      'Researches regional demand, competitor presence, and regulatory requirements for new territory launches.',
+    description: '',
     instructions: {
       role: 'Senior Market Entry Strategy Analyst focused on regional expansion.',
       goal: 'Deliver structured market sizing, regulatory readiness checklists, and partner entry options.',
@@ -156,18 +155,6 @@ export const INITIAL_AGENTS: Agent[] = [
         title: 'Market sizing',
         description:
           'Estimate addressable demand for a region using top-down and bottom-up methods.',
-      },
-      {
-        id: 'skill-regulatory-check',
-        title: 'Regulatory readiness check',
-        description:
-          'List licensing, tariff, and compliance steps required before launch.',
-      },
-      {
-        id: 'skill-entry-plan',
-        title: 'Phased entry plan',
-        description:
-          'Rank launch cities and sequence the rollout into phases with milestones.',
       },
     ],
     knowledgeSources: [

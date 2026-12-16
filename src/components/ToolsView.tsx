@@ -306,13 +306,13 @@ export function ToolsView({ tools, onCreateTool, onUpdateTool }: ToolsViewProps)
     <div
       role="status"
       aria-live="polite"
-      className="fixed right-6 bottom-6 z-[80] flex max-w-[calc(100vw-48px)] items-center gap-2 rounded-[var(--radius-md)] border border-[#bbf7d0] bg-[#f0fdf4] py-2.5 pr-2 pl-3.5 text-[13px] font-medium text-[#15803d] shadow-[var(--shadow-popover)] animate-[confirmPop_0.16s_ease-out] max-md:right-4 max-md:bottom-4"
+      className="fixed right-6 bottom-6 z-[80] flex max-w-[calc(100vw-48px)] items-center gap-2 rounded-[var(--radius-md)] border border-border-default bg-surface py-2.5 pr-2 pl-3.5 text-[13px] font-medium text-text-primary shadow-[var(--shadow-popover)] animate-[confirmPop_0.16s_ease-out] max-md:right-4 max-md:bottom-4"
     >
-      <CheckCircle2 size={15} strokeWidth={2} className="shrink-0" />
+      <CheckCircle2 size={15} strokeWidth={2} className="shrink-0 text-[#16a34a]" />
       <span>MCP handshake verified (138ms) · Ready to use in Agent Studio</span>
       <button
         type="button"
-        className="ml-1 inline-flex h-[24px] w-[24px] shrink-0 cursor-pointer items-center justify-center rounded-[6px] border-0 bg-transparent p-0 text-[#15803d] hover:bg-[#dcfce7]"
+        className="ml-1 inline-flex h-[24px] w-[24px] shrink-0 cursor-pointer items-center justify-center rounded-[6px] border-0 bg-transparent p-0 text-text-muted hover:bg-subtle hover:text-text-primary"
         onClick={dismissHandshakeToast}
         aria-label="Dismiss"
       >
@@ -323,7 +323,7 @@ export function ToolsView({ tools, onCreateTool, onUpdateTool }: ToolsViewProps)
 
   if (drawerOpen) {
     return (
-      <section className="flex flex-col gap-6 pb-8">
+      <section className="flex flex-col gap-[13.5px] pb-8">
         {/* Full-Page Header */}
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div className="flex min-w-0 items-center gap-[10px]">

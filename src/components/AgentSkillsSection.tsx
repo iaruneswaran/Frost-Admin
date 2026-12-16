@@ -21,7 +21,6 @@ export function AgentSkillsSection({ skills, onChange }: AgentSkillsSectionProps
   // Always show at least one pair to type into.
   const [placeholderSkill] = useState(newSkill);
   const rows = skills.length > 0 ? skills : [placeholderSkill];
-  const filledCount = skills.filter((skill) => skill.title.trim()).length;
 
   const updateSkill = (id: string, patch: Partial<AgentSkill>) => {
     onChange(
@@ -40,14 +39,9 @@ export function AgentSkillsSection({ skills, onChange }: AgentSkillsSectionProps
   return (
     <section className="flex flex-col gap-[14px]" aria-label="AI skills">
       <div className="flex items-center gap-[10px]">
-        <span className="text-[14px] font-medium text-[var(--text-primary)]">
+        <span className="text-[15px] font-medium text-[var(--text-primary)]">
           AI skills
         </span>
-        {filledCount > 0 && (
-          <span className="text-[12px] text-[var(--text-muted)] tabular-nums">
-            ({filledCount})
-          </span>
-        )}
       </div>
 
       <div className="flex flex-col gap-[18px]">
@@ -102,15 +96,6 @@ export function AgentSkillsSection({ skills, onChange }: AgentSkillsSectionProps
               </button>
             </div>
           ))}
-
-          <button
-            type="button"
-            className="self-start inline-flex items-center gap-[6px] h-[32px] px-[2px] border-0 bg-transparent text-[13px] font-medium text-[#0b66e4] cursor-pointer hover:text-[var(--navy)]"
-            onClick={addSkill}
-          >
-            <Plus size={15} strokeWidth={2.2} />
-            Add skill
-          </button>
         </div>
     </section>
   );

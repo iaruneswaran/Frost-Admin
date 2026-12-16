@@ -8,7 +8,9 @@ import {
   type FormEvent,
 } from 'react';
 import {
+  AudioLines,
   Check,
+  ChevronDown,
   ChevronLeft,
   Cloud,
   Database,
@@ -18,6 +20,7 @@ import {
   Loader2,
   NotebookText,
   Plus,
+  Send,
   Sparkles,
   Trash2,
   Upload,
@@ -41,6 +44,7 @@ import {
   toInstructionFields,
 } from '../utils/agentPrompt';
 import type { AgentDraft, BuilderStep } from '../utils/agentDraft';
+import { DEFAULT_MARKET_RESEARCH_PROMPT } from '../data/defaultMarketResearchPrompt';
 import { getSubtoolsForMcpTool, mergeAgentTools } from '../utils/mcpTools';
 import { AgentAvatar } from './AgentAvatar';
 import { AgentSkillsSection } from './AgentSkillsSection';
@@ -74,6 +78,10 @@ const STUDIO_SECTIONS: NavSectionItem[] = [
     id: 'tools',
     label: 'Tools',
   },
+  {
+    id: 'prompt',
+    label: 'Prompt',
+  },
 ];
 
 const CATEGORY_OPTIONS = [
@@ -92,49 +100,49 @@ const KNOWLEDGE_CONNECTORS: Array<{
   placeholder: string;
   fieldLabel: string;
 }> = [
-  {
-    type: 'notion',
-    label: 'Notion',
-    description: 'Index SOPs, wikis, and product specs',
-    placeholder: 'Growth Ops Wiki / Territory Launches',
-    fieldLabel: 'Notion Workspace Page',
-  },
-  {
-    type: 'website',
-    label: 'Website',
-    description: 'Crawl public documentation or portals',
-    placeholder: 'https://docs.company.com',
-    fieldLabel: 'Website URL',
-  },
-  {
-    type: 'database',
-    label: 'Database',
-    description: 'Connect read-only SQL or warehouse tables',
-    placeholder: 'postgres://analytics-ro.internal:5432/growth',
-    fieldLabel: 'Connection String / Schema',
-  },
-  {
-    type: 'google-drive',
-    label: 'Google Drive',
-    description: 'Sync shared pitch decks and folders',
-    placeholder: 'Market Expansion Playbooks / Q3 Decks',
-    fieldLabel: 'Shared Drive Folder',
-  },
-  {
-    type: 'sharepoint',
-    label: 'SharePoint',
-    description: 'Connect enterprise SharePoint libraries',
-    placeholder: 'https://company.sharepoint.com/sites/strategy',
-    fieldLabel: 'SharePoint Site URL',
-  },
-  {
-    type: 'api',
-    label: 'API',
-    description: 'Stream live context from an internal endpoint',
-    placeholder: 'https://api.frostatlas.io/v1/context-packs',
-    fieldLabel: 'Endpoint URL',
-  },
-];
+    {
+      type: 'notion',
+      label: 'Notion',
+      description: 'Index SOPs, wikis, and product specs',
+      placeholder: 'Growth Ops Wiki / Territory Launches',
+      fieldLabel: 'Notion Workspace Page',
+    },
+    {
+      type: 'website',
+      label: 'Website',
+      description: 'Crawl public documentation or portals',
+      placeholder: 'https://docs.company.com',
+      fieldLabel: 'Website URL',
+    },
+    {
+      type: 'database',
+      label: 'Database',
+      description: 'Connect read-only SQL or warehouse tables',
+      placeholder: 'postgres://analytics-ro.internal:5432/growth',
+      fieldLabel: 'Connection String / Schema',
+    },
+    {
+      type: 'google-drive',
+      label: 'Google Drive',
+      description: 'Sync shared pitch decks and folders',
+      placeholder: 'Market Expansion Playbooks / Q3 Decks',
+      fieldLabel: 'Shared Drive Folder',
+    },
+    {
+      type: 'sharepoint',
+      label: 'SharePoint',
+      description: 'Connect enterprise SharePoint libraries',
+      placeholder: 'https://company.sharepoint.com/sites/strategy',
+      fieldLabel: 'SharePoint Site URL',
+    },
+    {
+      type: 'api',
+      label: 'API',
+      description: 'Stream live context from an internal endpoint',
+      placeholder: 'https://api.frostatlas.io/v1/context-packs',
+      fieldLabel: 'Endpoint URL',
+    },
+  ];
 
 interface AgentBuilderWorkspaceProps {
   initialAgent: Agent | null;
@@ -182,7 +190,7 @@ function InstructionField({
     <div id={`instruction-field-${id}`} className="flex flex-col gap-[6px]">
       <label
         htmlFor={`instruction-input-${id}`}
-        className="text-[13px] font-medium text-[var(--text-primary)]"
+        className="text-[15px] font-medium text-[var(--text-primary)]"
       >
         {label}
       </label>
@@ -209,13 +217,15 @@ function renderStepIcon(id: SectionId) {
       return <Database size={14} strokeWidth={1.8} />;
     case 'tools':
       return <Wrench size={14} strokeWidth={1.8} />;
+    case 'prompt':
+      return <FileText size={14} strokeWidth={1.8} />;
   }
 }
 
 function renderKnowledgeIcon(type: AgentKnowledgeType) {
   switch (type) {
     case 'files':
-      return <Upload size={16} strokeWidth={1.75} />;
+      return <FileText size={16} strokeWidth={1.75} className="text-[#dc2626]" />;
     case 'website':
       return <Globe size={16} strokeWidth={1.75} />;
     case 'database':
@@ -241,9 +251,100 @@ export function AgentBuilderWorkspace({
     initialAgent?.id,
   );
   const [activeSection, setActiveSection] = useState<SectionId>('general');
+  const [systemPrompt, setSystemPrompt] = useState(DEFAULT_MARKET_RESEARCH_PROMPT);
+  const [aiFlowStarted, setAiFlowStarted] = useState(false);
+  const [aiStepCount, setAiStepCount] = useState(1);
+  const [aiAnswers, setAiAnswers] = useState({
+    audience: '',
+    deliverables: '',
+    tone: '',
+    scope: '',
+  });
+  const [isAdvancingQuestion, setIsAdvancingQuestion] = useState(false);
+  const [isGenerating, setIsGenerating] = useState(false);
+  const [avatarDropdownOpen, setAvatarDropdownOpen] = useState(false);
+  const [categoryDropdownOpen, setCategoryDropdownOpen] = useState(false);
+  const [typedPlaceholder, setTypedPlaceholder] = useState('');
+
+  useEffect(() => {
+    if (activeSection !== 'general') return;
+    const examplesByStep: Record<number, string[]> = {
+      1: [
+        'An agent that researches regional demand and launch readiness.',
+        'An agent that tracks competitor pricing and market share.',
+      ],
+      2: [
+        'Executive leadership, strategy analysts, and regional launch teams',
+        'Product managers, GTM leads, and sales operations',
+      ],
+      3: [
+        'Market sizing, regulatory checklists, and phased entry plans',
+        'Competitor battlecards, TAM/SAM models, and risk matrices',
+      ],
+      4: [
+        'Concise, data-backed, cite sources, flag assumptions clearly',
+        'Executive-ready, structured bullets, no unverified claims',
+      ],
+      5: [
+        'Focus on South Asia; prioritize official filings and trade portals',
+        'Global coverage with emphasis on EU and APAC regulations',
+      ],
+      6: [
+        'Internal playbooks, government filings, and industry reports',
+        'Earnings transcripts, SEC filings, and trade association data',
+      ],
+      7: [
+        'Executive summary first, followed by tables and bullet points',
+        '1-page brief with key metrics, risks, and next steps',
+      ],
+      8: [
+        'Flag assumptions clearly and ask for missing details',
+        'Note confidence levels and suggest data to firm up estimates',
+      ],
+    };
+
+    const examples = examplesByStep[aiStepCount] ?? examplesByStep[1];
+    let exampleIdx = 0;
+    let charIdx = 0;
+    let deleting = false;
+    let timerId: number;
+
+    const tick = () => {
+      const current = examples[exampleIdx];
+      if (!deleting) {
+        charIdx += 1;
+        setTypedPlaceholder(current.slice(0, charIdx));
+        if (charIdx >= current.length) {
+          deleting = true;
+          timerId = window.setTimeout(tick, 1400);
+          return;
+        }
+        timerId = window.setTimeout(tick, 32);
+      } else {
+        charIdx -= 1;
+        setTypedPlaceholder(current.slice(0, charIdx));
+        if (charIdx <= 0) {
+          deleting = false;
+          exampleIdx = (exampleIdx + 1) % examples.length;
+          timerId = window.setTimeout(tick, 300);
+          return;
+        }
+        timerId = window.setTimeout(tick, 18);
+      }
+    };
+
+    timerId = window.setTimeout(tick, 200);
+    return () => window.clearTimeout(timerId);
+  }, [activeSection, aiStepCount]);
 
   // General
   const [name, setName] = useState(initialAgent?.name ?? '');
+  const [goal, setGoal] = useState(
+    'Research a market and build the full context needed to fill the 10-page Market Research Report template.',
+  );
+  const [responsibilities, setResponsibilities] = useState(
+    '- Confirm market, geography, time period, and target organization\n- Collect public evidence via focused web searches\n- Estimate missing figures with clear [S] / [E] provenance tags\n- Ensure all numbers and segments are consistent across every section',
+  );
   const [description, setDescription] = useState(
     initialAgent?.description ?? '',
   );
@@ -311,6 +412,12 @@ export function AgentBuilderWorkspace({
   // Workspace UI states
   const [saveNotice, setSaveNotice] = useState('');
   const [validationError, setValidationError] = useState('');
+
+  useEffect(() => {
+    if (!validationError) return;
+    const t = window.setTimeout(() => setValidationError(''), 3500);
+    return () => window.clearTimeout(t);
+  }, [validationError]);
   const [savingAction, setSavingAction] = useState<'draft' | 'publish' | null>(
     null,
   );
@@ -340,6 +447,7 @@ export function AgentBuilderWorkspace({
       instructions: agentInstructions.trim().length > 0,
       knowledge: knowledgeSources.length > 0,
       tools: enabledTools.length > 0,
+      prompt: systemPrompt.trim().length > 0,
     };
   }, [
     name,
@@ -347,6 +455,7 @@ export function AgentBuilderWorkspace({
     agentInstructions,
     knowledgeSources.length,
     enabledTools.length,
+    systemPrompt,
   ]);
 
   const draft: AgentDraft = useMemo(
@@ -510,13 +619,13 @@ export function AgentBuilderWorkspace({
       mergeAgentTools(prev, availableTools).map((tool) =>
         tool.id === editingToolId
           ? {
-              ...tool,
-              enabled: toolDraftEnabled,
-              scope: toolDraftScope.trim() || tool.scope,
-              endpoint: toolDraftEndpoint.trim() || tool.endpoint,
-              rateLimit: toolDraftRateLimit.trim() || tool.rateLimit,
-              selectedSubtools: toolDraftSubtools,
-            }
+            ...tool,
+            enabled: toolDraftEnabled,
+            scope: toolDraftScope.trim() || tool.scope,
+            endpoint: toolDraftEndpoint.trim() || tool.endpoint,
+            rateLimit: toolDraftRateLimit.trim() || tool.rateLimit,
+            selectedSubtools: toolDraftSubtools,
+          }
           : tool,
       ),
     );
@@ -600,67 +709,66 @@ export function AgentBuilderWorkspace({
 
   const fileDropZone = (
     <>
-        <input
-          ref={promptFileInputRef}
-          type="file"
-          multiple
-          accept=".pdf,.doc,.docx,.txt,.md,.csv,.xlsx,.pptx"
-          className="hidden"
-          onChange={handlePromptFilesInput}
-        />
-        <div
-          role="button"
-          tabIndex={0}
-          aria-label="Upload files: drag and drop or browse"
-          className={`w-full py-[28px] px-[20px] rounded-[var(--radius-md)] border border-dashed flex flex-col items-center justify-center text-center gap-[8px] cursor-pointer transition-colors duration-150 outline-none focus-visible:border-[var(--brand)] ${
-            isDraggingFiles
-              ? 'border-[#0b66e4] bg-[#f4f8ff]'
-              : 'border-[var(--border-default)] bg-[var(--bg-sidebar)] hover:border-[#91c0fa] hover:bg-[#f8fbff]'
+      <input
+        ref={promptFileInputRef}
+        type="file"
+        multiple
+        accept=".pdf,.doc,.docx,.txt,.md,.csv,.xlsx,.pptx"
+        className="hidden"
+        onChange={handlePromptFilesInput}
+      />
+      <div
+        role="button"
+        tabIndex={0}
+        aria-label="Upload files: drag and drop or browse"
+        className={`w-full py-[28px] px-[20px] rounded-[var(--radius-md)] border border-dashed flex flex-col items-center justify-center text-center gap-[8px] cursor-pointer transition-colors duration-150 outline-none focus-visible:border-[var(--brand)] ${isDraggingFiles
+          ? 'border-[#0b66e4] bg-[#f4f8ff]'
+          : 'border-[var(--border-default)] bg-[var(--bg-sidebar)] hover:border-[#91c0fa] hover:bg-[#f8fbff]'
           }`}
-          onClick={() => promptFileInputRef.current?.click()}
-          onKeyDown={(e) => {
-            if (e.key === 'Enter' || e.key === ' ') {
-              e.preventDefault();
-              promptFileInputRef.current?.click();
-            }
-          }}
-          onDragOver={(e) => {
+        onClick={() => promptFileInputRef.current?.click()}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
             e.preventDefault();
-            e.dataTransfer.dropEffect = 'copy';
-            if (!isDraggingFiles) setIsDraggingFiles(true);
-          }}
-          onDragLeave={(e) => {
-            if (!e.currentTarget.contains(e.relatedTarget as Node | null)) {
-              setIsDraggingFiles(false);
-            }
-          }}
-          onDrop={handlePromptFilesDrop}
-        >
-          <span className="w-[40px] h-[40px] rounded-[12px] bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-[#0b66e4] inline-flex items-center justify-center">
-            <Upload size={18} strokeWidth={1.75} />
-          </span>
-          <span className="text-[13px] font-medium text-[var(--text-primary)]">
-            {isDraggingFiles ? (
-              'Drop files to upload'
-            ) : (
-              <>
-                Drag and drop files here, or{' '}
-                <span className="text-[#0b66e4] underline underline-offset-2">
-                  browse
-                </span>
-              </>
-            )}
-          </span>
-          <span className="text-[11.5px] text-[var(--text-muted)]">
-            PDF, DOCX, TXT, MD, CSV, XLSX, PPTX
-          </span>
-        </div>
+            promptFileInputRef.current?.click();
+          }
+        }}
+        onDragOver={(e) => {
+          e.preventDefault();
+          e.dataTransfer.dropEffect = 'copy';
+          if (!isDraggingFiles) setIsDraggingFiles(true);
+        }}
+        onDragLeave={(e) => {
+          if (!e.currentTarget.contains(e.relatedTarget as Node | null)) {
+            setIsDraggingFiles(false);
+          }
+        }}
+        onDrop={handlePromptFilesDrop}
+      >
+        <span className="w-[40px] h-[40px] rounded-[12px] bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-[#0b66e4] inline-flex items-center justify-center">
+          <Upload size={18} strokeWidth={1.75} />
+        </span>
+        <span className="text-[13px] font-medium text-[var(--text-primary)]">
+          {isDraggingFiles ? (
+            'Drop files to upload'
+          ) : (
+            <>
+              Drag and drop files here, or{' '}
+              <span className="text-[#0b66e4] underline underline-offset-2">
+                browse
+              </span>
+            </>
+          )}
+        </span>
+        <span className="text-[11.5px] text-[var(--text-muted)]">
+          PDF, DOCX, TXT, MD, CSV, XLSX, PPTX
+        </span>
+      </div>
     </>
   );
 
   return (
-    <section className="flex flex-col gap-[16px] min-h-[calc(100vh-108px)] max-md:min-h-0">
-      <div className="sticky top-[60px] z-[20] -mt-[20px] pt-[20px] pb-[4px] -mb-[4px] flex flex-col gap-[10px] bg-[linear-gradient(180deg,#edf2fb_0%,#eef3fc_84%,rgba(238,243,252,0)_100%)] max-md:static max-md:m-0 max-md:p-0 max-md:bg-none">
+    <section className="flex flex-col gap-[13.5px] min-h-[calc(100vh-108px)] max-md:min-h-0">
+      <div className="sticky top-[60px] z-[20] -mt-5 pt-5 flex flex-col gap-[10px] bg-[var(--bg-app,#eef3fc)] max-md:static max-md:m-0 max-md:p-0 max-md:bg-none">
         {/* Studio Top Bar */}
         <div className="flex items-center justify-between gap-[16px] flex-wrap">
           <div className="flex items-center gap-[10px] min-w-0">
@@ -682,7 +790,7 @@ export function AgentBuilderWorkspace({
           </div>
 
 
-          <div className="flex items-center justify-end gap-[8px] flex-wrap">
+          <div className="flex items-start justify-end gap-[8px] flex-wrap self-start">
             {saveNotice && (
               <span className="inline-flex items-center gap-[5px] text-[12px] font-medium text-[#15803d] px-[6px]">
                 <Check size={13} strokeWidth={2.2} />
@@ -691,11 +799,10 @@ export function AgentBuilderWorkspace({
             )}
             <button
               type="button"
-              className={`inline-flex items-center justify-center gap-[6px] h-[32px] py-0 px-[12px] rounded-[var(--radius-sm)] text-[12px] font-medium leading-none cursor-pointer border whitespace-nowrap border-[var(--border-default)] bg-[var(--bg-surface)] text-[var(--text-primary)] ${
-                savingAction === 'draft'
-                  ? 'opacity-85 cursor-wait'
-                  : 'disabled:bg-[var(--bg-subtle)] disabled:text-[#8c8c94] disabled:border-[var(--border-default)] disabled:cursor-not-allowed'
-              }`}
+              className={`inline-flex items-center justify-center gap-[6px] h-[32px] py-0 px-[12px] rounded-[var(--radius-sm)] text-[12px] font-medium leading-none cursor-pointer border whitespace-nowrap border-[var(--border-default)] bg-[var(--bg-surface)] text-[var(--text-primary)] ${savingAction === 'draft'
+                ? 'opacity-85 cursor-wait'
+                : 'disabled:bg-[var(--bg-subtle)] disabled:text-[#8c8c94] disabled:border-[var(--border-default)] disabled:cursor-not-allowed'
+                }`}
               disabled={savingAction !== null}
               onClick={() => handleSaveOrPublish('draft')}
             >
@@ -710,11 +817,10 @@ export function AgentBuilderWorkspace({
             </button>
             <button
               type="button"
-              className={`inline-flex items-center justify-center gap-[6px] h-[32px] py-0 px-[12px] rounded-[var(--radius-sm)] text-[12px] font-medium leading-none cursor-pointer border whitespace-nowrap bg-[var(--accent-primary)] text-[var(--navy-foreground)] border-[var(--accent-primary)] ${
-                savingAction === 'publish'
-                  ? 'opacity-85 cursor-wait'
-                  : 'disabled:bg-[var(--bg-subtle)] disabled:text-[#8c8c94] disabled:border-[var(--border-default)] disabled:cursor-not-allowed'
-              }`}
+              className={`inline-flex items-center justify-center gap-[6px] h-[32px] py-0 px-[12px] rounded-[var(--radius-sm)] text-[12px] font-medium leading-none cursor-pointer border whitespace-nowrap bg-[var(--accent-primary)] text-[var(--navy-foreground)] border-[var(--accent-primary)] ${savingAction === 'publish'
+                ? 'opacity-85 cursor-wait'
+                : 'disabled:bg-[var(--bg-subtle)] disabled:text-[#8c8c94] disabled:border-[var(--border-default)] disabled:cursor-not-allowed'
+                }`}
               disabled={savingAction !== null}
               onClick={() => handleSaveOrPublish('published')}
             >
@@ -733,9 +839,10 @@ export function AgentBuilderWorkspace({
 
         {validationError && (
           <div
-            className="flex items-center justify-between gap-[12px] py-[10px] px-[14px] rounded-[var(--radius-md)] bg-[#fef2f2] border border-[#fecaca] text-[#b91c1c] text-[12.5px] font-medium"
+            className="fixed bottom-6 right-6 z-[70] flex items-center gap-[12px] py-[11px] px-[14px] rounded-[var(--radius-md)] bg-[var(--bg-surface)] border border-[var(--border-default)] shadow-[var(--shadow-popover)] text-[var(--text-primary)] text-[13px] font-medium animate-[confirmPop_0.16s_ease-out]"
             role="alert"
           >
+            <span className="h-[8px] w-[8px] rounded-full bg-[#dc2626] shrink-0" />
             <span>{validationError}</span>
             <button
               type="button"
@@ -750,7 +857,13 @@ export function AgentBuilderWorkspace({
       </div>
 
       {/* Body: configuration · live test chat */}
-      <div className="grid grid-cols-[minmax(0,1fr)_400px] gap-[16px] items-stretch h-[calc(100vh-150px)] min-h-[500px] max-[1280px]:grid-cols-[minmax(0,1fr)_360px] max-[900px]:grid-cols-1 max-[900px]:h-auto max-[900px]:min-h-0">
+      <div
+        className={`grid gap-[16px] items-stretch h-[calc(100vh-150px)] min-h-[500px] max-[900px]:grid-cols-1 max-[900px]:h-auto max-[900px]:min-h-0 ${
+          activeSection === 'general'
+            ? 'grid-cols-1'
+            : 'grid-cols-[minmax(0,1fr)_400px] max-[1280px]:grid-cols-[minmax(0,1fr)_360px]'
+        }`}
+      >
         {/* Center Focused Section Page */}
         <div className="bg-[var(--bg-surface)] border-0 rounded-[var(--radius-lg)] shadow-[var(--shadow-card)] flex flex-col h-full min-h-0 min-w-0 overflow-hidden max-[900px]:h-auto max-[900px]:overflow-y-visible max-md:static max-md:h-auto max-md:max-h-none max-md:overflow-y-visible">
           {/* Step tabs (in place of the section heading) */}
@@ -767,11 +880,10 @@ export function AgentBuilderWorkspace({
                   type="button"
                   role="tab"
                   aria-selected={isActive}
-                  className={`relative inline-flex items-center gap-[7px] h-[52px] px-[12px] max-[1280px]:px-[9px] max-[1280px]:gap-[6px] border-0 bg-transparent text-[13.5px] whitespace-nowrap cursor-pointer transition-colors duration-150 after:content-[''] after:absolute after:left-[8px] after:right-[8px] after:bottom-[-1px] after:h-[2px] after:rounded-full ${
-                    isActive
-                      ? 'text-[var(--navy)] font-semibold after:bg-[var(--navy)]'
-                      : 'text-[var(--text-secondary)] font-medium hover:text-[var(--text-primary)] after:bg-transparent hover:after:bg-[var(--border-default)]'
-                  }`}
+                  className={`relative inline-flex items-center gap-[7px] h-[52px] px-[12px] max-[1280px]:px-[9px] max-[1280px]:gap-[6px] border-0 bg-transparent text-[13.5px] whitespace-nowrap cursor-pointer transition-colors duration-150 after:content-[''] after:absolute after:left-[8px] after:right-[8px] after:bottom-[-1px] after:h-[2px] after:rounded-full ${isActive
+                    ? 'text-[var(--navy)] font-semibold after:bg-[var(--navy)]'
+                    : 'text-[var(--text-secondary)] font-medium hover:text-[var(--text-primary)] after:bg-transparent hover:after:bg-[var(--border-default)]'
+                    }`}
                   onClick={() => {
                     setActiveSection(sec.id);
                     setValidationError('');
@@ -810,60 +922,82 @@ export function AgentBuilderWorkspace({
           <div className="flex-1 min-h-0 overflow-y-auto py-[26px] px-[28px] max-[900px]:h-auto max-[900px]:overflow-y-visible max-md:static max-md:h-auto max-md:max-h-none max-md:overflow-y-visible max-md:px-[18px]">
             {/* 1. GENERAL */}
             {activeSection === 'general' && (
-              <div className="flex flex-col gap-[24px]">
-                <div className="flex flex-col gap-[6px]">
-                  <label
-                    className="text-[13px] font-medium text-[var(--text-primary)]"
-                    htmlFor="studio-agent-name"
-                  >
-                    Agent Name
-                  </label>
-                  <div className="relative flex items-center">
-                    <input
-                      id="studio-agent-name"
-                      type="text"
-                      className="w-full h-[32px] py-0 pr-[32px] pl-[2px] border-0 border-b-[1.5px] border-b-[var(--border-default)] rounded-none bg-transparent text-[var(--text-primary)] text-[15px] font-medium outline-none transition-[border-color] duration-150 focus:border-b-[#0b66e4] placeholder:text-[oklch(68%_0.025_258)] placeholder:font-normal"
-                      value={name}
-                      onChange={(e) => setName(e.target.value)}
-                      placeholder="e.g. Market Entry Analyst"
-                    />
-                    {name.trim().length > 0 && (
-                      <span
-                        className="absolute right-[4px] text-[#16a34a] inline-flex items-center"
-                        aria-hidden="true"
-                      >
-                        <Check size={14} strokeWidth={2.4} />
-                      </span>
-                    )}
-                  </div>
-                </div>
-
-                <InstructionField
-                  id="description"
-                  label="Description"
-                  value={description}
-                  onChange={setDescription}
-                  placeholder="You are Market Entry Analyst, an agent that researches regional demand, competitor presence, and launch readiness for new territories."
-                />
-
-                <div className="grid grid-cols-2 gap-[20px] items-start max-[1440px]:grid-cols-1 max-md:h-auto max-md:min-h-0">
+              <div className="flex min-h-full flex-col gap-[24px] animate-[slideFromLeft_0.22s_ease-out]">
+                <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] gap-[20px] items-start max-[900px]:grid-cols-1">
                   <div className="flex flex-col gap-[6px]">
-                    <label className="text-[13px] font-medium text-[var(--text-primary)]">
+                    <label
+                      className="text-[15px] font-medium text-[var(--text-primary)]"
+                      htmlFor="studio-agent-name"
+                    >
+                      Agent Name
+                    </label>
+                    <div className="relative flex items-center">
+                      <input
+                        id="studio-agent-name"
+                        type="text"
+                        className="w-full h-[32px] py-0 pr-[32px] pl-[2px] border-0 border-b-[1.5px] border-b-[var(--border-default)] rounded-none bg-transparent text-[var(--text-primary)] text-[15px] font-medium outline-none transition-[border-color] duration-150 focus:border-b-[#0b66e4] placeholder:text-[oklch(68%_0.025_258)] placeholder:font-normal"
+                        value={name}
+                        onChange={(e) => setName(e.target.value)}
+                        placeholder="e.g. Market Entry Analyst"
+                      />
+                      {name.trim().length > 0 && (
+                        <span
+                          className="absolute right-[4px] text-[#16a34a] inline-flex items-center"
+                          aria-hidden="true"
+                        >
+                          <Check size={14} strokeWidth={2.4} />
+                        </span>
+                      )}
+                    </div>
+                  </div>
+
+                  <div className="relative flex flex-col gap-[6px]">
+                    <label
+                      className="text-[15px] font-medium text-[var(--text-primary)]"
+                      htmlFor="studio-agent-category"
+                    >
                       Category
                     </label>
-                    <FilterSelect
-                      ariaLabel="Agent category"
-                      value={category}
-                      options={CATEGORY_OPTIONS}
-                      className="agent-category-select"
-                      onChange={(val) => {
-                        setCategory(val);
-                      }}
-                    />
+                    <button
+                      id="studio-agent-category"
+                      type="button"
+                      aria-label="Agent category"
+                      aria-expanded={categoryDropdownOpen}
+                      onClick={() => setCategoryDropdownOpen((o) => !o)}
+                      className="flex items-center justify-between w-full h-[32px] py-0 pr-[4px] pl-[2px] border-0 border-b-[1.5px] border-b-[var(--border-default)] rounded-none bg-transparent text-[var(--text-primary)] text-[14px] font-medium outline-none transition-[border-color] duration-150 hover:border-b-[#0b66e4] cursor-pointer"
+                    >
+                      <span className="truncate">{category}</span>
+                      <ChevronDown size={15} className="text-[var(--text-muted)] shrink-0" />
+                    </button>
+                    {categoryDropdownOpen && (
+                      <div className="absolute left-0 right-0 top-[62px] z-30 rounded-[10px] border border-[var(--border-default)] bg-[var(--bg-surface)] py-[6px] shadow-[var(--shadow-popover)] flex flex-col">
+                        {CATEGORY_OPTIONS.map((opt) => {
+                          const isSelected = category === opt.value;
+                          return (
+                            <button
+                              key={opt.value}
+                              type="button"
+                              onClick={() => {
+                                setCategory(opt.value);
+                                setCategoryDropdownOpen(false);
+                              }}
+                              className={`flex items-center justify-between w-full px-[12px] py-[8px] border-0 text-left text-[13.5px] cursor-pointer transition-colors ${
+                                isSelected
+                                  ? 'bg-[#eff6ff] font-medium text-[#0b66e4]'
+                                  : 'bg-transparent text-[var(--text-primary)] hover:bg-[var(--bg-sidebar)]'
+                              }`}
+                            >
+                              <span>{opt.label}</span>
+                              {isSelected && <Check size={14} className="text-[#0b66e4]" />}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    )}
                   </div>
 
                   <div className="flex flex-col gap-[6px]">
-                    <label className="text-[13px] font-medium text-[var(--text-primary)]">
+                    <label className="text-[15px] font-medium text-[var(--text-primary)]">
                       Avatar
                     </label>
                     <input
@@ -873,7 +1007,7 @@ export function AgentBuilderWorkspace({
                       onChange={handleAvatarUpload}
                       style={{ display: 'none' }}
                     />
-                    <div className="flex items-center justify-between flex-wrap gap-[10px]">
+                    <div className="flex items-center gap-[10px] h-[32px]">
                       <div className="flex items-center gap-[6px]">
                         {[0, 1, 2, 3, 4, 5].map((variantIdx) => (
                           <button
@@ -901,16 +1035,16 @@ export function AgentBuilderWorkspace({
                       <div className="flex items-center gap-[6px]">
                         <button
                           type="button"
-                          className="inline-flex items-center justify-center gap-[6px] h-[32px] py-0 px-[12px] rounded-[var(--radius-sm)] text-[12px] font-medium leading-none cursor-pointer border border-[var(--border-default)] bg-[var(--bg-surface)] text-[var(--text-primary)] whitespace-nowrap"
+                          className="inline-flex items-center justify-center gap-[6px] h-[30px] py-0 px-[10px] rounded-[var(--radius-sm)] text-[12px] font-medium leading-none cursor-pointer border border-[var(--border-default)] bg-[var(--bg-surface)] text-[var(--text-primary)] whitespace-nowrap"
                           onClick={() => avatarInputRef.current?.click()}
                         >
-                          <Upload size={13} strokeWidth={1.75} />
+                          <Upload size={12} strokeWidth={1.75} />
                           {avatarUrl ? 'Change' : 'Upload'}
                         </button>
                         {avatarUrl && (
                           <button
                             type="button"
-                            className="inline-flex items-center justify-center gap-[6px] h-[32px] py-0 px-[12px] rounded-[var(--radius-sm)] text-[12px] font-medium leading-none cursor-pointer border border-transparent bg-transparent text-[var(--text-muted)] whitespace-nowrap"
+                            className="inline-flex items-center justify-center gap-[6px] h-[30px] py-0 px-[10px] rounded-[var(--radius-sm)] text-[12px] font-medium leading-none cursor-pointer border border-transparent bg-transparent text-[var(--text-muted)] whitespace-nowrap"
                             onClick={() => setAvatarUrl(undefined)}
                           >
                             Reset
@@ -920,47 +1054,266 @@ export function AgentBuilderWorkspace({
                     </div>
                   </div>
                 </div>
+
+                {(() => {
+                  const aiQuestions = [
+                    {
+                      key: 'description',
+                      label: 'What you want to build?',
+                      summaryLabel: 'Agent purpose',
+                      placeholder: 'e.g. An agent that researches regional demand, competitor presence, and launch readiness for new territories.',
+                      value: description,
+                      onChange: (val: string) => setDescription(val),
+                    },
+                    {
+                      key: 'audience',
+                      label: 'Who will use this agent?',
+                      summaryLabel: 'Target users',
+                      placeholder: 'e.g. Executive leadership, strategy analysts, and regional launch teams',
+                      value: aiAnswers.audience,
+                      onChange: (val: string) => setAiAnswers((prev) => ({ ...prev, audience: val })),
+                    },
+                    {
+                      key: 'deliverables',
+                      label: 'What key outputs or deliverables should it produce?',
+                      summaryLabel: 'Key deliverables',
+                      placeholder: 'e.g. Market sizing, regulatory checklists, and phased entry plans',
+                      value: aiAnswers.deliverables,
+                      onChange: (val: string) => setAiAnswers((prev) => ({ ...prev, deliverables: val })),
+                    },
+                    {
+                      key: 'tone',
+                      label: 'What tone, format, or constraints should it follow?',
+                      summaryLabel: 'Tone & constraints',
+                      placeholder: 'e.g. Concise, data-backed, cite sources, flag assumptions clearly',
+                      value: aiAnswers.tone,
+                      onChange: (val: string) => setAiAnswers((prev) => ({ ...prev, tone: val })),
+                    },
+                    {
+                      key: 'scope',
+                      label: 'Any specific regions, data sources, or domain rules?',
+                      summaryLabel: 'Scope & domain rules',
+                      placeholder: 'e.g. Focus on South Asia; prioritize official filings and trade portals',
+                      value: aiAnswers.scope,
+                      onChange: (val: string) => setAiAnswers((prev) => ({ ...prev, scope: val })),
+                    },
+                    {
+                      key: 'sources',
+                      label: 'What data sources or knowledge should it prioritize?',
+                      summaryLabel: 'Priority sources',
+                      placeholder: 'e.g. Internal playbooks, government filings, and industry reports',
+                      value: aiAnswers.sources,
+                      onChange: (val: string) => setAiAnswers((prev) => ({ ...prev, sources: val })),
+                    },
+                    {
+                      key: 'format',
+                      label: 'How should the final output be structured?',
+                      summaryLabel: 'Output structure',
+                      placeholder: 'e.g. Executive summary first, followed by tables and bullet points',
+                      value: aiAnswers.format,
+                      onChange: (val: string) => setAiAnswers((prev) => ({ ...prev, format: val })),
+                    },
+                    {
+                      key: 'edgeCases',
+                      label: 'How should it handle missing data or edge cases?',
+                      summaryLabel: 'Edge-case handling',
+                      placeholder: 'e.g. Flag assumptions clearly and ask for missing details',
+                      value: aiAnswers.edgeCases,
+                      onChange: (val: string) => setAiAnswers((prev) => ({ ...prev, edgeCases: val })),
+                    },
+                  ] as const;
+
+                  const completedQuestions = aiQuestions.slice(0, aiStepCount - 1);
+                  const activeQuestion = aiQuestions[aiStepCount - 1];
+
+                  return (
+                    <>
+                      {/* Completed / Sent Questions stacked below Agent Name / Category / Avatar */}
+                      {completedQuestions.length > 0 && (
+                        <div className="flex flex-col gap-[14px]">
+                          {completedQuestions.map((q) => (
+                            <div key={q.key} className="flex flex-col gap-[4px]">
+                              <label
+                                htmlFor={`ai-q-done-${q.key}`}
+                                className="text-[15px] font-medium text-[#0f172a]"
+                              >
+                                {q.summaryLabel}
+                              </label>
+                              <div className="relative flex items-center">
+                                <input
+                                  id={`ai-q-done-${q.key}`}
+                                  type="text"
+                                  value={q.value}
+                                  onChange={(e) => q.onChange(e.target.value)}
+                                  className="w-full h-[32px] py-0 pr-[28px] pl-[2px] border-0 rounded-none bg-transparent text-[var(--text-secondary)] text-[15px] outline-none"
+                                />
+                                <span
+                                  className="absolute right-[4px] text-[#16a34a] inline-flex items-center"
+                                  aria-hidden="true"
+                                >
+                                  <Check size={14} strokeWidth={2.4} />
+                                </span>
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      )}
+
+                      {/* Current Active Question frozen at the bottom */}
+                      {activeQuestion && (
+                        <div className="sticky bottom-0 z-10 mt-auto bg-[var(--bg-surface)] pt-[16px] pb-[4px] flex flex-col gap-[8px]">
+                          <label
+                            key={activeQuestion.key}
+                            htmlFor={`ai-q-${activeQuestion.key}`}
+                            className="w-fit text-[18px] font-medium bg-gradient-to-r from-[#031b4e] to-[#0b66e4] bg-clip-text text-transparent animate-[questionReveal_0.55s_ease-out]"
+                          >
+                            {activeQuestion.label}
+                          </label>
+                          <div className="rounded-[18px] p-[1px] bg-gradient-to-br from-[#031b4e] to-[#0b66e4] shadow-[0_6px_24px_rgba(15,23,42,0.06)] transition-shadow duration-200 focus-within:shadow-[0_8px_28px_rgba(11,102,228,0.12)]">
+                            <div className="rounded-[17px] bg-white px-[16px] pt-[12px] pb-[10px] flex flex-col gap-[10px]">
+                              <div className="relative flex items-center">
+                                <input
+                                  id={`ai-q-${activeQuestion.key}`}
+                                  type="text"
+                                  value={activeQuestion.value}
+                                  disabled={isAdvancingQuestion}
+                                  onChange={(e) => activeQuestion.onChange(e.target.value)}
+                                  onKeyDown={(e) => {
+                                    if (e.key === 'Enter' && !isAdvancingQuestion && activeQuestion.value.trim()) {
+                                      e.preventDefault();
+                                      (e.currentTarget.closest('div')?.parentElement?.querySelector('button[aria-label="Send"], button[aria-label="Generate"]') as HTMLButtonElement | null)?.click();
+                                    }
+                                  }}
+                                  placeholder={typedPlaceholder}
+                                  className="w-full h-[32px] py-0 pr-[8px] pl-0 border-0 rounded-none bg-transparent text-[#0f172a] text-[14px] outline-none placeholder:text-[#94a3b8] placeholder:font-normal disabled:opacity-50 disabled:cursor-not-allowed"
+                                />
+                              </div>
+                              <div className="flex items-center justify-between gap-2">
+                                <div className="inline-flex items-center gap-[8px] rounded-full border border-[#e2e8f0] bg-[#f8fafc] px-[10px] py-[4px]">
+                                  <span className="h-[5px] w-[52px] overflow-hidden rounded-full bg-[#e2e8f0]">
+                                    <span
+                                      className="block h-full rounded-full bg-gradient-to-r from-[#031b4e] to-[#0b66e4] transition-[width] duration-300 ease-out"
+                                      style={{ width: `${(aiStepCount / 8) * 100}%` }}
+                                    />
+                                  </span>
+                                  <span className="text-[11.5px] font-medium text-[#334155] tabular-nums">
+                                    {aiStepCount} / 8
+                                  </span>
+                                </div>
+                                <div className="flex items-center gap-[6px]">
+                                  <button
+                                    type="button"
+                                    aria-label="Voice mode"
+                                    title="Voice mode"
+                                    className="inline-flex items-center justify-center h-[32px] w-[32px] rounded-full border border-[#e2e8f0] bg-white text-[#0b66e4] cursor-pointer hover:bg-[#f8fafc] shrink-0"
+                                  >
+                                    <AudioLines size={18} />
+                                  </button>
+                            <button
+                              type="button"
+                              disabled={isAdvancingQuestion || !activeQuestion.value.trim()}
+                              onClick={() => {
+                                setIsAdvancingQuestion(true);
+                                window.setTimeout(() => {
+                                  if (aiStepCount < 8) {
+                                    setAiStepCount((c) => Math.min(8, c + 1));
+                                    setIsAdvancingQuestion(false);
+                                  } else {
+                                    const agentTitle = name.trim() || 'Specialist Agent';
+                                    const goal = description.trim();
+                                    const audience = aiAnswers.audience.trim() || 'internal teams and decision-makers';
+                                    const deliverables = aiAnswers.deliverables.trim() || 'structured analysis and actionable recommendations';
+                                    const tone = aiAnswers.tone.trim() || 'concise, clear, and evidence-based';
+                                    const scope = aiAnswers.scope.trim() || 'all relevant public and attached sources';
+
+                                    const nextRole = `Senior ${agentTitle} supporting ${audience}.`;
+                                    const nextInstructions = [
+                                      `Goal:\n${goal}`,
+                                      `\nDeliverables:\n- Produce ${deliverables}`,
+                                      `- Tailor outputs for ${audience}`,
+                                      `- Operate within scope: ${scope}`,
+                                    ].join('\n');
+                                    const nextLimitations = [
+                                      `- Maintain a ${tone} style`,
+                                      `- Cite sources and clearly flag assumptions`,
+                                      `- Ask clarifying questions if key details are missing`,
+                                    ].join('\n');
+
+                                    const combinedPrompt = [
+                                      `# ${agentTitle}`,
+                                      '',
+                                      `## Role`,
+                                      nextRole,
+                                      '',
+                                      `## Goal`,
+                                      goal,
+                                      '',
+                                      `## Instructions`,
+                                      nextInstructions,
+                                      '',
+                                      `## Limitations & Constraints`,
+                                      nextLimitations,
+                                    ].join('\n');
+
+                                    setRole(nextRole);
+                                    setAgentInstructions(nextInstructions);
+                                    setLimitations(nextLimitations);
+                                    setSystemPrompt(combinedPrompt);
+                                    setIsAdvancingQuestion(false);
+                                    setActiveSection('instructions');
+                                  }
+                                }, 350);
+                              }}
+                              className={`inline-flex items-center justify-center h-[32px] rounded-full border-0 bg-[#0b66e4] text-white cursor-pointer hover:bg-[#0953ba] disabled:opacity-45 disabled:cursor-not-allowed shrink-0 ${
+                                aiStepCount === 8 ? 'px-[14px] gap-[6px] text-[12.5px] font-medium' : 'w-[32px]'
+                              }`}
+                              aria-label={aiStepCount === 8 ? 'Generate' : 'Send'}
+                            >
+                              {isAdvancingQuestion ? (
+                                <Loader2 size={14} className="animate-spin" />
+                              ) : aiStepCount === 8 ? (
+                                <>
+                                  <Sparkles size={13} />
+                                  Generate
+                                </>
+                              ) : (
+                                <Send size={14} />
+                              )}
+                            </button>
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      )}
+                    </>
+                  );
+                })()}
               </div>
             )}
 
             {/* 2. INSTRUCTIONS */}
             {activeSection === 'instructions' && (
-              <div className="flex flex-col gap-[28px]">
-                <div className="flex flex-col gap-[24px]">
-                  <InstructionField
-                    id="role"
-                    label="Role"
-                    value={role}
-                    onChange={setRole}
-                    placeholder={'Act as a senior market strategy analyst with over 10 years of experience.\nCommunicate clearly, efficiently, and with purpose.'}
-                  />
-                  <InstructionField
-                    id="agentInstructions"
-                    label="Agent instructions"
-                    value={agentInstructions}
-                    onChange={setAgentInstructions}
-                    placeholder={"Main task:\nAnalyse the user's request and identify the most relevant approach.\n1. Ask for missing details that change the answer.\n2. Work through the request using the attached knowledge.\n3. Return a short summary first, then the details."}
-                  />
-                  <InstructionField
-                    id="limitations"
-                    label="Limitations and restrictions"
-                    value={limitations}
-                    onChange={setLimitations}
-                    placeholder={"Always clarify the user's intent if the input is vague or lacks critical details.\nRemain proactive, concise, and helpful in all responses."}
-                  />
-                  <InstructionSectionsEditor
-                    sections={extraSections}
-                    onChange={setExtraSections}
-                  />
+              <div className="flex h-full flex-col gap-[12px]">
+                <div className="flex items-center justify-between gap-2">
+                  <label
+                    htmlFor="instructionsEditor"
+                    className="text-[15px] font-semibold text-[#0f172a]"
+                  >
+                    Instructions
+                  </label>
                 </div>
-
-                <AgentSkillsSection
-                  skills={skills}
-                  onChange={setSkills}
+                <textarea
+                  id="instructionsEditor"
+                  value={agentInstructions}
+                  onChange={(e) => setAgentInstructions(e.target.value)}
+                  spellCheck={false}
+                  placeholder="Enter the agent's role, goal, responsibilities, limitations, and skills..."
+                  className="flex-1 min-h-[260px] w-full resize-none rounded-[10px] border border-[#e2e8f0] bg-[#f8fafc] p-[16px] font-mono text-[12.5px] leading-[1.65] text-[#0f172a] outline-none"
                 />
 
-                <div className="flex flex-col gap-[8px]">
-                  <span className="text-[13px] font-semibold text-[var(--text-primary)]">
+                <div className="flex flex-col gap-[12px] pt-[12px] shrink-0">
+                  <span className="text-[15px] font-semibold text-[var(--text-primary)]">
                     Reference files
                   </span>
                   {fileDropZone}
@@ -972,21 +1325,19 @@ export function AgentBuilderWorkspace({
                         .map((src) => (
                           <div
                             key={src.id}
-                            className="flex items-center justify-between gap-[12px] py-[10px] px-[14px] rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-surface)]"
+                            className="flex items-center justify-between gap-3 py-[9px] px-[12px] rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--bg-surface)]"
                           >
-                            <div className="flex items-center gap-[11px] min-w-0">
-                              <span className="w-[30px] h-[30px] rounded-[8px] bg-[var(--bg-sidebar)] border border-[var(--border-subtle)] text-[#0b66e4] inline-flex items-center justify-center shrink-0">
-                                <FileText size={15} strokeWidth={1.75} />
+                            <div className="flex items-center gap-[10px] min-w-0">
+                              <span className="w-[30px] h-[30px] rounded-[7px] bg-[#fef2f2] text-[#dc2626] inline-flex items-center justify-center shrink-0">
+                                <FileText size={16} strokeWidth={1.75} />
                               </span>
                               <div className="min-w-0">
-                                <div className="text-[13px] font-medium text-[var(--text-primary)] whitespace-nowrap overflow-hidden text-ellipsis">
+                                <div className="text-[15px] font-medium text-[var(--text-primary)] whitespace-nowrap overflow-hidden text-ellipsis">
                                   {src.name}
                                 </div>
-                                {src.sizeLabel && (
-                                  <div className="text-[11.5px] text-[var(--text-muted)]">
-                                    {src.sizeLabel}
-                                  </div>
-                                )}
+                                <div className="text-[11.5px] text-[var(--text-muted)]">
+                                  {src.sizeLabel ?? src.detail}
+                                </div>
                               </div>
                             </div>
                             <button
@@ -1005,7 +1356,6 @@ export function AgentBuilderWorkspace({
                 </div>
               </div>
             )}
-
             {/* 3. KNOWLEDGE */}
             {activeSection === 'knowledge' && (
               <div className="flex flex-col gap-[24px]">
@@ -1086,11 +1436,10 @@ export function AgentBuilderWorkspace({
                       key={tool.id}
                       role="button"
                       tabIndex={0}
-                      className={`flex cursor-pointer flex-col gap-3.5 rounded-[var(--radius-lg)] border bg-[var(--bg-surface)] p-5 text-left transition-colors duration-140 ${
-                        tool.enabled
-                          ? 'border-[#0b66e4]'
-                          : 'border-[var(--border-default)] hover:border-[#cbd5e1]'
-                      }`}
+                      className={`flex cursor-pointer flex-col gap-3.5 rounded-[var(--radius-lg)] border bg-[var(--bg-surface)] p-5 text-left transition-colors duration-140 ${tool.enabled
+                        ? 'border-[#0b66e4]'
+                        : 'border-[var(--border-default)] hover:border-[#cbd5e1]'
+                        }`}
                       onClick={() => openToolConfigModal(tool)}
                       onKeyDown={(event) => {
                         if (event.key === 'Enter' || event.key === ' ') {
@@ -1113,11 +1462,10 @@ export function AgentBuilderWorkspace({
                             </span>
                             <div className="flex items-center gap-1.5">
                               <span
-                                className={`h-[6px] w-[6px] shrink-0 rounded-full ${
-                                  tool.connected
-                                    ? 'bg-[#16a34a]'
-                                    : 'bg-[#d97706]'
-                                }`}
+                                className={`h-[6px] w-[6px] shrink-0 rounded-full ${tool.connected
+                                  ? 'bg-[#16a34a]'
+                                  : 'bg-[#d97706]'
+                                  }`}
                               />
                               <span className="text-[11.5px] font-medium text-[var(--text-muted)]">
                                 {tool.connected ? 'Connected' : 'Setup Pending'}
@@ -1135,16 +1483,14 @@ export function AgentBuilderWorkspace({
                             e.stopPropagation();
                             toggleToolEnabled(tool.id);
                           }}
-                          className={`inline-flex h-[22px] w-[40px] shrink-0 cursor-pointer items-center rounded-full border-0 p-[2px] transition-colors duration-150 ${
-                            tool.enabled
-                              ? 'bg-[var(--navy)]'
-                              : 'bg-[var(--border-strong)]'
-                          }`}
+                          className={`inline-flex h-[22px] w-[40px] shrink-0 cursor-pointer items-center rounded-full border-0 p-[2px] transition-colors duration-150 ${tool.enabled
+                            ? 'bg-[var(--navy)]'
+                            : 'bg-[var(--border-strong)]'
+                            }`}
                         >
                           <span
-                            className={`h-[18px] w-[18px] rounded-full bg-white transition-transform duration-150 ${
-                              tool.enabled ? 'translate-x-[18px]' : ''
-                            }`}
+                            className={`h-[18px] w-[18px] rounded-full bg-white transition-transform duration-150 ${tool.enabled ? 'translate-x-[18px]' : ''
+                              }`}
                           />
                         </button>
                       </div>
@@ -1168,16 +1514,49 @@ export function AgentBuilderWorkspace({
               </div>
             )}
 
+            {/* 5. PROMPT */}
+            {activeSection === 'prompt' && (
+              <div className="flex h-full flex-col gap-[12px]">
+                <div className="flex items-center justify-between gap-2">
+                  <label
+                    htmlFor="systemPrompt"
+                    className="text-[15px] font-semibold text-[#0f172a]"
+                  >
+                    Prompt
+                  </label>
+                </div>
+                <textarea
+                  id="systemPrompt"
+                  value={systemPrompt}
+                  onChange={(e) => setSystemPrompt(e.target.value)}
+                  spellCheck={false}
+                  placeholder="Enter the system prompt or template for this agent..."
+                  className="flex-1 min-h-0 w-full resize-none rounded-[10px] border border-[#e2e8f0] bg-[#f8fafc] p-[16px] font-mono text-[12.5px] leading-[1.65] text-[#0f172a] outline-none"
+                />
+              </div>
+            )}
+
           </div>
 
         </div>
 
-        {/* Right: always-visible test chat */}
-        <AgentTestPanel
-          draft={draft}
-          avatarVariant={avatarVariant}
-          avatarUrl={avatarUrl}
-        />
+        {/* Right: always-visible test chat (hidden on General tab) */}
+        {activeSection !== 'general' && (
+          <div className="h-full min-h-0 animate-[slideFromRight_0.22s_ease-out]">
+            <AgentTestPanel
+              draft={draft}
+              avatarVariant={avatarVariant}
+              avatarUrl={avatarUrl}
+              onFillMissingInstructions={(patch) => {
+                if (patch.role !== undefined) setRole(patch.role);
+                if (patch.agentInstructions !== undefined) {
+                  setAgentInstructions(patch.agentInstructions);
+                }
+                if (patch.limitations !== undefined) setLimitations(patch.limitations);
+              }}
+            />
+          </div>
+        )}
       </div>
 
       {/* Knowledge Source Modal */}
@@ -1237,7 +1616,7 @@ export function AgentBuilderWorkspace({
 
                 <div className="flex flex-col gap-[6px]">
                   <label
-                    className="text-[13px] font-medium text-[var(--text-primary)]"
+                    className="text-[15px] font-medium text-[var(--text-primary)]"
                     htmlFor="knowledge-source-name"
                   >
                     Source Label
@@ -1255,7 +1634,7 @@ export function AgentBuilderWorkspace({
                 {activeModalConnector.type !== 'files' && (
                   <div className="flex flex-col gap-[6px]">
                     <label
-                      className="text-[13px] font-medium text-[var(--text-primary)]"
+                      className="text-[15px] font-medium text-[var(--text-primary)]"
                       htmlFor="knowledge-source-detail"
                     >
                       {activeModalConnector.fieldLabel}
@@ -1345,7 +1724,7 @@ export function AgentBuilderWorkspace({
 
                   <div className="flex flex-col gap-[6px]">
                     <label
-                      className="text-[13px] font-medium text-[var(--text-primary)]"
+                      className="text-[15px] font-medium text-[var(--text-primary)]"
                       htmlFor="tool-scope-input"
                     >
                       Access Scope / Channel
@@ -1361,7 +1740,7 @@ export function AgentBuilderWorkspace({
 
                   <div className="flex flex-col gap-[6px]">
                     <label
-                      className="text-[13px] font-medium text-[var(--text-primary)]"
+                      className="text-[15px] font-medium text-[var(--text-primary)]"
                       htmlFor="tool-endpoint-input"
                     >
                       Endpoint
@@ -1377,7 +1756,7 @@ export function AgentBuilderWorkspace({
 
                   <div className="flex flex-col gap-[6px]">
                     <label
-                      className="text-[13px] font-medium text-[var(--text-primary)]"
+                      className="text-[15px] font-medium text-[var(--text-primary)]"
                       htmlFor="tool-rate-input"
                     >
                       Rate Limit
@@ -1400,8 +1779,8 @@ export function AgentBuilderWorkspace({
                     .toLowerCase();
                   const filteredSubtools = normalizedSubQuery
                     ? availableSubtools.filter((sub) =>
-                        sub.toLowerCase().includes(normalizedSubQuery),
-                      )
+                      sub.toLowerCase().includes(normalizedSubQuery),
+                    )
                     : availableSubtools;
 
                   return (

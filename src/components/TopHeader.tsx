@@ -93,9 +93,6 @@ export function TopHeader({
               <span className="text-[12.5px] font-medium text-[var(--navy-foreground)]">
                 {account.name}
               </span>
-              <span className="text-[11.5px] text-[oklch(82%_0.02_255)] max-md:hidden">
-                {account.email}
-              </span>
             </span>
             <ChevronDown
               size={14}
@@ -107,7 +104,7 @@ export function TopHeader({
           </button>
 
           {accountOpen && (
-            <div className="absolute top-[calc(100%+8px)] right-0 z-40 w-full overflow-hidden rounded-[var(--radius-lg)] border border-border-default bg-surface shadow-[var(--shadow-popover)] max-md:w-[220px]">
+            <div className="absolute top-[calc(100%+8px)] right-0 z-40 w-[240px] overflow-hidden rounded-[var(--radius-lg)] border border-border-default bg-surface shadow-[var(--shadow-popover)] max-md:w-[220px]">
               <div className="flex items-center gap-[10px] border-b border-border-subtle p-[14px]">
                 <div className="min-w-0">
                   <div className="text-[13.5px] font-semibold text-text-primary">

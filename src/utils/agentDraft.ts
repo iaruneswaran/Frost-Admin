@@ -5,7 +5,7 @@ import type {
   InstructionSection,
 } from '../types';
 
-export type BuilderStep = 'general' | 'instructions' | 'knowledge' | 'tools';
+export type BuilderStep = 'general' | 'instructions' | 'knowledge' | 'tools' | 'prompt';
 
 /** Everything the test chat reads from the agent builder. */
 export interface AgentDraft {

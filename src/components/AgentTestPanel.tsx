@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
-import { RotateCcw, Send } from 'lucide-react';
+import { AudioLines, RotateCcw, Send } from 'lucide-react';
 import type { AgentDraft } from '../utils/agentDraft';
 import { AgentAvatar } from './AgentAvatar';
 
@@ -146,16 +146,46 @@ function generateReply(
   return { text: lines.join('\n'), trace };
 }
 
+function BotBubbleAvatar({ size = 22 }: { size?: number }) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 32 32"
+      fill="none"
+      aria-hidden="true"
+      className="shrink-0"
+    >
+      <defs>
+        <linearGradient id="botBubbleGrad" x1="4" y1="3" x2="28" y2="29" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#3b82f6" />
+          <stop offset="100%" stopColor="#0b66e4" />
+        </linearGradient>
+      </defs>
+      <path
+        d="M16 3C8.82 3 3 8.15 3 14.5c0 3.74 2.02 7.06 5.15 9.15l-1.4 4.35a.6.6 0 0 0 .82.73l4.98-2.28c1.1.23 2.26.35 3.45.35 7.18 0 13-5.15 13-11.5S23.18 3 16 3Z"
+        fill="url(#botBubbleGrad)"
+      />
+      <rect x="11" y="10.5" width="3.2" height="7.5" rx="1.6" fill="#ffffff" />
+      <rect x="17.8" y="10.5" width="3.2" height="7.5" rx="1.6" fill="#ffffff" />
+    </svg>
+  );
+}
+
 interface AgentTestPanelProps {
   draft: AgentDraft;
   avatarVariant: number;
   avatarUrl?: string;
+  onFillMissingInstructions?: (
+    patch: Partial<Pick<AgentDraft, 'role' | 'agentInstructions' | 'limitations'>>,
+  ) => void;
 }
 
 export function AgentTestPanel({
   draft,
   avatarVariant,
   avatarUrl,
+  onFillMissingInstructions,
 }: AgentTestPanelProps) {
   const [messages, setMessages] = useState<TestMessage[]>([]);
   const [input, setInput] = useState('');
@@ -175,6 +205,29 @@ export function AgentTestPanel({
   const replyTimer = useRef<number | null>(null);
 
   const displayName = draft.name.trim() || 'Your agent';
+  const missingFields = useMemo(() => {
+    const missing: string[] = [];
+    if (!draft.role.trim()) missing.push('Role');
+    if (!draft.agentInstructions.trim()) missing.push('Agent instructions');
+    if (!draft.limitations.trim()) missing.push('Limitations');
+    return missing;
+  }, [draft.role, draft.agentInstructions, draft.limitations]);
+
+  const handleCompleteMissing = () => {
+    if (!onFillMissingInstructions) return;
+    const topic = draft.description.trim() || `${displayName} tasks`;
+    const patch: Partial<Pick<AgentDraft, 'role' | 'agentInstructions' | 'limitations'>> = {};
+    if (!draft.role.trim()) {
+      patch.role = `Senior ${displayName} focused on ${topic}.`;
+    }
+    if (!draft.agentInstructions.trim()) {
+      patch.agentInstructions = `Goal:\nDeliver clear, structured, and actionable outputs for ${topic}.\n\nResponsibilities:\n- Clarify scope and missing details before starting\n- Use attached knowledge and verified data\n- Present a concise executive summary followed by supporting details`;
+    }
+    if (!draft.limitations.trim()) {
+      patch.limitations = `- Cite sources and highlight key assumptions\n- Do not fabricate data or unverified claims\n- Ask for clarification when requirements are ambiguous`;
+    }
+    onFillMissingInstructions(patch);
+  };
   const draftKey = useMemo(() => JSON.stringify(draft), [draft]);
   /** The configuration the latest answer was generated from. */
   const [answeredKey, setAnsweredKey] = useState(draftKey);
@@ -265,16 +318,12 @@ export function AgentTestPanel({
     setAnsweredKey(draftKey);
   };
 
+  const botName = 'Atlas Assistant';
   const agentLabel = (
     <div className="flex items-center gap-[8px]">
-      <AgentAvatar
-        name={draft.name}
-        variant={avatarVariant}
-        avatarUrl={avatarUrl}
-        size={22}
-      />
+      <BotBubbleAvatar size={22} />
       <span className="text-[12.5px] font-semibold text-[var(--text-primary)]">
-        {displayName}
+        {botName}
       </span>
     </div>
   );
@@ -285,29 +334,11 @@ export function AgentTestPanel({
       aria-label="Agent test chat"
     >
       {/* Header */}
-      <div className="flex items-center justify-between gap-[12px] h-[52px] px-[18px] border-b border-[var(--border-subtle)] shrink-0">
+      <div className="flex items-center gap-[10px] h-[52px] px-[18px] border-b border-[var(--border-subtle)] shrink-0">
+        <BotBubbleAvatar size={24} />
         <span className="text-[15px] font-semibold text-[var(--text-primary)] truncate">
-          {displayName}
+          {botName}
         </span>
-        <div className="flex items-center gap-[14px] shrink-0">
-          <span
-            className="inline-flex items-center gap-[6px] py-[2px] px-[9px] rounded-[6px] border border-[var(--border-default)] bg-[var(--bg-surface)] text-[11.5px] font-medium leading-[1.45] text-[var(--text-primary)]"
-            title="The last answer re-runs after every change"
-          >
-            <span className="w-[6px] h-[6px] rounded-full bg-[#16a34a] shrink-0" />
-            Live
-          </span>
-          <button
-            type="button"
-            className="inline-flex items-center justify-center w-[28px] h-[28px] rounded-[6px] border-0 bg-transparent text-[var(--text-muted)] cursor-pointer hover:text-[var(--text-primary)] disabled:opacity-40 disabled:cursor-not-allowed"
-            onClick={resetChat}
-            disabled={messages.length === 0}
-            aria-label="New chat"
-            title="New chat"
-          >
-            <RotateCcw size={15} strokeWidth={1.8} />
-          </button>
-        </div>
       </div>
 
       {/* Conversation */}
@@ -316,11 +347,34 @@ export function AgentTestPanel({
         className="flex-1 min-h-0 overflow-y-auto py-[18px] px-[18px] flex flex-col gap-[20px]"
       >
         <div className="flex flex-col gap-[6px]">
-          {agentLabel}
-          <p className="m-0 pl-[30px] text-[13.5px] leading-[1.6] text-[var(--text-primary)]">
-            Hello! I'm {displayName}. What can I assist you with today?
+          <p className="m-0 text-[13.5px] leading-[1.6] text-[var(--text-primary)]">
+            Hello! I'm {botName}.
+            <br />
+            What can I assist you with today?
           </p>
         </div>
+
+        {missingFields.length > 0 && (
+          <div className="rounded-[var(--radius-md)] border border-[var(--border-default)] bg-[var(--bg-sidebar)] p-[12px] flex flex-col gap-[8px]">
+            <div className="text-[12.5px] font-semibold text-[var(--text-primary)]">
+              Missing instructions: {missingFields.join(', ')}
+            </div>
+            <p className="m-0 text-[12px] leading-[1.5] text-[var(--text-muted)]">
+              Complete these fields so {displayName} can respond accurately.
+            </p>
+            {onFillMissingInstructions && (
+              <div>
+                <button
+                  type="button"
+                  onClick={handleCompleteMissing}
+                  className="inline-flex items-center gap-[6px] h-[28px] px-[10px] rounded-[var(--radius-sm)] border border-[var(--border-default)] bg-[var(--bg-surface)] text-[12px] font-medium text-[var(--text-primary)] cursor-pointer hover:bg-[var(--bg-subtle)]"
+                >
+                  Complete missing fields
+                </button>
+              </div>
+            )}
+          </div>
+        )}
 
         {messages.map((msg, index) => {
           const isLastAgent =
@@ -362,8 +416,7 @@ export function AgentTestPanel({
 
         {isReplying && (
           <div className="flex flex-col gap-[6px]">
-            {agentLabel}
-            <span className="pl-[30px] text-[13px] text-[var(--text-muted)]">
+            <span className="text-[13px] text-[var(--text-muted)]">
               Typing…
             </span>
           </div>
@@ -373,31 +426,45 @@ export function AgentTestPanel({
 
       {/* Composer */}
       <form
-        className="shrink-0 flex items-end gap-[8px] p-[14px] border-t border-[var(--border-subtle)]"
+        className="shrink-0 p-[14px] border-t border-[var(--border-subtle)]"
         onSubmit={(e) => {
           e.preventDefault();
           send();
         }}
       >
-        <textarea
-          ref={inputRef}
-          rows={1}
-          className="flex-1 min-w-0 max-h-[120px] resize-none rounded-[8px] border border-[var(--border-default)] bg-[var(--bg-surface)] py-[8px] px-[12px] text-[13.5px] leading-[1.5] text-[var(--text-primary)] outline-none placeholder:text-[oklch(68%_0.025_258)]"
-          value={input}
-          onChange={(e) => setInput(e.target.value)}
-          onKeyDown={handleInputKeyDown}
-          placeholder="Type a message"
-          aria-label="Test message"
-        />
-        <button
-          type="submit"
-          className="inline-flex items-center justify-center w-[38px] h-[38px] shrink-0 rounded-[8px] border-0 bg-[var(--navy)] text-[var(--navy-foreground)] cursor-pointer disabled:bg-[var(--bg-subtle)] disabled:text-[var(--text-muted)] disabled:cursor-not-allowed"
-          disabled={!input.trim() || isReplying}
-          aria-label="Send"
-          title="Send"
-        >
-          <Send size={15} strokeWidth={1.9} />
-        </button>
+        <div className="rounded-[18px] p-[1px] bg-gradient-to-br from-[#031b4e] to-[#0b66e4] shadow-[0_6px_24px_rgba(15,23,42,0.06)] transition-shadow duration-200 focus-within:shadow-[0_8px_28px_rgba(11,102,228,0.12)]">
+          <div className="rounded-[17px] bg-white px-[14px] pt-[10px] pb-[8px] flex flex-col gap-[8px]">
+            <textarea
+              ref={inputRef}
+              rows={1}
+              className="w-full min-w-0 max-h-[120px] resize-none border-0 bg-transparent py-[2px] px-0 text-[14px] leading-[1.5] text-[#0f172a] outline-none placeholder:text-[#94a3b8]"
+              value={input}
+              onChange={(e) => setInput(e.target.value)}
+              onKeyDown={handleInputKeyDown}
+              placeholder="Type a message"
+              aria-label="Test message"
+            />
+            <div className="flex items-center justify-end gap-[6px]">
+              <button
+                type="button"
+                aria-label="Voice mode"
+                title="Voice mode"
+                className="inline-flex items-center justify-center h-[32px] w-[32px] rounded-full border border-[#e2e8f0] bg-white text-[#0b66e4] cursor-pointer hover:bg-[#f8fafc] shrink-0"
+              >
+                <AudioLines size={18} />
+              </button>
+              <button
+                type="submit"
+                className="inline-flex items-center justify-center h-[32px] w-[32px] shrink-0 rounded-full border-0 bg-[#0b66e4] text-white cursor-pointer hover:bg-[#0953ba] disabled:opacity-45 disabled:cursor-not-allowed"
+                disabled={!input.trim() || isReplying}
+                aria-label="Send"
+                title="Send"
+              >
+                <Send size={14} />
+              </button>
+            </div>
+          </div>
+        </div>
       </form>
     </aside>
   );
