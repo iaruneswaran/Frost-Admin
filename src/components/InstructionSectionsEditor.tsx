@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Plus, Trash2 } from 'lucide-react';
+import { Trash2 } from 'lucide-react';
 import type { InstructionSection } from '../types';
 
 /** Ready-made instruction fields offered in the "Add instruction field" menu. */
@@ -101,18 +101,6 @@ export function InstructionSectionsEditor({
     target?.focus();
     target?.scrollIntoView({ behavior: 'smooth', block: 'center' });
   }, [sections]);
-
-  const usedTitles = new Set(sections.map((s) => s.title.trim().toLowerCase()));
-  const availablePresets = PRESETS.filter(
-    (preset) => !usedTitles.has(preset.title.toLowerCase()),
-  );
-
-  const addSection = (title: string) => {
-    const id = `section-${Date.now()}-${Math.random().toString(36).slice(2, 5)}`;
-    onChange([...sections, { id, title, content: '' }]);
-    setMenuOpen(false);
-    pendingFocusRef.current = id;
-  };
 
   const update = (id: string, patch: Partial<InstructionSection>) =>
     onChange(sections.map((s) => (s.id === id ? { ...s, ...patch } : s)));

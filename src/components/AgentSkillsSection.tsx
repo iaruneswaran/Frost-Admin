@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Plus, Trash2 } from 'lucide-react';
+import { Trash2 } from 'lucide-react';
 import type { AgentSkill } from '../types';
 
 interface AgentSkillsSectionProps {
@@ -30,10 +30,6 @@ export function AgentSkillsSection({ skills, onChange }: AgentSkillsSectionProps
 
   const removeSkill = (id: string) => {
     onChange(rows.filter((skill) => skill.id !== id));
-  };
-
-  const addSkill = () => {
-    onChange([...rows, newSkill()]);
   };
 
   return (

@@ -47,10 +47,7 @@ import type { AgentDraft, BuilderStep } from '../utils/agentDraft';
 import { DEFAULT_MARKET_RESEARCH_PROMPT } from '../data/defaultMarketResearchPrompt';
 import { getSubtoolsForMcpTool, mergeAgentTools } from '../utils/mcpTools';
 import { AgentAvatar } from './AgentAvatar';
-import { AgentSkillsSection } from './AgentSkillsSection';
 import { AgentTestPanel } from './AgentTestPanel';
-import { InstructionSectionsEditor } from './InstructionSectionsEditor';
-import { FilterSelect } from './FilterSelect';
 import { McpToolIcon } from './McpToolIcon';
 import { SearchInput } from './SearchInput';
 
@@ -161,52 +158,6 @@ function formatFileSize(bytes?: number): string {
   return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
 }
 
-interface InstructionFieldProps {
-  id: string;
-  label: string;
-  value: string;
-  onChange: (value: string) => void;
-  placeholder: string;
-}
-
-/** Underlined, auto-growing text field styled like the Agent Name input. */
-function InstructionField({
-  id,
-  label,
-  value,
-  onChange,
-  placeholder,
-}: InstructionFieldProps) {
-  const textareaRef = useRef<HTMLTextAreaElement | null>(null);
-
-  useEffect(() => {
-    const el = textareaRef.current;
-    if (!el) return;
-    el.style.height = 'auto';
-    el.style.height = `${el.scrollHeight}px`;
-  }, [value]);
-
-  return (
-    <div id={`instruction-field-${id}`} className="flex flex-col gap-[6px]">
-      <label
-        htmlFor={`instruction-input-${id}`}
-        className="text-[15px] font-medium text-[var(--text-primary)]"
-      >
-        {label}
-      </label>
-      <textarea
-        ref={textareaRef}
-        id={`instruction-input-${id}`}
-        rows={1}
-        className="w-full min-h-[32px] resize-none overflow-hidden py-[5px] px-[2px] border-0 border-b-[1.5px] border-b-[var(--border-default)] rounded-none bg-transparent text-[var(--text-primary)] text-[15px] leading-[1.55] outline-none transition-[border-color] duration-150 focus:border-b-[#0b66e4] placeholder:text-[oklch(68%_0.025_258)] placeholder:font-normal"
-        value={value}
-        onChange={(e) => onChange(e.target.value)}
-        placeholder={placeholder}
-      />
-    </div>
-  );
-}
-
 function renderStepIcon(id: SectionId) {
   switch (id) {
     case 'general':
@@ -252,7 +203,6 @@ export function AgentBuilderWorkspace({
   );
   const [activeSection, setActiveSection] = useState<SectionId>('general');
   const [systemPrompt, setSystemPrompt] = useState(DEFAULT_MARKET_RESEARCH_PROMPT);
-  const [aiFlowStarted, setAiFlowStarted] = useState(false);
   const [aiStepCount, setAiStepCount] = useState(1);
   const [aiAnswers, setAiAnswers] = useState({
     audience: '',
@@ -264,12 +214,10 @@ export function AgentBuilderWorkspace({
     edgeCases: '',
   });
   const [isAdvancingQuestion, setIsAdvancingQuestion] = useState(false);
-  const [isGenerating, setIsGenerating] = useState(false);
   const [isStreamingInstructions, setIsStreamingInstructions] = useState(false);
   const streamIntervalRef = useRef<number | null>(null);
   const activeQuestionInputRef = useRef<HTMLInputElement | null>(null);
   const instructionsTextareaRef = useRef<HTMLTextAreaElement | null>(null);
-  const [avatarDropdownOpen, setAvatarDropdownOpen] = useState(false);
 
   useEffect(() => {
     return () => {
@@ -354,12 +302,6 @@ export function AgentBuilderWorkspace({
 
   // General
   const [name, setName] = useState(initialAgent?.name ?? '');
-  const [goal, setGoal] = useState(
-    'Research a market and build the full context needed to fill the 10-page Market Research Report template.',
-  );
-  const [responsibilities, setResponsibilities] = useState(
-    '- Confirm market, geography, time period, and target organization\n- Collect public evidence via focused web searches\n- Estimate missing figures with clear [S] / [E] provenance tags\n- Ensure all numbers and segments are consistent across every section',
-  );
   const [description, setDescription] = useState(
     initialAgent?.description ?? '',
   );
@@ -393,10 +335,10 @@ export function AgentBuilderWorkspace({
     el.style.height = `${Math.max(260, el.scrollHeight + 4)}px`;
   }, [agentInstructions, activeSection]);
   const [limitations, setLimitations] = useState(initialFields.limitations);
-  const [extraSections, setExtraSections] = useState<InstructionSection[]>(
+  const [extraSections] = useState<InstructionSection[]>(
     initialAgent?.instructions?.extraSections ?? [],
   );
-  const [skills, setSkills] = useState<AgentSkill[]>(
+  const [skills] = useState<AgentSkill[]>(
     initialAgent?.skills ?? [],
   );
   const [isDraggingFiles, setIsDraggingFiles] = useState(false);

@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
-import { AudioLines, RotateCcw, Send } from 'lucide-react';
+import { AudioLines, Send } from 'lucide-react';
 import type { AgentDraft } from '../utils/agentDraft';
-import { AgentAvatar } from './AgentAvatar';
 
 interface TestMessage {
   id: string;
@@ -183,8 +182,8 @@ interface AgentTestPanelProps {
 
 export function AgentTestPanel({
   draft,
-  avatarVariant,
-  avatarUrl,
+  avatarVariant: _avatarVariant,
+  avatarUrl: _avatarUrl,
   onFillMissingInstructions,
 }: AgentTestPanelProps) {
   const [messages, setMessages] = useState<TestMessage[]>([]);
@@ -309,13 +308,6 @@ export function AgentTestPanel({
       event.preventDefault();
       send();
     }
-  };
-
-  const resetChat = () => {
-    if (replyTimer.current !== null) window.clearTimeout(replyTimer.current);
-    setMessages([]);
-    setIsReplying(false);
-    setAnsweredKey(draftKey);
   };
 
   const botName = 'Atlas Assistant';
