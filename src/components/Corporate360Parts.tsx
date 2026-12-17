@@ -15,7 +15,7 @@ function SourceLink({ label, href }: { label: string; href: string }) {
       href={href}
       target="_blank"
       rel="noreferrer"
-      className="text-[#0b66e4] underline underline-offset-2 hover:text-[#0953ba]"
+      className="text-[#0b66e4] underline underline-offset-2 hover:text-[#0953ba] whitespace-nowrap"
     >
       {label}
     </a>
@@ -29,30 +29,31 @@ export function Corporate360Part2Card({
 }) {
   return (
     <div className="w-full max-w-[920px] rounded-[14px] border border-[#e2e8f0] bg-white p-[28px] font-['Figtree',sans-serif] text-[#0f172a] shadow-[0_1px_4px_rgba(15,23,42,0.04)] transition-colors duration-150 hover:bg-[#F4F9FE] flex flex-col gap-[24px]">
-      {/* Header */}
-      <div className="flex items-center justify-between gap-3">
-        <div className="flex items-center gap-[8px]">
-          <span className="inline-flex h-[22px] w-[22px] items-center justify-center rounded-[6px] bg-[#d1fae5] text-[#059669]">
-            <span className="h-[8px] w-[8px] rounded-[2px] bg-[#059669]" />
-          </span>
-          <span className="text-[13.5px] font-semibold text-[#0f172a]">Atlas</span>
-          <span className="text-[13.5px] font-normal text-[#475569]">Company 360</span>
+      {/* Header & Meta */}
+      <div className="flex flex-col gap-[6px]">
+        <div className="flex items-center justify-between gap-3">
+          <div className="flex items-center gap-[8px]">
+            <span className="inline-flex h-[22px] w-[22px] items-center justify-center rounded-[6px] bg-[#d1fae5] text-[#059669]">
+              <span className="h-[8px] w-[8px] rounded-[2px] bg-[#059669]" />
+            </span>
+            <span className="text-[13.5px] font-semibold text-[#0f172a]">Atlas</span>
+            <span className="text-[13.5px] font-normal text-[#475569]">Company 360</span>
+          </div>
+          <span className="text-[12px] text-[#64748b] tabular-nums">15 Dec 2026, 16:01</span>
         </div>
-        <span className="text-[12px] text-[#64748b] tabular-nums">15 Dec 2026, 16:01</span>
-      </div>
 
-      {/* Meta */}
-      <div className="flex items-center gap-[4px] text-[12px] text-[#64748b] -mt-[12px]">
-        <ChevronRight size={13} />
-        <span>Worked for 11s · 3 web searches · 9 sources</span>
+        <div className="flex items-center gap-[4px] text-[12px] text-[#64748b]">
+          <ChevronRight size={13} />
+          <span>Worked for 11s · 3 web searches · 9 sources</span>
+        </div>
       </div>
 
       {/* Title & Scope */}
-      <div className="flex flex-col gap-[10px]">
-        <h3 className="m-0 text-[18px] font-bold tracking-[-0.015em] text-[#0f172a]">
+      <div className="flex flex-col gap-[8px]">
+        <h3 className="m-0 text-[18px] font-bold leading-[1.3] tracking-[-0.015em] text-[#0f172a]">
           Part 2: Strategic analysis and technology assessment
         </h3>
-        <div className="flex flex-wrap items-center gap-x-[16px] gap-y-[4px] text-[12.5px] text-[#475569]">
+        <div className="flex flex-wrap items-center gap-x-[12px] gap-y-[4px] text-[12.5px] leading-[1.5] text-[#475569]">
           <span>
             <strong className="font-semibold text-[#0f172a]">Category:</strong> Electric &amp; ICE Urban Two-Wheeler Mobility (TVS Scooter Platform / iQube)
           </span>
@@ -66,7 +67,7 @@ export function Corporate360Part2Card({
       {/* Value proposition: unboxed 3-column hairline grid */}
       <div className="border-t border-[#f1f5f9] pt-[24px] flex flex-col gap-[14px]">
         <h4 className="m-0 text-[15px] font-semibold text-[#0f172a]">Value proposition</h4>
-        <div className="grid grid-cols-3 gap-[20px] max-[760px]:grid-cols-1">
+        <div className="grid grid-cols-3 gap-[20px] items-stretch max-[760px]:grid-cols-1">
           {[
             {
               num: '01',
@@ -86,16 +87,14 @@ export function Corporate360Part2Card({
           ].map((vp, idx) => (
             <div
               key={vp.num}
-              className={`flex flex-col gap-[6px] ${
-                idx > 0 ? 'border-l border-[#f1f5f9] pl-[20px] max-[760px]:border-l-0 max-[760px]:pl-0' : ''
-              }`}
+              className={`flex flex-col gap-[6px] ${idx > 0 ? 'border-l border-[#f1f5f9] pl-[20px] max-[760px]:border-l-0 max-[760px]:pl-0' : ''
+                }`}
             >
-              <div className="flex items-center justify-between text-[11.5px]">
-                <span className="font-semibold text-[#0b66e4] tabular-nums">{vp.num}</span>
-                <SourceLink label="Source 6" href="https://www.youtube.com/watch?v=AnWxB5aPVpA" />
-              </div>
+              <span className="text-[11.5px] font-semibold text-[#0b66e4] tabular-nums">{vp.num}</span>
               <div className="text-[13.5px] font-semibold text-[#0f172a]">{vp.title}</div>
-              <p className="m-0 text-[13px] leading-[1.6] text-[#334155]">{vp.text}.</p>
+              <p className="m-0 text-[13px] leading-[1.6] text-[#334155]">
+                {vp.text} <SourceLink label="Source 6" href="https://www.youtube.com/watch?v=AnWxB5aPVpA" />.
+              </p>
             </div>
           ))}
         </div>
@@ -106,12 +105,11 @@ export function Corporate360Part2Card({
         <h4 className="m-0 text-[15px] font-semibold text-[#0f172a]">
           TVS Scooter Platform SWOT Analysis
         </h4>
-        <div className="grid grid-cols-2 gap-[14px] max-[760px]:grid-cols-1">
+        <div className="grid grid-cols-2 gap-[14px] items-stretch max-[760px]:grid-cols-1">
           {[
             {
-              num: '1',
-              tag: 'Internal',
-              title: '1 Strengths',
+              num: '01',
+              title: 'Strengths',
               Icon: ShieldCheck,
               items: [
                 'Over 1 million EV units produced with nationwide dealership service backing (Source 6).',
@@ -119,9 +117,8 @@ export function Corporate360Part2Card({
               ],
             },
             {
-              num: '2',
-              tag: 'Internal',
-              title: '2 Weaknesses',
+              num: '02',
+              title: 'Weaknesses',
               Icon: TrendingDown,
               items: [
                 'Higher BOM costs relative to basic ICE commuters limit non-subsidized entry-level margins (Source 9).',
@@ -129,9 +126,8 @@ export function Corporate360Part2Card({
               ],
             },
             {
-              num: '3',
-              tag: 'External',
-              title: '3 Opportunities',
+              num: '03',
+              title: 'Opportunities',
               Icon: Compass,
               items: [
                 'European market expansion via newly unveiled L1e/A1 electric models including Orbiter and M1-S (Source 6).',
@@ -139,9 +135,8 @@ export function Corporate360Part2Card({
               ],
             },
             {
-              num: '4',
-              tag: 'External',
-              title: '4 Threats',
+              num: '04',
+              title: 'Threats',
               Icon: AlertTriangle,
               items: [
                 'Aggressive price competition and vertical integration by domestic pure-play rivals like Ola Electric (Source 9).',
@@ -153,29 +148,24 @@ export function Corporate360Part2Card({
             return (
               <div
                 key={quad.num}
-                className="w-full rounded-[14px] border border-[#e2e8f0] bg-white p-[16px] flex items-stretch gap-[14px]"
+                className="w-full h-full rounded-[14px] border border-[#e2e8f0] bg-white p-[16px] flex flex-col gap-[10px]"
               >
-                <div
-                  className="w-[26px] shrink-0 rounded-full flex items-center justify-center py-[10px] text-[10.5px] font-semibold tracking-wide bg-[#f1f5f9] text-[#334155]"
-                  style={{ writingMode: 'vertical-rl', transform: 'rotate(180deg)' }}
-                >
-                  {quad.tag}
+                <div className="flex items-center gap-[10px]">
+                  <span className="inline-flex h-[28px] w-[28px] shrink-0 items-center justify-center rounded-full bg-[#f8fafc] border border-[#e2e8f0] text-[#0f172a]">
+                    <QuadIcon size={14} strokeWidth={2} />
+                  </span>
+                  <span className="text-[14px] font-semibold text-[#0f172a]">
+                    {quad.title}
+                  </span>
+                  <span className="ml-auto text-[11.5px] font-medium text-[#94a3b8] tabular-nums">
+                    {quad.num}
+                  </span>
                 </div>
-                <div className="min-w-0 flex-1 flex flex-col gap-[8px]">
-                  <div className="flex items-center gap-[10px]">
-                    <span className="inline-flex h-[28px] w-[28px] shrink-0 items-center justify-center rounded-full bg-[#f8fafc] border border-[#e2e8f0] text-[#0f172a]">
-                      <QuadIcon size={14} strokeWidth={2} />
-                    </span>
-                    <span className="text-[14px] font-semibold text-[#0f172a]">
-                      {quad.title}
-                    </span>
-                  </div>
-                  <ul className="m-0 pl-[16px] flex flex-col gap-[6px] text-[12.5px] leading-[1.55] text-[#334155]">
-                    {quad.items.map((item) => (
-                      <li key={item}>{item}</li>
-                    ))}
-                  </ul>
-                </div>
+                <ul className="m-0 pl-[16px] flex flex-col gap-[6px] text-[12.5px] leading-[1.55] text-[#334155]">
+                  {quad.items.map((item) => (
+                    <li key={item}>{item}</li>
+                  ))}
+                </ul>
               </div>
             );
           })}
@@ -250,21 +240,23 @@ export function Corporate360Part2Card({
               key={sig.title}
               className="border-b border-[#f1f5f9] py-[12px] first:pt-0 last:border-b-0 last:pb-0 flex items-start gap-[12px]"
             >
-              <img
-                src={`https://www.google.com/s2/favicons?domain=${sig.domain}&sz=64`}
-                alt={`${sig.title} logo`}
-                className="mt-[2px] h-[20px] w-[20px] shrink-0 rounded-[4px] object-contain"
-              />
+              <span className="mt-[1px] inline-flex h-[24px] w-[24px] shrink-0 items-center justify-center rounded-[6px] border border-[#f1f5f9] bg-[#f8fafc]">
+                <img
+                  src={`https://www.google.com/s2/favicons?domain=${sig.domain}&sz=64`}
+                  alt={`${sig.title} logo`}
+                  className="h-[16px] w-[16px] object-contain"
+                />
+              </span>
               <div className="min-w-0 flex-1 flex flex-col gap-[3px]">
-                <div className="flex items-center justify-between gap-2">
-                  <span className="text-[13.5px] font-semibold text-[#0f172a]">{sig.title}</span>
-                  <span className="text-[12px] font-medium text-[#64748b] shrink-0">
+                <div className="text-[13.5px] font-semibold text-[#0f172a]">{sig.title}</div>
+                <div className="flex items-end justify-between gap-4 max-[640px]:flex-col max-[640px]:items-start max-[640px]:gap-[2px]">
+                  <p className="m-0 text-[13px] leading-[1.55] text-[#334155]">
+                    {sig.desc} <SourceLink label={sig.src.label} href={sig.src.href} />.
+                  </p>
+                  <span className="text-[12px] font-medium text-[#64748b] shrink-0 tabular-nums">
                     {sig.date}
                   </span>
                 </div>
-                <p className="m-0 text-[13px] leading-[1.55] text-[#334155]">
-                  {sig.desc} <SourceLink label={sig.src.label} href={sig.src.href} />.
-                </p>
               </div>
             </div>
           ))}
@@ -301,12 +293,17 @@ export function Corporate360Part2Card({
               key={item.num}
               className="flex items-start gap-[10px]"
             >
-              <span className="text-[12px] font-bold text-[#0b66e4] tabular-nums pt-[2px] shrink-0">
+              <span className="w-[20px] shrink-0 pt-[2px] text-[12px] font-bold text-[#0b66e4] tabular-nums">
                 {item.num}
               </span>
-              <p className="m-0 text-[13px] leading-[1.6] text-[#334155]">
-                {item.text} <SourceLink label={item.src.label} href={item.src.href} />.
-              </p>
+              <div className="min-w-0 flex-1 flex flex-col gap-[4px]">
+                <p className="m-0 text-[13px] leading-[1.6] text-[#334155]">
+                  {item.text}.
+                </p>
+                <div className="text-[12px] leading-[1.4]">
+                  <SourceLink label={item.src.label} href={item.src.href} />
+                </div>
+              </div>
             </div>
           ))}
         </div>
@@ -330,7 +327,7 @@ export function Corporate360Part2Card({
       </div>
 
       {/* Save footer */}
-      <div className="flex justify-end">
+      <div className="flex justify-end border-t border-[#f1f5f9] pt-[12px]">
         <button
           type="button"
           className="inline-flex items-center gap-[6px] border-0 bg-transparent text-[12.5px] font-medium text-[#0b66e4] cursor-pointer hover:text-[#0953ba]"
@@ -346,42 +343,44 @@ export function Corporate360Part2Card({
 export function Corporate360Part3Card() {
   return (
     <div className="w-full max-w-[920px] rounded-[14px] border border-[#e2e8f0] bg-white p-[28px] font-['Figtree',sans-serif] text-[#0f172a] shadow-[0_1px_4px_rgba(15,23,42,0.04)] transition-colors duration-150 hover:bg-[#F4F9FE] flex flex-col gap-[24px]">
-      {/* Header */}
-      <div className="flex items-center justify-between gap-3">
-        <div className="flex items-center gap-[8px]">
-          <span className="inline-flex h-[22px] w-[22px] items-center justify-center rounded-[6px] bg-[#d1fae5] text-[#059669]">
-            <span className="h-[8px] w-[8px] rounded-[2px] bg-[#059669]" />
-          </span>
-          <span className="text-[13.5px] font-semibold text-[#0f172a]">Atlas</span>
-          <span className="text-[13.5px] font-normal text-[#475569]">Company 360</span>
-        </div>
-        <span className="text-[12px] text-[#64748b] tabular-nums">15 Dec 2026, 16:02</span>
-      </div>
-
-      {/* Meta */}
-      <div className="flex items-center gap-[4px] text-[12px] text-[#64748b] -mt-[12px]">
-        <ChevronRight size={13} />
-        <span>Worked for 14s · 3 web searches · 10 sources</span>
-      </div>
-
-        <div className="flex flex-col gap-[10px]">
-          <h3 className="m-0 text-[18px] font-bold tracking-[-0.015em] text-[#0f172a]">
-            Part 3: Financials, investor dashboard and analyst&apos;s insights
-          </h3>
-          <div className="flex flex-wrap items-center gap-x-[16px] gap-y-[4px] text-[12.5px] text-[#475569]">
-            <span>
-              <strong className="font-semibold text-[#0f172a]">Category:</strong> Electric &amp; ICE Urban Two-Wheeler Mobility (TVS Scooter Platform / iQube)
+      {/* Header & Meta */}
+      <div className="flex flex-col gap-[6px]">
+        <div className="flex items-center justify-between gap-3">
+          <div className="flex items-center gap-[8px]">
+            <span className="inline-flex h-[22px] w-[22px] items-center justify-center rounded-[6px] bg-[#d1fae5] text-[#059669]">
+              <span className="h-[8px] w-[8px] rounded-[2px] bg-[#059669]" />
             </span>
-            <span className="text-[#cbd5e1]">·</span>
-            <span>
-              <strong className="font-semibold text-[#0f172a]">Company:</strong> TVS Motor Company Limited
-            </span>
+            <span className="text-[13.5px] font-semibold text-[#0f172a]">Atlas</span>
+            <span className="text-[13.5px] font-normal text-[#475569]">Company 360</span>
           </div>
+          <span className="text-[12px] text-[#64748b] tabular-nums">15 Dec 2026, 16:02</span>
         </div>
+
+        <div className="flex items-center gap-[4px] text-[12px] text-[#64748b]">
+          <ChevronRight size={13} />
+          <span>Worked for 14s · 3 web searches · 10 sources</span>
+        </div>
+      </div>
+
+      {/* Title & Scope */}
+      <div className="flex flex-col gap-[8px]">
+        <h3 className="m-0 text-[18px] font-bold leading-[1.3] tracking-[-0.015em] text-[#0f172a]">
+          Part 3: Financials, investor dashboard and analyst&apos;s insights
+        </h3>
+        <div className="flex flex-wrap items-center gap-x-[12px] gap-y-[4px] text-[12.5px] leading-[1.5] text-[#475569]">
+          <span>
+            <strong className="font-semibold text-[#0f172a]">Category:</strong> Electric &amp; ICE Urban Two-Wheeler Mobility (TVS Scooter Platform / iQube)
+          </span>
+          <span className="text-[#cbd5e1]">·</span>
+          <span>
+            <strong className="font-semibold text-[#0f172a]">Company:</strong> TVS Motor Company Limited
+          </span>
+        </div>
+      </div>
 
       {/* 4 Financial KPIs */}
       <div className="border-t border-[#f1f5f9] pt-[24px] flex flex-col gap-[16px]">
-        <div className="grid grid-cols-4 gap-[16px] py-[4px] max-[760px]:grid-cols-2">
+        <div className="grid grid-cols-4 gap-[16px] items-stretch py-[4px] max-[760px]:grid-cols-2">
           {[
             {
               value: '₹56,070 Cr',
@@ -410,16 +409,15 @@ export function Corporate360Part3Card() {
           ].map((kpi, idx) => (
             <div
               key={kpi.label}
-              className={`flex flex-col gap-[5px] ${
-                idx > 0 ? 'border-l border-[#e2e8f0] pl-[16px] max-[760px]:border-l-0 max-[760px]:pl-0' : ''
-              }`}
+              className={`h-full flex flex-col gap-[4px] ${idx > 0 ? 'border-l border-[#e2e8f0] pl-[16px] max-[760px]:border-l-0 max-[760px]:pl-0' : ''
+                }`}
             >
-              <span className="text-[24px] font-bold leading-[1.15] tracking-[-0.02em] text-[#0f172a] tabular-nums">
+              <span className="text-[21px] font-bold leading-[1.2] tracking-[-0.02em] text-[#0f172a] whitespace-nowrap tabular-nums">
                 {kpi.value}
               </span>
-              <span className="text-[13px] font-medium text-[#0f172a]">{kpi.label}</span>
+              <span className="text-[13px] font-semibold text-[#0f172a]">{kpi.label}</span>
               <span className="text-[12px] text-[#64748b]">{kpi.sub}</span>
-              <span className="text-[12px] text-[#475569]">
+              <span className="mt-auto pt-[4px] text-[12px] text-[#475569]">
                 Sourced <SourceLink label={kpi.src.label} href={kpi.src.href} />
               </span>
             </div>
@@ -438,17 +436,15 @@ export function Corporate360Part3Card() {
       {/* Analyst's insights */}
       <div className="border-t border-[#f1f5f9] pt-[24px] flex flex-col gap-[10px]">
         <h4 className="m-0 text-[15px] font-semibold text-[#0f172a]">Analyst&apos;s insights</h4>
-        <div className="border-l-[3px] border-[#0b66e4] pl-[16px]">
-          <p className="m-0 text-[13px] leading-[1.65] text-[#334155]">
-            TVS Motor has established a highly defensible dual-track positioning, defending lucrative ICE mass-market scooter share (Jupiter, NTORQ) while emerging as India&apos;s foremost legacy OEM in electric two-wheelers through the iQube platform{' '}
-            <SourceLink
-              label="Source 9"
-              href="https://www.tvsmotor.com/media/press-release/tvs-motor-records-30-percent-growth-in-revenue-and-40-percent-growth-in-operating-pbt-in-fy-2025-26"
-            />. Its primary competitive edge lies in leveraging an entrenched nationwide service network, strong brand trust, and localized thermal engineering to capture market share from volatile pure-play startups{' '}
-            <SourceLink label="Source 8" href="https://www.youtube.com/watch?v=hwPo3TNhJUA" />. Near-term execution priorities center on international expansion via its newly unveiled European electric scooter portfolio (Orbiter and M1-S) while sustaining double-digit EBITDA margins amidst raw material price swings{' '}
-            <SourceLink label="Source 6" href="https://www.tvsmotor.com/ar-25-26/TVS-Motor-AR-25-26.pdf" />.
-          </p>
-        </div>
+        <p className="m-0 text-[13px] leading-[1.65] text-[#334155]">
+          TVS Motor has established a highly defensible dual-track positioning, defending lucrative ICE mass-market scooter share (Jupiter, NTORQ) while emerging as India&apos;s foremost legacy OEM in electric two-wheelers through the iQube platform{' '}
+          <SourceLink
+            label="Source 9"
+            href="https://www.tvsmotor.com/media/press-release/tvs-motor-records-30-percent-growth-in-revenue-and-40-percent-growth-in-operating-pbt-in-fy-2025-26"
+          />. Its primary competitive edge lies in leveraging an entrenched nationwide service network, strong brand trust, and localized thermal engineering to capture market share from volatile pure-play startups{' '}
+          <SourceLink label="Source 8" href="https://www.youtube.com/watch?v=hwPo3TNhJUA" />. Near-term execution priorities center on international expansion via its newly unveiled European electric scooter portfolio (Orbiter and M1-S) while sustaining double-digit EBITDA margins amidst raw material price swings{' '}
+          <SourceLink label="Source 6" href="https://www.tvsmotor.com/ar-25-26/TVS-Motor-AR-25-26.pdf" />.
+        </p>
       </div>
 
       {/* Investor Lens Ratings */}
@@ -459,10 +455,10 @@ export function Corporate360Part3Card() {
         <div className="overflow-x-auto">
           <table className="w-full border-collapse text-left text-[12.5px]">
             <thead>
-              <tr className="border-b border-[#e2e8f0] text-[#64748b]">
-                <th className="py-[10px] pr-[12px] font-medium w-[26%]">Dimension</th>
-                <th className="py-[10px] pr-[12px] font-medium w-[18%]">Rating</th>
-                <th className="py-[10px] font-medium">Rationale</th>
+              <tr className="border-b border-[#e2e8f0] text-[12px] text-[#64748b]">
+                <th className="py-[10px] pr-[14px] font-semibold w-[25%]">Dimension</th>
+                <th className="py-[10px] pr-[14px] font-semibold w-[19%]">Rating</th>
+                <th className="py-[10px] font-semibold">Rationale</th>
               </tr>
             </thead>
             <tbody>
@@ -476,23 +472,22 @@ export function Corporate360Part3Card() {
                 { dim: 'Revenue Magnitude Potential', score: 5, rating: '5 (High)', rat: 'Backed by a ₹56,000+ crore revenue base, strong quarterly free cash flows, and standalone EV volume growth exceeding 30% annually (Source 9).' },
               ].map((r) => (
                 <tr key={r.dim} className="border-b border-[#f1f5f9] last:border-b-0">
-                  <td className="py-[10px] pr-[12px] font-medium text-[#0f172a] align-top">{r.dim}</td>
-                  <td className="py-[10px] pr-[12px] align-top whitespace-nowrap">
+                  <td className="py-[12px] pr-[14px] font-medium text-[#0f172a] align-top">{r.dim}</td>
+                  <td className="py-[12px] pr-[14px] align-top whitespace-nowrap">
                     <div className="flex items-center gap-[6px]">
                       <span className="inline-flex items-center gap-[2px]" aria-hidden="true">
                         {[1, 2, 3, 4, 5].map((n) => (
                           <span
                             key={n}
-                            className={`h-[6px] w-[6px] rounded-full ${
-                              n <= r.score ? 'bg-[#0b66e4]' : 'bg-[#e2e8f0]'
-                            }`}
+                            className={`h-[6px] w-[6px] rounded-full ${n <= r.score ? 'bg-[#0b66e4]' : 'bg-[#e2e8f0]'
+                              }`}
                           />
                         ))}
                       </span>
                       <span className="text-[12px] font-semibold text-[#0b66e4]">{r.rating}</span>
                     </div>
                   </td>
-                  <td className="py-[10px] text-[#334155] align-top leading-[1.55]">{r.rat}</td>
+                  <td className="py-[12px] text-[#334155] align-top leading-[1.55]">{r.rat}</td>
                 </tr>
               ))}
             </tbody>
@@ -523,9 +518,8 @@ export function Corporate360Part3Card() {
           ].map((wp, idx) => (
             <div
               key={wp.num}
-              className={`flex flex-col gap-[6px] ${
-                idx > 0 ? 'border-l border-[#f1f5f9] pl-[20px] max-[760px]:border-l-0 max-[760px]:pl-0' : ''
-              }`}
+              className={`flex flex-col gap-[6px] ${idx > 0 ? 'border-l border-[#f1f5f9] pl-[20px] max-[760px]:border-l-0 max-[760px]:pl-0' : ''
+                }`}
             >
               <span className="text-[11.5px] font-bold text-[#0b66e4] tabular-nums">{wp.num}</span>
               <p className="m-0 text-[13px] leading-[1.6] text-[#334155]">
@@ -537,12 +531,11 @@ export function Corporate360Part3Card() {
       </div>
 
       {/* Evidence Gap */}
-      <div className="border-t border-[#f1f5f9] pt-[20px] flex flex-col gap-[6px]">
-        <div className="inline-flex items-center gap-[6px] text-[12px] font-medium text-[#0b66e4]">
-          <Search size={13} />
-          <span>Evidence gap</span>
-        </div>
-        <h4 className="m-0 text-[15px] font-semibold text-[#0f172a]">Evidence Gaps</h4>
+      <div className="border-t border-[#f1f5f9] pt-[24px] flex flex-col gap-[8px]">
+        <h4 className="m-0 inline-flex items-center gap-[7px] text-[15px] font-semibold text-[#0f172a]">
+          <Search size={14} className="text-[#0b66e4]" />
+          <span>Evidence Gaps</span>
+        </h4>
         <p className="m-0 text-[13px] leading-[1.6] text-[#334155]">
           Disaggregated gross margin figures and unit economics specifically for the EV scooter segment versus ICE scooters remain undisclosed in audited exchange filings{' '}
           <SourceLink

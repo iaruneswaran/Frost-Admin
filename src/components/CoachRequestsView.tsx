@@ -1952,9 +1952,6 @@ export function CoachRequestsView({
                               {turn.content}
                             </p>
                           )}
-                          <span className="self-end text-[11.5px] font-normal text-[#8492a6]">
-                            {turn.timestamp}
-                          </span>
                         </article>
                       );
                     })}

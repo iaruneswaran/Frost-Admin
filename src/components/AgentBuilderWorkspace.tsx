@@ -259,10 +259,25 @@ export function AgentBuilderWorkspace({
     deliverables: '',
     tone: '',
     scope: '',
+    sources: '',
+    format: '',
+    edgeCases: '',
   });
   const [isAdvancingQuestion, setIsAdvancingQuestion] = useState(false);
   const [isGenerating, setIsGenerating] = useState(false);
+  const [isStreamingInstructions, setIsStreamingInstructions] = useState(false);
+  const streamIntervalRef = useRef<number | null>(null);
+  const activeQuestionInputRef = useRef<HTMLInputElement | null>(null);
+  const instructionsTextareaRef = useRef<HTMLTextAreaElement | null>(null);
   const [avatarDropdownOpen, setAvatarDropdownOpen] = useState(false);
+
+  useEffect(() => {
+    return () => {
+      if (streamIntervalRef.current !== null) {
+        window.clearInterval(streamIntervalRef.current);
+      }
+    };
+  }, []);
   const [categoryDropdownOpen, setCategoryDropdownOpen] = useState(false);
   const [typedPlaceholder, setTypedPlaceholder] = useState('');
 
@@ -369,6 +384,14 @@ export function AgentBuilderWorkspace({
   const [agentInstructions, setAgentInstructions] = useState(
     initialFields.agentInstructions,
   );
+
+  useEffect(() => {
+    if (activeSection !== 'instructions') return;
+    const el = instructionsTextareaRef.current;
+    if (!el) return;
+    el.style.height = 'auto';
+    el.style.height = `${Math.max(260, el.scrollHeight + 4)}px`;
+  }, [agentInstructions, activeSection]);
   const [limitations, setLimitations] = useState(initialFields.limitations);
   const [extraSections, setExtraSections] = useState<InstructionSection[]>(
     initialAgent?.instructions?.extraSections ?? [],
@@ -858,11 +881,10 @@ export function AgentBuilderWorkspace({
 
       {/* Body: configuration · live test chat */}
       <div
-        className={`grid gap-[16px] items-stretch h-[calc(100vh-150px)] min-h-[500px] max-[900px]:grid-cols-1 max-[900px]:h-auto max-[900px]:min-h-0 ${
-          activeSection === 'general'
-            ? 'grid-cols-1'
-            : 'grid-cols-[minmax(0,1fr)_400px] max-[1280px]:grid-cols-[minmax(0,1fr)_360px]'
-        }`}
+        className={`grid gap-[16px] items-stretch h-[calc(100vh-150px)] min-h-[500px] max-[900px]:grid-cols-1 max-[900px]:h-auto max-[900px]:min-h-0 ${activeSection === 'general'
+          ? 'grid-cols-1'
+          : 'grid-cols-[minmax(0,1fr)_400px] max-[1280px]:grid-cols-[minmax(0,1fr)_360px]'
+          }`}
       >
         {/* Center Focused Section Page */}
         <div className="bg-[var(--bg-surface)] border-0 rounded-[var(--radius-lg)] shadow-[var(--shadow-card)] flex flex-col h-full min-h-0 min-w-0 overflow-hidden max-[900px]:h-auto max-[900px]:overflow-y-visible max-md:static max-md:h-auto max-md:max-h-none max-md:overflow-y-visible">
@@ -981,11 +1003,10 @@ export function AgentBuilderWorkspace({
                                 setCategory(opt.value);
                                 setCategoryDropdownOpen(false);
                               }}
-                              className={`flex items-center justify-between w-full px-[12px] py-[8px] border-0 text-left text-[13.5px] cursor-pointer transition-colors ${
-                                isSelected
-                                  ? 'bg-[#eff6ff] font-medium text-[#0b66e4]'
-                                  : 'bg-transparent text-[var(--text-primary)] hover:bg-[var(--bg-sidebar)]'
-                              }`}
+                              className={`flex items-center justify-between w-full px-[12px] py-[8px] border-0 text-left text-[13.5px] cursor-pointer transition-colors ${isSelected
+                                ? 'bg-[#eff6ff] font-medium text-[#0b66e4]'
+                                : 'bg-transparent text-[var(--text-primary)] hover:bg-[var(--bg-sidebar)]'
+                                }`}
                             >
                               <span>{opt.label}</span>
                               {isSelected && <Check size={14} className="text-[#0b66e4]" />}
@@ -1013,11 +1034,10 @@ export function AgentBuilderWorkspace({
                           <button
                             key={variantIdx}
                             type="button"
-                            className={`p-[2px] rounded-[12px] border-2 bg-transparent cursor-pointer inline-flex items-center justify-center transition-[border-color] duration-140 ${
-                              !avatarUrl && avatarVariant === variantIdx
-                                ? 'border-[#0b66e4]'
-                                : 'border-transparent'
-                            }`}
+                            className={`p-[2px] rounded-[12px] border bg-transparent cursor-pointer inline-flex items-center justify-center transition-[border-color] duration-140 ${!avatarUrl && avatarVariant === variantIdx
+                              ? 'border-[#0b66e4]'
+                              : 'border-transparent'
+                              }`}
                             onClick={() => {
                               setAvatarUrl(undefined);
                               setAvatarVariant(variantIdx);
@@ -1160,132 +1180,174 @@ export function AgentBuilderWorkspace({
                       )}
 
                       {/* Current Active Question frozen at the bottom */}
-                      {activeQuestion && (
-                        <div className="sticky bottom-0 z-10 mt-auto bg-[var(--bg-surface)] pt-[16px] pb-[4px] flex flex-col gap-[8px]">
-                          <label
-                            key={activeQuestion.key}
-                            htmlFor={`ai-q-${activeQuestion.key}`}
-                            className="w-fit text-[18px] font-medium bg-gradient-to-r from-[#031b4e] to-[#0b66e4] bg-clip-text text-transparent animate-[questionReveal_0.55s_ease-out]"
-                          >
-                            {activeQuestion.label}
-                          </label>
-                          <div className="rounded-[18px] p-[1px] bg-gradient-to-br from-[#031b4e] to-[#0b66e4] shadow-[0_6px_24px_rgba(15,23,42,0.06)] transition-shadow duration-200 focus-within:shadow-[0_8px_28px_rgba(11,102,228,0.12)]">
-                            <div className="rounded-[17px] bg-white px-[16px] pt-[12px] pb-[10px] flex flex-col gap-[10px]">
-                              <div className="relative flex items-center">
-                                <input
-                                  id={`ai-q-${activeQuestion.key}`}
-                                  type="text"
-                                  value={activeQuestion.value}
-                                  disabled={isAdvancingQuestion}
-                                  onChange={(e) => activeQuestion.onChange(e.target.value)}
-                                  onKeyDown={(e) => {
-                                    if (e.key === 'Enter' && !isAdvancingQuestion && activeQuestion.value.trim()) {
-                                      e.preventDefault();
-                                      (e.currentTarget.closest('div')?.parentElement?.querySelector('button[aria-label="Send"], button[aria-label="Generate"]') as HTMLButtonElement | null)?.click();
-                                    }
-                                  }}
-                                  placeholder={typedPlaceholder}
-                                  className="w-full h-[32px] py-0 pr-[8px] pl-0 border-0 rounded-none bg-transparent text-[#0f172a] text-[14px] outline-none placeholder:text-[#94a3b8] placeholder:font-normal disabled:opacity-50 disabled:cursor-not-allowed"
-                                />
-                              </div>
-                              <div className="flex items-center justify-between gap-2">
-                                <div className="inline-flex items-center gap-[8px] rounded-full border border-[#e2e8f0] bg-[#f8fafc] px-[10px] py-[4px]">
-                                  <span className="h-[5px] w-[52px] overflow-hidden rounded-full bg-[#e2e8f0]">
-                                    <span
-                                      className="block h-full rounded-full bg-gradient-to-r from-[#031b4e] to-[#0b66e4] transition-[width] duration-300 ease-out"
-                                      style={{ width: `${(aiStepCount / 8) * 100}%` }}
-                                    />
-                                  </span>
-                                  <span className="text-[11.5px] font-medium text-[#334155] tabular-nums">
-                                    {aiStepCount} / 8
-                                  </span>
-                                </div>
-                                <div className="flex items-center gap-[6px]">
-                                  <button
-                                    type="button"
-                                    aria-label="Voice mode"
-                                    title="Voice mode"
-                                    className="inline-flex items-center justify-center h-[32px] w-[32px] rounded-full border border-[#e2e8f0] bg-white text-[#0b66e4] cursor-pointer hover:bg-[#f8fafc] shrink-0"
-                                  >
-                                    <AudioLines size={18} />
-                                  </button>
-                            <button
-                              type="button"
-                              disabled={isAdvancingQuestion || !activeQuestion.value.trim()}
-                              onClick={() => {
-                                setIsAdvancingQuestion(true);
-                                window.setTimeout(() => {
-                                  if (aiStepCount < 8) {
-                                    setAiStepCount((c) => Math.min(8, c + 1));
-                                    setIsAdvancingQuestion(false);
-                                  } else {
-                                    const agentTitle = name.trim() || 'Specialist Agent';
-                                    const goal = description.trim();
-                                    const audience = aiAnswers.audience.trim() || 'internal teams and decision-makers';
-                                    const deliverables = aiAnswers.deliverables.trim() || 'structured analysis and actionable recommendations';
-                                    const tone = aiAnswers.tone.trim() || 'concise, clear, and evidence-based';
-                                    const scope = aiAnswers.scope.trim() || 'all relevant public and attached sources';
+                      {activeQuestion && (() => {
+                        const handleAdvanceOrGenerate = () => {
+                          if (isAdvancingQuestion || !(activeQuestion.value ?? '').trim()) return;
+                          setIsAdvancingQuestion(true);
+                          window.setTimeout(() => {
+                            if (aiStepCount < 8) {
+                              setAiStepCount((c) => Math.min(8, c + 1));
+                              setIsAdvancingQuestion(false);
+                              window.requestAnimationFrame(() => {
+                                activeQuestionInputRef.current?.focus();
+                              });
+                            } else {
+                              const agentTitle = name.trim() || 'Specialist Agent';
+                              const goal = description.trim();
+                              const audience = aiAnswers.audience.trim() || 'internal teams and decision-makers';
+                              const deliverables = aiAnswers.deliverables.trim() || 'structured analysis and actionable recommendations';
+                              const tone = aiAnswers.tone.trim() || 'concise, clear, and evidence-based';
+                              const scope = aiAnswers.scope.trim() || 'all relevant public and attached sources';
+                              const sources = aiAnswers.sources.trim() || 'attached knowledge and verified public sources';
+                              const format = aiAnswers.format.trim() || 'executive summary followed by structured details';
+                              const edgeCases = aiAnswers.edgeCases.trim() || 'flag assumptions and ask clarifying questions';
 
-                                    const nextRole = `Senior ${agentTitle} supporting ${audience}.`;
-                                    const nextInstructions = [
-                                      `Goal:\n${goal}`,
-                                      `\nDeliverables:\n- Produce ${deliverables}`,
-                                      `- Tailor outputs for ${audience}`,
-                                      `- Operate within scope: ${scope}`,
-                                    ].join('\n');
-                                    const nextLimitations = [
-                                      `- Maintain a ${tone} style`,
-                                      `- Cite sources and clearly flag assumptions`,
-                                      `- Ask clarifying questions if key details are missing`,
-                                    ].join('\n');
+                              const nextRole = `Senior ${agentTitle} delivering decision-ready market research for ${audience}.`;
+                              const nextInstructions = [
+                                `Role & Objective:`,
+                                `Act as a ${agentTitle} for ${audience}. ${goal}`,
+                                ``,
+                                `Scope & Discovery:`,
+                                `- Confirm the target market, geography (default: global unless specified in ${scope}), historical window (last 5 complete years), 4-year forecast horizon, and target organization.`,
+                                `- Ask at most one focused clarifying question only if the market is too broad to size; otherwise apply standard defaults and state assumptions explicitly.`,
+                                `- Run 8–15 targeted web searches prioritizing ${sources} to collect evidence on market size, CAGR, segment/regional splits, leading competitors, demand drivers, buyer behavior, regulation, and published forecasts.`,
+                                ``,
+                                `Core Deliverables & Consistency:`,
+                                `- Produce structured outputs covering ${deliverables}, following the 10-page Market Research Report workflow (Cover, Executive Summary, Market Overview, Segmentation, Drivers, Customers, Competition, SWOT & Risks, Forecast, and Recommendations).`,
+                                `- Use one currency and unit throughout; ensure current market size, forecast size, forecast CAGR ((forecast ÷ current)^(1/4) − 1), segment names, and competitor lists match identically across all charts and tables, with shares summing to 100%.`,
+                                `- Format the final deliverable as: ${format}.`,
+                                ``,
+                                `Limitations, Provenance & Edge Cases:`,
+                                `- Maintain a ${tone} tone across every section.`,
+                                `- Tag every numerical figure as [S] (sourced) or [E] (estimate with a one-line basis), and conclude with Provenance notes and top 3–5 Evidence Gaps.`,
+                                `- Never fabricate sources, URLs, publication dates, or attributed quotes; when data is missing, ${edgeCases}.`,
+                              ].join('\n');
+                              const nextLimitations = [
+                                `- Maintain a ${tone} style`,
+                                `- Tag all numbers as [S] or [E] and never invent sources or quotes`,
+                                `- Edge cases & missing data: ${edgeCases}`,
+                              ].join('\n');
 
-                                    const combinedPrompt = [
-                                      `# ${agentTitle}`,
-                                      '',
-                                      `## Role`,
-                                      nextRole,
-                                      '',
-                                      `## Goal`,
-                                      goal,
-                                      '',
-                                      `## Instructions`,
-                                      nextInstructions,
-                                      '',
-                                      `## Limitations & Constraints`,
-                                      nextLimitations,
-                                    ].join('\n');
+                              const combinedPrompt = [
+                                DEFAULT_MARKET_RESEARCH_PROMPT,
+                                '',
+                                '## Agent Context & Configuration',
+                                `- **Agent Name:** ${agentTitle}`,
+                                `- **Primary Audience:** ${audience}`,
+                                `- **Priority Deliverables:** ${deliverables}`,
+                                `- **Tone & Style:** ${tone}`,
+                                `- **Geographic / Domain Scope:** ${scope}`,
+                                `- **Priority Sources:** ${sources}`,
+                                `- **Output Structure:** ${format}`,
+                                `- **Missing Data Handling:** ${edgeCases}`,
+                              ].join('\n');
 
-                                    setRole(nextRole);
-                                    setAgentInstructions(nextInstructions);
-                                    setLimitations(nextLimitations);
-                                    setSystemPrompt(combinedPrompt);
-                                    setIsAdvancingQuestion(false);
-                                    setActiveSection('instructions');
+                              setRole(nextRole);
+                              setLimitations(nextLimitations);
+                              setSystemPrompt(combinedPrompt);
+                              setIsAdvancingQuestion(false);
+                              setActiveSection('instructions');
+
+                              if (streamIntervalRef.current !== null) {
+                                window.clearInterval(streamIntervalRef.current);
+                              }
+
+                              setIsStreamingInstructions(true);
+                              let charIndex = Math.min(nextInstructions.length, 6);
+                              setAgentInstructions(nextInstructions.slice(0, charIndex));
+
+                              // Stream smoothly and quickly (~20ms per step, 2 chars per tick)
+                              streamIntervalRef.current = window.setInterval(() => {
+                                charIndex += 2;
+                                setAgentInstructions(nextInstructions.slice(0, charIndex));
+                                if (charIndex >= nextInstructions.length) {
+                                  if (streamIntervalRef.current !== null) {
+                                    window.clearInterval(streamIntervalRef.current);
+                                    streamIntervalRef.current = null;
                                   }
-                                }, 350);
-                              }}
-                              className={`inline-flex items-center justify-center h-[32px] rounded-full border-0 bg-[#0b66e4] text-white cursor-pointer hover:bg-[#0953ba] disabled:opacity-45 disabled:cursor-not-allowed shrink-0 ${
-                                aiStepCount === 8 ? 'px-[14px] gap-[6px] text-[12.5px] font-medium' : 'w-[32px]'
-                              }`}
-                              aria-label={aiStepCount === 8 ? 'Generate' : 'Send'}
+                                  setIsStreamingInstructions(false);
+                                }
+                              }, 20);
+                            }
+                          }, 350);
+                        };
+
+                        return (
+                          <div className="sticky bottom-0 z-10 mt-auto bg-[var(--bg-surface)] pt-[16px] pb-[4px] flex flex-col gap-[8px]">
+                            <label
+                              key={activeQuestion.key}
+                              htmlFor={`ai-q-${activeQuestion.key}`}
+                              className="w-fit text-[18px] font-medium bg-gradient-to-r from-[#031b4e] to-[#0b66e4] bg-clip-text text-transparent animate-[questionReveal_0.55s_ease-out]"
                             >
-                              {isAdvancingQuestion ? (
-                                <Loader2 size={14} className="animate-spin" />
-                              ) : aiStepCount === 8 ? (
-                                <>
-                                  <Sparkles size={13} />
-                                  Generate
-                                </>
-                              ) : (
-                                <Send size={14} />
-                              )}
-                            </button>
+                              {activeQuestion.label}
+                            </label>
+                            <div className="rounded-[18px] p-[1px] bg-gradient-to-br from-[#031b4e] to-[#0b66e4] shadow-[0_6px_24px_rgba(15,23,42,0.06)] transition-shadow duration-200 focus-within:shadow-[0_8px_28px_rgba(11,102,228,0.12)]">
+                              <div className="rounded-[17px] bg-white px-[16px] pt-[12px] pb-[10px] flex flex-col gap-[10px]">
+                                <div className="relative flex items-center">
+                                  <input
+                                    ref={activeQuestionInputRef}
+                                    id={`ai-q-${activeQuestion.key}`}
+                                    type="text"
+                                    value={activeQuestion.value}
+                                    readOnly={isAdvancingQuestion}
+                                    onChange={(e) => activeQuestion.onChange(e.target.value)}
+                                    onKeyDown={(e) => {
+                                      if (e.key === 'Enter') {
+                                        e.preventDefault();
+                                        handleAdvanceOrGenerate();
+                                      }
+                                    }}
+                                    placeholder={typedPlaceholder}
+                                    className="w-full h-[32px] py-0 pr-[8px] pl-0 border-0 rounded-none bg-transparent text-[#0f172a] text-[14px] outline-none placeholder:text-[#94a3b8] placeholder:font-normal read-only:opacity-60"
+                                  />
+                                </div>
+                                <div className="flex items-center justify-between gap-2">
+                                  <div className="inline-flex items-center gap-[8px] rounded-full border border-[#e2e8f0] bg-[#f8fafc] px-[10px] py-[4px]">
+                                    <span className="h-[5px] w-[52px] overflow-hidden rounded-full bg-[#e2e8f0]">
+                                      <span
+                                        className="block h-full rounded-full bg-gradient-to-r from-[#031b4e] to-[#0b66e4] transition-[width] duration-300 ease-out"
+                                        style={{ width: `${(aiStepCount / 8) * 100}%` }}
+                                      />
+                                    </span>
+                                    <span className="text-[11.5px] font-medium text-[#334155] tabular-nums">
+                                      {aiStepCount} / 8
+                                    </span>
+                                  </div>
+                                  <div className="flex items-center gap-[6px]">
+                                    <button
+                                      type="button"
+                                      aria-label="Voice mode"
+                                      title="Voice mode"
+                                      className="inline-flex items-center justify-center h-[32px] w-[32px] rounded-full border border-[#e2e8f0] bg-white text-[#0b66e4] cursor-pointer hover:bg-[#f8fafc] shrink-0"
+                                    >
+                                      <AudioLines size={18} />
+                                    </button>
+                                    <button
+                                      type="button"
+                                      disabled={isAdvancingQuestion || !(activeQuestion.value ?? '').trim()}
+                                      onClick={handleAdvanceOrGenerate}
+                                      className={`inline-flex items-center justify-center h-[32px] rounded-full border-0 bg-[#0b66e4] text-white cursor-pointer hover:bg-[#0953ba] disabled:opacity-45 disabled:cursor-not-allowed shrink-0 ${aiStepCount === 8 ? 'px-[14px] gap-[6px] text-[12.5px] font-medium' : 'w-[32px]'
+                                        }`}
+                                      aria-label={aiStepCount === 8 ? 'Generate' : 'Send'}
+                                    >
+                                      {isAdvancingQuestion ? (
+                                        <Loader2 size={14} className="animate-spin" />
+                                      ) : aiStepCount === 8 ? (
+                                        <>
+                                          <Sparkles size={13} />
+                                          Generate
+                                        </>
+                                      ) : (
+                                        <Send size={14} />
+                                      )}
+                                    </button>
+                                  </div>
                                 </div>
                               </div>
                             </div>
                           </div>
-                        </div>
-                      )}
+                        );
+                      })()}
                     </>
                   );
                 })()}
@@ -1294,75 +1356,145 @@ export function AgentBuilderWorkspace({
 
             {/* 2. INSTRUCTIONS */}
             {activeSection === 'instructions' && (
-              <div className="flex h-full flex-col gap-[12px]">
-                <div className="flex items-center justify-between gap-2">
+              <div className="flex flex-col gap-[16px]">
+                <div className="flex flex-col gap-[12px] shrink-0">
+                  <span className="text-[15px] font-semibold text-[var(--text-primary)]">
+                    Reference files
+                  </span>
+                  <div
+                    className={`grid gap-[12px] items-start ${
+                      knowledgeSources.some((src) => src.type === 'files')
+                        ? 'grid-cols-2 max-[760px]:grid-cols-1'
+                        : 'grid-cols-1'
+                    }`}
+                  >
+                    {fileDropZone}
+
+                    {knowledgeSources.some((src) => src.type === 'files') && (
+                      <div className="flex flex-col gap-[8px]">
+                        {knowledgeSources
+                          .filter((src) => src.type === 'files')
+                          .map((src) => (
+                            <div
+                              key={src.id}
+                              className="flex items-center justify-between gap-3 py-[9px] px-[12px] rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--bg-surface)]"
+                            >
+                              <div className="flex items-center gap-[10px] min-w-0">
+                                <FileText size={16} strokeWidth={1.75} className="text-[#dc2626] shrink-0" />
+                                <div className="flex items-center gap-[8px] min-w-0">
+                                  <span className="text-[13.5px] font-medium text-[var(--text-primary)] truncate">
+                                    {src.name}
+                                  </span>
+                                  <span className="text-[12px] text-[var(--text-muted)] shrink-0">
+                                    {src.sizeLabel ?? src.detail}
+                                  </span>
+                                </div>
+                              </div>
+                              <button
+                                type="button"
+                                className="inline-flex items-center justify-center p-[4px] border-0 bg-transparent text-[var(--text-muted)] cursor-pointer shrink-0 transition-colors duration-150 hover:text-[#dc2626]"
+                                onClick={() => removeKnowledgeSource(src.id)}
+                                aria-label={`Remove ${src.name}`}
+                                title="Remove file"
+                              >
+                                <Trash2 size={14} strokeWidth={1.75} />
+                              </button>
+                            </div>
+                          ))}
+                      </div>
+                    )}
+                  </div>
+                </div>
+
+                <div className="flex flex-col gap-[10px]">
                   <label
                     htmlFor="instructionsEditor"
                     className="text-[15px] font-semibold text-[#0f172a]"
                   >
                     Instructions
                   </label>
-                </div>
-                <textarea
-                  id="instructionsEditor"
-                  value={agentInstructions}
-                  onChange={(e) => setAgentInstructions(e.target.value)}
-                  spellCheck={false}
-                  placeholder="Enter the agent's role, goal, responsibilities, limitations, and skills..."
-                  className="flex-1 min-h-[260px] w-full resize-none rounded-[10px] border border-[#e2e8f0] bg-[#f8fafc] p-[16px] font-mono text-[12.5px] leading-[1.65] text-[#0f172a] outline-none"
-                />
-
-                <div className="flex flex-col gap-[12px] pt-[12px] shrink-0">
-                  <span className="text-[15px] font-semibold text-[var(--text-primary)]">
-                    Reference files
-                  </span>
-                  {fileDropZone}
-
-                  {knowledgeSources.some((src) => src.type === 'files') && (
-                    <div className="flex flex-col gap-[8px] mt-[4px]">
-                      {knowledgeSources
-                        .filter((src) => src.type === 'files')
-                        .map((src) => (
-                          <div
-                            key={src.id}
-                            className="flex items-center justify-between gap-3 py-[9px] px-[12px] rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--bg-surface)]"
-                          >
-                            <div className="flex items-center gap-[10px] min-w-0">
-                              <span className="w-[30px] h-[30px] rounded-[7px] bg-[#fef2f2] text-[#dc2626] inline-flex items-center justify-center shrink-0">
-                                <FileText size={16} strokeWidth={1.75} />
-                              </span>
-                              <div className="min-w-0">
-                                <div className="text-[15px] font-medium text-[var(--text-primary)] whitespace-nowrap overflow-hidden text-ellipsis">
-                                  {src.name}
-                                </div>
-                                <div className="text-[11.5px] text-[var(--text-muted)]">
-                                  {src.sizeLabel ?? src.detail}
-                                </div>
-                              </div>
-                            </div>
-                            <button
-                              type="button"
-                              className="inline-flex items-center justify-center w-[30px] h-[30px] rounded-[var(--radius-sm)] border border-[var(--border-default)] bg-[var(--bg-surface)] text-[var(--text-muted)] cursor-pointer shrink-0 transition-colors duration-150 hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)]"
-                              onClick={() => removeKnowledgeSource(src.id)}
-                              aria-label={`Remove ${src.name}`}
-                              title="Remove file"
-                            >
-                              <Trash2 size={13} strokeWidth={1.75} />
-                            </button>
-                          </div>
-                        ))}
-                    </div>
-                  )}
+                  <div className="relative overflow-hidden rounded-[10px] border border-[#e2e8f0] bg-[#f8fafc]">
+                    {isStreamingInstructions && (
+                      <div
+                        className="relative h-[3px] w-full overflow-hidden bg-[#dbeafe]"
+                        role="progressbar"
+                        aria-label="Generating instructions"
+                      >
+                        <div
+                          className="h-full w-[38%] rounded-full bg-gradient-to-r from-[#60a5fa] via-[#0b66e4] to-[#031b4e]"
+                          style={{ animation: 'lineSweep 1.3s ease-in-out infinite' }}
+                        />
+                      </div>
+                    )}
+                    <textarea
+                      ref={instructionsTextareaRef}
+                      id="instructionsEditor"
+                      value={agentInstructions}
+                      onChange={(e) => {
+                        if (streamIntervalRef.current !== null) {
+                          window.clearInterval(streamIntervalRef.current);
+                          streamIntervalRef.current = null;
+                          setIsStreamingInstructions(false);
+                        }
+                        setAgentInstructions(e.target.value);
+                      }}
+                      spellCheck={false}
+                      placeholder="Enter the agent's role, goal, responsibilities, limitations, and skills..."
+                      className="min-h-[260px] w-full resize-none overflow-hidden border-0 bg-transparent p-[16px] font-mono text-[12.5px] leading-[1.65] text-[#0f172a] outline-none"
+                    />
+                  </div>
                 </div>
               </div>
             )}
             {/* 3. KNOWLEDGE */}
             {activeSection === 'knowledge' && (
               <div className="flex flex-col gap-[24px]">
-                {fileDropZone}
+                <div
+                  className={`grid gap-[12px] items-start ${
+                    knowledgeSources.length > 0
+                      ? 'grid-cols-2 max-[760px]:grid-cols-1'
+                      : 'grid-cols-1'
+                  }`}
+                >
+                  {fileDropZone}
+
+                  {knowledgeSources.length > 0 && (
+                    <div className="flex flex-col gap-[8px]">
+                      {knowledgeSources.map((src) => (
+                        <div
+                          key={src.id}
+                          className="flex items-center justify-between gap-3 py-[9px] px-[12px] rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--bg-surface)]"
+                        >
+                          <div className="flex items-center gap-[10px] min-w-0">
+                            <span className="shrink-0 text-[#0b66e4] inline-flex items-center">
+                              {renderKnowledgeIcon(src.type)}
+                            </span>
+                            <div className="flex items-center gap-[8px] min-w-0">
+                              <span className="text-[13.5px] font-medium text-[var(--text-primary)] truncate">
+                                {src.name}
+                              </span>
+                              <span className="text-[12px] text-[var(--text-muted)] truncate shrink-0 max-w-[180px]">
+                                {src.sizeLabel ?? src.detail}
+                              </span>
+                            </div>
+                          </div>
+                          <button
+                            type="button"
+                            className="inline-flex items-center justify-center p-[4px] border-0 bg-transparent text-[var(--text-muted)] cursor-pointer shrink-0 transition-colors duration-150 hover:text-[#dc2626]"
+                            onClick={() => removeKnowledgeSource(src.id)}
+                            aria-label={`Remove ${src.name}`}
+                            title="Remove source"
+                          >
+                            <Trash2 size={14} strokeWidth={1.75} />
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
 
                 <div className="flex flex-col gap-[6px]">
-                  <label className="text-[13px] font-medium text-[var(--text-primary)]">
+                  <label className="text-[15px] font-medium text-[var(--text-primary)]">
                     Choose Knowledge Source
                   </label>
                   <div className="grid grid-cols-3 gap-[12px] max-[1024px]:grid-cols-2 max-md:grid-cols-1 max-md:h-auto max-md:min-h-0">
@@ -1389,41 +1521,6 @@ export function AgentBuilderWorkspace({
                     ))}
                   </div>
                 </div>
-
-                {knowledgeSources.length > 0 && (
-                  <div className="flex flex-col gap-[8px]">
-                    {knowledgeSources.map((src) => (
-                      <div
-                        key={src.id}
-                        className="flex items-center justify-between gap-[12px] py-[12px] px-[14px] rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-sidebar)]"
-                      >
-                        <div className="flex items-center gap-[11px] min-w-0">
-                          <span className="w-[32px] h-[32px] rounded-[8px] bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-[#0b66e4] inline-flex items-center justify-center shrink-0">
-                            {renderKnowledgeIcon(src.type)}
-                          </span>
-                          <div className="min-w-0">
-                            <div className="text-[13px] font-semibold text-[var(--text-primary)] whitespace-nowrap overflow-hidden text-ellipsis">
-                              {src.name}
-                            </div>
-                            <div className="text-[11.5px] text-[var(--text-muted)] whitespace-nowrap overflow-hidden text-ellipsis">
-                              {src.detail}
-                              {src.sizeLabel ? ` · ${src.sizeLabel}` : ''}
-                            </div>
-                          </div>
-                        </div>
-                        <button
-                          type="button"
-                          className="inline-flex items-center justify-center w-[32px] h-[32px] rounded-[var(--radius-sm)] border border-[var(--border-default)] bg-[var(--bg-surface)] text-[var(--text-muted)] cursor-pointer shrink-0 transition-colors duration-150 hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)]"
-                          onClick={() => removeKnowledgeSource(src.id)}
-                          aria-label={`Remove ${src.name}`}
-                          title="Remove source"
-                        >
-                          <Trash2 size={14} strokeWidth={1.75} />
-                        </button>
-                      </div>
-                    ))}
-                  </div>
-                )}
               </div>
             )}
 

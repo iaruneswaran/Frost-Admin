@@ -7,7 +7,7 @@ function SourceLink({ label, href }: { label: string; href: string }) {
       href={href}
       target="_blank"
       rel="noreferrer"
-      className="text-[#0b66e4] underline underline-offset-2 hover:text-[#0953ba]"
+      className="text-[#0b66e4] underline underline-offset-2 hover:text-[#0953ba] whitespace-nowrap"
     >
       {label}
     </a>
@@ -16,89 +16,62 @@ function SourceLink({ label, href }: { label: string; href: string }) {
 
 const SNAPSHOT_ITEMS: Array<{
   field: string;
-  detail: React.ReactNode;
+  detail: string;
+  sources?: Array<{ label: string; href: string }>;
 }> = [
-  {
-    field: 'Technology / modality',
-    detail: 'ICE & Electric Commuter Scooters',
-  },
-  {
-    field: 'Type of ownership',
-    detail: (
-      <>
-        Public (BSE: 532343 / NSE: TVSMOTOR){' '}
-        <SourceLink label="Source 8" href="https://pitchbook.com/profiles/company/165466-00" />
-      </>
-    ),
-  },
-  {
-    field: 'Year founded',
-    detail: (
-      <>
-        1979{' '}
-        <SourceLink label="Source 8" href="https://pitchbook.com/profiles/company/165466-00" />
-      </>
-    ),
-  },
-  {
-    field: 'Headquarters',
-    detail: (
-      <>
-        Chennai / Hosur, Tamil Nadu, India{' '}
-        <SourceLink label="Source 8" href="https://pitchbook.com/profiles/company/165466-00" />{' '}
-        <SourceLink label="Source 9" href="https://tavily.com/knowledge/company/aM9YPs3jNUEE" />
-      </>
-    ),
-  },
-  {
-    field: 'Key markets',
-    detail: (
-      <>
-        India, South Asia, Africa, Latin America{' '}
-        <SourceLink
-          label="Source 6"
-          href="https://www.business-standard.com/companies/news/companies-tvs-motor-names-peyman-kargar-as-new-ceo-to-succeed-k-n-radhakrishnan-126082800402_1.html"
-        />
-      </>
-    ),
-  },
-  {
-    field: 'Investment stage',
-    detail: (
-      <>
-        Publicly Listed / Mature{' '}
-        <SourceLink label="Source 8" href="https://pitchbook.com/profiles/company/165466-00" />
-      </>
-    ),
-  },
-  {
-    field: 'Total funding',
-    detail: (
-      <>
-        NA (Public equity &amp; commercial debt){' '}
-        <SourceLink label="Source 8" href="https://pitchbook.com/profiles/company/165466-00" />
-      </>
-    ),
-  },
-  {
-    field: 'Annual revenue',
-    detail: (
-      <>
-        $7.07B TTM (as of Sep 30, 2026){' '}
-        <SourceLink label="Source 8" href="https://pitchbook.com/profiles/company/165466-00" />
-      </>
-    ),
-  },
-  {
-    field: 'No. of employees',
-    detail: (
-      <>
-        13,204 (reported){' '}
-        <SourceLink label="Source 8" href="https://pitchbook.com/profiles/company/165466-00" />
-      </>
-    ),
-  },
-];
+    {
+      field: 'Technology / modality',
+      detail: 'ICE & Electric Commuter Scooters',
+    },
+    {
+      field: 'Type of ownership',
+      detail: 'Public (BSE: 532343 / NSE: TVSMOTOR)',
+      sources: [{ label: 'Source 8', href: 'https://pitchbook.com/profiles/company/165466-00' }],
+    },
+    {
+      field: 'Year founded',
+      detail: '1979',
+      sources: [{ label: 'Source 8', href: 'https://pitchbook.com/profiles/company/165466-00' }],
+    },
+    {
+      field: 'Headquarters',
+      detail: 'Chennai / Hosur, Tamil Nadu, India',
+      sources: [
+        { label: 'Source 8', href: 'https://pitchbook.com/profiles/company/165466-00' },
+        { label: 'Source 9', href: 'https://tavily.com/knowledge/company/aM9YPs3jNUEE' },
+      ],
+    },
+    {
+      field: 'Key markets',
+      detail: 'India, South Asia, Africa, Latin America',
+      sources: [
+        {
+          label: 'Source 6',
+          href: 'https://www.business-standard.com/companies/news/companies-tvs-motor-names-peyman-kargar-as-new-ceo-to-succeed-k-n-radhakrishnan-126082800402_1.html',
+        },
+      ],
+    },
+    {
+      field: 'Investment stage',
+      detail: 'Publicly Listed / Mature',
+      sources: [{ label: 'Source 8', href: 'https://pitchbook.com/profiles/company/165466-00' }],
+    },
+    {
+      field: 'Total funding',
+      detail: 'NA (Public equity & commercial debt)',
+      sources: [{ label: 'Source 8', href: 'https://pitchbook.com/profiles/company/165466-00' }],
+    },
+    {
+      field: 'Annual revenue',
+      detail: '$7.07B TTM (as of Sep 30, 2026)',
+      sources: [{ label: 'Source 8', href: 'https://pitchbook.com/profiles/company/165466-00' }],
+    },
+    {
+      field: 'No. of employees',
+      detail: '13,204 (reported)',
+      sources: [{ label: 'Source 8', href: 'https://pitchbook.com/profiles/company/165466-00' }],
+    },
+  ];
 
 const SOURCES_LIST = [
   {
@@ -134,32 +107,38 @@ export function Corporate360ReportCard({
 }) {
   return (
     <div className="w-full max-w-[920px] rounded-[14px] border border-[#e2e8f0] bg-white p-[28px] font-['Figtree',sans-serif] text-[#0f172a] shadow-[0_1px_4px_rgba(15,23,42,0.04)] transition-colors duration-150 hover:bg-[#F4F9FE] flex flex-col gap-[24px]">
-      {/* Header */}
-      <div className="flex items-center justify-between gap-3">
-        <div className="flex items-center gap-[8px]">
-          <span className="inline-flex h-[22px] w-[22px] items-center justify-center rounded-[6px] bg-[#d1fae5] text-[#059669]">
-            <span className="h-[8px] w-[8px] rounded-[2px] bg-[#059669]" />
-          </span>
-          <span className="text-[13.5px] font-semibold text-[#0f172a]">Atlas</span>
-          <span className="text-[13.5px] font-normal text-[#475569]">Company 360</span>
+      {/* Header & Meta */}
+      <div className="flex flex-col gap-[6px]">
+        <div className="flex items-center justify-between gap-3">
+          <div className="flex items-center gap-[8px]">
+            <span className="inline-flex h-[22px] w-[22px] items-center justify-center rounded-[6px] bg-[#d1fae5] text-[#059669]">
+              <span className="h-[8px] w-[8px] rounded-[2px] bg-[#059669]" />
+            </span>
+            <span className="text-[13.5px] font-semibold text-[#0f172a]">Atlas</span>
+            <span className="text-[13.5px] font-normal text-[#475569]">Company 360</span>
+          </div>
+          <span className="text-[12px] text-[#64748b] tabular-nums">15 Dec 2026, 11:24</span>
         </div>
-        <span className="text-[12px] text-[#64748b] tabular-nums">15 Dec 2026, 11:24</span>
-      </div>
 
-      {/* Meta */}
-      <div className="flex items-center gap-[4px] text-[12px] text-[#64748b] -mt-[12px]">
-        <ChevronRight size={13} />
-        <span>Worked for 13s · 2 web searches · 10 sources</span>
+        <div className="flex items-center gap-[4px] text-[12px] text-[#64748b]">
+          <ChevronRight size={13} />
+          <span>Worked for 13s · 2 web searches · 10 sources</span>
+        </div>
       </div>
 
       {/* Hero Section: Part 1 Overview (Left) + Quick Facts Card (Right) */}
-      <div className="grid grid-cols-[minmax(0,1fr)_264px] gap-[24px] items-start max-[760px]:grid-cols-1">
+      <div className="grid grid-cols-[minmax(0,1fr)_272px] gap-[24px] items-start max-[760px]:grid-cols-1">
         <div className="flex flex-col gap-[16px]">
-          <div className="flex flex-col gap-[10px]">
-            <h3 className="m-0 text-[18px] font-bold tracking-[-0.015em] text-[#0f172a]">
-              Part 1: Company and technology snapshot
-            </h3>
-            <div className="flex flex-wrap items-center gap-x-[16px] gap-y-[4px] text-[12.5px] text-[#475569]">
+          <div className="flex flex-col gap-[6px]">
+            <div className="flex flex-col gap-[12px]">
+              <span className="text-[12.5px] font-semibold text-[#0f172a]">
+                Part 1: Company and technology snapshot
+              </span>
+              <h3 className="m-0 text-[22px] font-bold leading-[1.25] tracking-[-0.02em] text-[#0f172a]">
+                TVS Motor Company Limited
+              </h3>
+            </div>
+            <div className="flex flex-wrap items-center gap-x-[12px] gap-y-[4px] text-[12.5px] leading-[1.5] text-[#475569]">
               <span>
                 <strong className="font-semibold text-[#0f172a]">Focus:</strong> ICE &amp; Electric Scooters (TVS Jupiter, iQube EV)
               </span>
@@ -173,7 +152,7 @@ export function Corporate360ReportCard({
           <div className="flex flex-col gap-[6px]">
             <h4 className="m-0 text-[15px] font-semibold text-[#0f172a]">About the company</h4>
             <p className="m-0 text-[13.5px] leading-[1.65] text-[#334155]">
-              <strong className="font-semibold text-[#0f172a]">TVS Motor Company Limited</strong> is a leading global two- and three-wheeler original equipment manufacturer originating from India&apos;s TVS Group, operating across domestic commuter and premium scooter/motorcycle segments{' '}
+              <strong className="text-[14px] font-bold text-[#0f172a]">TVS Motor Company Limited</strong> is a leading global two- and three-wheeler original equipment manufacturer originating from India&apos;s TVS Group, operating across domestic commuter and premium scooter/motorcycle segments{' '}
               <SourceLink label="Source 8" href="https://pitchbook.com/profiles/company/165466-00" />. With major manufacturing footprints in India and Indonesia, the company exports to over 80 countries spanning Asia, Africa, and Latin America{' '}
               <SourceLink
                 label="Source 6"
@@ -185,25 +164,25 @@ export function Corporate360ReportCard({
         </div>
 
         {/* Right Quick Facts Card */}
-        <div className="rounded-[12px] border border-[#e2e8f0] bg-[#f8fafc] p-[14px] flex flex-col gap-[12px]">
+        <div className="rounded-[12px] border border-[#e2e8f0] bg-[#f8fafc] p-[15px] flex flex-col gap-[12px]">
           <div className="flex items-center gap-[10px] border-b border-[#e2e8f0] pb-[10px]">
             <img
               src={tvsLogo}
               alt="TVS Motor Company logo"
               className="h-[14px] w-auto shrink-0 object-contain"
             />
-            <span className="truncate text-[13.5px] font-semibold text-[#0f172a]">
+            <span className="truncate text-[14.5px] font-bold text-[#0f172a]">
               TVS Motor Company
             </span>
           </div>
 
-          <div className="grid grid-cols-2 gap-x-[8px] gap-y-[7px] text-[12px]">
+          <div className="grid grid-cols-[auto_1fr] gap-x-[12px] gap-y-[8px] text-[12px] leading-[1.4]">
             <span className="text-[#64748b]">Headquarters</span>
             <span className="font-medium text-[#0f172a] text-right">Hosur, TN, India</span>
             <span className="text-[#64748b]">Country</span>
             <span className="font-medium text-[#0f172a] text-right">India</span>
             <span className="text-[#64748b]">Established</span>
-            <span className="font-medium text-[#0f172a] text-right">1978</span>
+            <span className="font-medium text-[#0f172a] text-right tabular-nums">1978</span>
             <span className="text-[#64748b]">Company Type</span>
             <span className="font-medium text-[#0f172a] text-right">Public (Listed)</span>
             <span className="text-[#64748b]">Industry</span>
@@ -212,21 +191,30 @@ export function Corporate360ReportCard({
         </div>
       </div>
 
-      {/* TVS Motor Company Snapshot (unboxed typographic grid) */}
-      <div className="border-t border-[#f1f5f9] pt-[24px] flex flex-col gap-[14px]">
+      {/* TVS Motor Company Snapshot (unboxed list view) */}
+      <div className="border-t border-[#f1f5f9] pt-[24px] flex flex-col gap-[12px]">
         <h4 className="m-0 text-[15px] font-semibold text-[#0f172a]">
           TVS Motor Company Snapshot
         </h4>
-        <div className="grid grid-cols-3 gap-x-[24px] gap-y-[14px] max-[760px]:grid-cols-1">
+        <div className="flex flex-col">
           {SNAPSHOT_ITEMS.map((item) => (
             <div
               key={item.field}
-              className="border-b border-[#f1f5f9] pb-[10px] flex flex-col gap-[3px]"
+              className="grid grid-cols-[190px_minmax(0,1fr)_auto] items-baseline gap-x-[20px] border-b border-[#f1f5f9] py-[10px] first:pt-0 last:border-b-0 last:pb-0 max-[640px]:grid-cols-1 max-[640px]:gap-y-[4px]"
             >
-              <span className="text-[11.5px] font-medium text-[#64748b]">{item.field}</span>
-              <span className="text-[13px] font-medium leading-[1.45] text-[#0f172a]">
+              <span className="text-[12.5px] font-medium text-[#64748b]">{item.field}</span>
+              <span className="text-[13px] font-medium leading-[1.5] text-[#0f172a]">
                 {item.detail}
               </span>
+              {item.sources && item.sources.length > 0 ? (
+                <div className="flex flex-wrap items-center justify-end gap-x-[8px] text-[12px] leading-[1.4] max-[640px]:justify-start">
+                  {item.sources.map((src) => (
+                    <SourceLink key={src.label} label={src.label} href={src.href} />
+                  ))}
+                </div>
+              ) : (
+                <span className="max-[640px]:hidden" />
+              )}
             </div>
           ))}
         </div>
@@ -264,18 +252,18 @@ export function Corporate360ReportCard({
         </div>
 
         {/* Executive Leadership & Incoming CEO side by side */}
-        <div className="grid grid-cols-2 gap-[12px] max-[760px]:grid-cols-1">
+        <div className="grid grid-cols-2 gap-[14px] items-stretch max-[760px]:grid-cols-1">
           <div className="flex flex-col gap-[6px]">
             <span className="text-[12.5px] font-semibold text-[#0f172a]">Executive Leadership</span>
-            <div className="w-full min-h-[51.88px] flex items-center gap-[10px] rounded-[10px] border border-[#e2e8f0] bg-white px-[14px] py-[8px] shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
+            <div className="w-full h-full min-h-[51.88px] flex items-center gap-[10px] rounded-[10px] border border-[#e2e8f0] bg-white px-[14px] py-[10px] shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
               <span className="inline-flex h-[32px] w-[32px] shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#031b4e] to-[#0b66e4] text-[12px] font-semibold text-white">
                 SV
               </span>
-              <div className="min-w-0">
+              <div className="min-w-0 flex-1">
                 <div className="text-[13px] font-semibold leading-tight text-[#0f172a]">
                   Sudarshan Venu
                 </div>
-                <p className="m-0 mt-[2px] text-[11.5px] leading-[1.35] text-[#475569]">
+                <p className="m-0 mt-[2px] text-[11.5px] leading-[1.4] text-[#475569]">
                   Chairman &amp; Managing Director · Operational strategy &amp; group mobility expansion{' '}
                   <a
                     href="https://cfo.economictimes.indiatimes.com/news/governance-risk-compliance/tvs-family-succession-dispute-raises-governance-questions-for-listed-companies-says-ingovern/135443228"
@@ -293,15 +281,15 @@ export function Corporate360ReportCard({
 
           <div className="flex flex-col gap-[6px]">
             <span className="text-[12.5px] font-semibold text-[#0f172a]">Incoming CEO</span>
-            <div className="w-full min-h-[51.88px] flex items-center gap-[10px] rounded-[10px] border border-[#e2e8f0] bg-white px-[14px] py-[8px] shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
+            <div className="w-full h-full min-h-[51.88px] flex items-center gap-[10px] rounded-[10px] border border-[#e2e8f0] bg-white px-[14px] py-[10px] shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
               <span className="inline-flex h-[32px] w-[32px] shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#031b4e] to-[#0b66e4] text-[12px] font-semibold text-white">
                 PK
               </span>
-              <div className="min-w-0">
+              <div className="min-w-0 flex-1">
                 <div className="text-[13px] font-semibold leading-tight text-[#0f172a]">
                   Peyman Kargar
                 </div>
-                <p className="m-0 mt-[2px] text-[11.5px] leading-[1.35] text-[#475569]">
+                <p className="m-0 mt-[2px] text-[11.5px] leading-[1.4] text-[#475569]">
                   Director &amp; Chief Executive Officer · Driving international scale{' '}
                   <a
                     href="https://www.business-standard.com/companies/news/companies-tvs-motor-names-peyman-kargar-as-new-ceo-to-succeed-k-n-radhakrishnan-126082800402_1.html"
@@ -361,7 +349,7 @@ export function Corporate360ReportCard({
 
           <div className="flex flex-col gap-[10px]">
             <h4 className="m-0 text-[15px] font-semibold text-[#0f172a]">Technology attributes</h4>
-            <ul className="m-0 pl-[18px] flex flex-col gap-[8px] text-[13px] leading-[1.6] text-[#334155]">
+            <ul className="m-0 list-none pl-0 flex flex-col gap-[8px] text-[13px] leading-[1.6] text-[#334155]">
               <li>
                 <strong className="font-semibold text-[#0f172a]">Connected Telematics (SmartXonnect):</strong>{' '}
                 Bluetooth and cellular digital clusters with turn-by-turn navigation, ride analytics, remote battery diagnostics, and crash alerts.
@@ -376,7 +364,7 @@ export function Corporate360ReportCard({
       </div>
 
       {/* Key Competitors */}
-      <div className="border-t border-[#f1f5f9] pt-[24px] flex flex-col gap-[10px]">
+      <div className="border-t border-[#f1f5f9] pt-[24px] flex flex-col gap-[8px]">
         <h4 className="m-0 text-[15px] font-semibold text-[#0f172a]">Key competitors</h4>
         <div className="grid grid-cols-3 gap-[8px] max-[760px]:grid-cols-2 max-[520px]:grid-cols-1">
           {[
@@ -388,7 +376,7 @@ export function Corporate360ReportCard({
           ].map((comp) => (
             <div
               key={comp.name}
-              className="flex items-center gap-[10px] rounded-[8px] border border-[#e2e8f0] bg-[#f8fafc] px-[10px] py-[8px]"
+              className="flex items-center gap-[10px] rounded-[8px] border border-[#e2e8f0] bg-[#f8fafc] px-[12px] py-[9px]"
             >
               <span className="inline-flex h-[28px] w-[28px] shrink-0 items-center justify-center overflow-hidden rounded-[7px] border border-[#e2e8f0] bg-white">
                 {comp.name === 'Ola Electric' ? (
@@ -411,10 +399,10 @@ export function Corporate360ReportCard({
                 )}
               </span>
               <div className="min-w-0">
-                <div className="truncate text-[12.5px] font-medium text-[#0f172a]">
+                <div className="truncate text-[12.5px] font-medium leading-[1.3] text-[#0f172a]" title={comp.name}>
                   {comp.name}
                 </div>
-                <div className="text-[11px] text-[#64748b]">{comp.region}</div>
+                <div className="text-[11px] leading-[1.3] text-[#64748b]">{comp.region}</div>
               </div>
             </div>
           ))}
@@ -422,20 +410,19 @@ export function Corporate360ReportCard({
       </div>
 
       {/* Evidence Gap */}
-      <div className="border-t border-[#f1f5f9] pt-[20px] flex flex-col gap-[6px]">
-        <div className="inline-flex items-center gap-[6px] text-[12px] font-medium text-[#0b66e4]">
-          <Search size={13} />
-          <span>Evidence gap</span>
-        </div>
-        <h4 className="m-0 text-[15px] font-semibold text-[#0f172a]">Evidence Gaps</h4>
+      <div className="border-t border-[#f1f5f9] pt-[24px] flex flex-col gap-[8px]">
+        <h4 className="m-0 inline-flex items-center gap-[7px] text-[15px] font-semibold text-[#0f172a]">
+          <Search size={14} className="text-[#0b66e4]" />
+          <span>Evidence Gaps</span>
+        </h4>
         <p className="m-0 text-[13px] leading-[1.6] text-[#334155]">
           Granular electric scooter segment margins and standalone R&amp;D capital expenditure splits for the EV division are not separately disclosed in consolidated disclosures.
         </p>
       </div>
 
       {/* Sources */}
-      <div className="flex flex-col gap-[10px] border-t border-[#f1f5f9] pt-[16px]">
-        <span className="text-[12px] font-medium text-[#64748b]">Sources</span>
+      <div className="flex flex-col gap-[10px] border-t border-[#f1f5f9] pt-[20px]">
+        <span className="text-[12px] font-semibold text-[#64748b]">Sources</span>
         <div className="flex flex-col gap-[8px]">
           {SOURCES_LIST.map((src) => (
             <a
@@ -443,10 +430,10 @@ export function Corporate360ReportCard({
               href={src.href}
               target="_blank"
               rel="noreferrer"
-              className="flex items-start justify-between gap-3 text-[12.5px] text-[#1e293b] no-underline hover:text-[#0b66e4]"
+              className="flex items-baseline justify-between gap-3 text-[12.5px] text-[#1e293b] no-underline hover:text-[#0b66e4]"
             >
-              <span className="min-w-0">
-                <span className="mr-[8px] text-[#64748b]">{src.tag}</span>
+              <span className="min-w-0 flex items-baseline gap-[8px]">
+                <span className="w-[64px] shrink-0 text-[#64748b] tabular-nums">{src.tag}</span>
                 <span>{src.title}</span>
               </span>
               <span className="inline-flex items-center gap-[4px] shrink-0 text-[12px] text-[#64748b]">
@@ -495,7 +482,7 @@ export function Corporate360ReportCard({
       </div>
 
       {/* Save footer */}
-      <div className="flex justify-end">
+      <div className="flex justify-end border-t border-[#f1f5f9] pt-[12px]">
         <button
           type="button"
           className="inline-flex items-center gap-[6px] border-0 bg-transparent text-[12.5px] font-medium text-[#0b66e4] cursor-pointer hover:text-[#0953ba]"
